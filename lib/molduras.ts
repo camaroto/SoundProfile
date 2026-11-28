@@ -5,6 +5,7 @@
 export const MOLDURAS = [
   { id: "kraken", nome: "Kraken", descricao: "Tentáculos, bolhas e uma bússola flutuando ao redor do perfil.", cores: "from-teal-500 via-cyan-700 to-rose-600" },
   { id: "sakura", nome: "Sakura", descricao: "Flores de cerejeira, pétalas caindo e um anel brilhante na foto.", cores: "from-pink-300 via-pink-500 to-rose-700" },
+  { id: "chorao", nome: "Chorão", descricao: "Uma moldura inspirada no Charlie Brown Jr., com guitarras e elementos urbanos.", cores: "from-zinc-900 via-zinc-700 to-amber-500" },
 ] as const;
 
 export type IdMoldura = (typeof MOLDURAS)[number]["id"];
