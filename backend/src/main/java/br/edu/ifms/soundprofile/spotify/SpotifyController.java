@@ -7,6 +7,7 @@ import br.edu.ifms.soundprofile.security.UsuarioAtual;
 import br.edu.ifms.soundprofile.security.UsuarioLogado;
 import br.edu.ifms.soundprofile.spotify.dto.SpotifyImportacaoDTO;
 import br.edu.ifms.soundprofile.spotify.dto.SpotifyMusicaDTO;
+import br.edu.ifms.soundprofile.spotify.dto.SpotifyArtistaDTO;
 import br.edu.ifms.soundprofile.spotify.dto.SpotifyMusicaImportadaDTO;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,6 +32,22 @@ public class SpotifyController {
             @RequestParam String q
     ) {
         return spotifyService.pesquisarMusicas(q);
+    }
+
+    @GetMapping("/artistas/search")
+    public List<SpotifyArtistaDTO> pesquisarArtistas(@RequestParam String q) {
+        return spotifyService.pesquisarArtistas(q);
+    }
+
+    @PostMapping("/artistas/{spotifyId}/importar")
+    public SpotifyArtistaDTO importarArtista(@PathVariable String spotifyId) {
+        UsuarioAtual.exigir();
+        return spotifyService.importarArtista(spotifyId);
+    }
+
+    @PostMapping("/artistas/{idArtista}/albuns/sincronizar")
+    public int sincronizarAlbunsArtista(@PathVariable long idArtista) {
+        return spotifyService.garantirAlbunsDoArtista(idArtista);
     }
 
     /** Botão "Avaliar": importa só esta música e devolve o slug dela no catálogo. Exige login. */
