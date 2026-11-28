@@ -55,7 +55,8 @@ class KrakenFrame{
   if(!this.img.frame)return;
   const x=this.x,w=this.c.width,h=this.c.height,k=w/this.W0,L=this.level,A=st?0:this.AMP[L]*w/1800;
   x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.clearRect(0,0,w,h);
-  this.warp(this.img.frame,'source-over',1,A,t);
+  // Mantém a arte original alinhada; só os efeitos ao redor se movimentam.
+  x.drawImage(this.img.frame,0,0,w,h);
   if(!st){
    // reflexos de água percorrendo a borda (só sobre pixels da moldura)
    x.globalCompositeOperation='source-atop';
@@ -65,7 +66,7 @@ class KrakenFrame{
     x.globalAlpha=1;x.fillStyle=g;x.fillRect(0,0,w,h)});
    // iluminação vermelha ocasional
    const p=Math.pow(Math.max(0,Math.sin(t*.7)),3),ra=this.RED[L]*p;
-   if(ra>.02)this.warp(this.img.red,'lighter',ra,A,t);
+   if(ra>.02){x.globalAlpha=ra;x.globalCompositeOperation='lighter';x.drawImage(this.img.red,0,0,w,h);}
   }
   x.globalAlpha=1;x.globalCompositeOperation='lighter';
   // estrelas verdes
