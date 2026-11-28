@@ -1,6 +1,6 @@
 import { query, transacao } from "./db";
 import { idDaUrl, inserirImagem } from "./imagens";
-import { lerBalao, lerMoldura, type IdBalao, type IdMoldura } from "./molduras";
+import { lerBalao, lerEnfeite, lerMoldura, type IdBalao, type IdEnfeite, type IdMoldura } from "./molduras";
 
 export type Perfil = {
   idUsuario: number;
@@ -13,6 +13,7 @@ export type Perfil = {
   banner: string | null;
   moldura: IdMoldura | null;
   balao: IdBalao | null;
+  enfeite: IdEnfeite | null;
 };
 
 export async function buscarPerfil(username: string): Promise<Perfil | null> {
@@ -27,9 +28,10 @@ export async function buscarPerfil(username: string): Promise<Perfil | null> {
     banner: string | null;
     moldura: string | null;
     balao: string | null;
+    enfeite: string | null;
   }>(
     `SELECT u.idUsuario, u.username, u.dataCadastro, p.nomeExibicao, p.localizacao,
-            p.biografia, p.avatar, p.banner, p.moldura, p.balao
+            p.biografia, p.avatar, p.banner, p.moldura, p.balao, p.enfeite
        FROM Usuario u
        JOIN Perfil p ON p.idUsuario = u.idUsuario
       WHERE LOWER(u.username) = LOWER($1) AND u.status = 'ativa'`,
@@ -48,6 +50,7 @@ export async function buscarPerfil(username: string): Promise<Perfil | null> {
     banner: l.banner,
     moldura: lerMoldura(l.moldura),
     balao: lerBalao(l.balao),
+    enfeite: lerEnfeite(l.enfeite),
   };
 }
 
@@ -74,6 +77,7 @@ export type DadosPersonalizacao = {
   banner: MudancaImagem;
   moldura: IdMoldura | null;
   balao: IdBalao | null;
+  enfeite: IdEnfeite | null;
 };
 
 // Tudo numa transação: ou a personalização inteira é atualizada, ou nada muda.
@@ -101,8 +105,8 @@ export async function atualizarPersonalizacao(idUsuario: number, dados: DadosPer
     }
 
     await client.query(
-      "UPDATE Perfil SET avatar = $2, banner = $3, moldura = $4, balao = $5 WHERE idUsuario = $1",
-      [idUsuario, avatar, banner, dados.moldura, dados.balao],
+      "UPDATE Perfil SET avatar = $2, banner = $3, moldura = $4, balao = $5, enfeite = $6 WHERE idUsuario = $1",
+      [idUsuario, avatar, banner, dados.moldura, dados.balao, dados.enfeite],
     );
 
     for (const url of antigas) {
