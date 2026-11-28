@@ -1,7 +1,7 @@
-
 import type { IdBalao, IdMoldura } from "@/lib/molduras";
 import BalaoPerfil from "./balao";
 import MolduraCanvas from "./moldura-canvas";
+import PalcoCbjr from "./moldura-cbjr";
 
 const W = 2172;
 const H = 724;
@@ -22,6 +22,17 @@ export default function PalcoPerfil({
   moldura: IdMoldura;
   balao: IdBalao | null;
 }) {
+  if (moldura === "chorao") {
+    return (
+      <PalcoCbjr
+        nome={nome}
+        banner={banner}
+        avatar={avatar}
+        balao={balao ? <BalaoPerfil tipo={balao} /> : undefined}
+      />
+    );
+  }
+
   return (
     <div
       className="relative w-full"
@@ -31,9 +42,7 @@ export default function PalcoPerfil({
       }}
     >
       {/* Banner ocupando todo o palco */}
-      <div
-        className="absolute inset-0 w-full overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-violet-950 via-[#171020] to-fuchsia-950"
-      >
+      <div className="absolute inset-0 w-full overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-violet-950 via-[#171020] to-fuchsia-950">
         {banner && (
           <img
             src={banner}
