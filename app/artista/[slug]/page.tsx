@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { albunsDoArtista, buscarArtista, musicasDoArtista } from "@/lib/catalogo";
+import { api } from "@/lib/api";
 import { carregarDadosItem } from "@/lib/pagina-item";
 import { obterUsuarioLogado } from "@/lib/sessao";
 import { ColunaAvaliacao, SecaoAvaliacoes } from "@/app/components/avaliacoes";
@@ -18,6 +19,8 @@ export default async function ArtistaPage({ params }: Props) {
   if (!artista) notFound();
 
   const usuario = await obterUsuarioLogado();
+  await api<number>(`/api/spotify/artistas/${artista.idArtista}/albuns/sincronizar`, { method: "POST" }).catch(() => 0);
+
   const [albuns, musicas, dados] = await Promise.all([
     albunsDoArtista(artista.idArtista),
     musicasDoArtista(artista.idArtista),
