@@ -91,5 +91,9 @@ public class BibliotecaRepository {
             .param("idUsuario", idUsuario)
             .param("idAlbum", idAlbum)
             .update();
+        jdbc.sql("DELETE FROM favorito WHERE idusuario = :idUsuario AND idalbum = :idAlbum")
+            .param("idUsuario", idUsuario)
+            .param("idAlbum", idAlbum)
+            .update();
     }
 }
