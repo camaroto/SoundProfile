@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import br.edu.ifms.soundprofile.spotify.dto.SpotifyImportacaoDTO;
 import br.edu.ifms.soundprofile.spotify.dto.SpotifyMusicaDTO;
@@ -34,6 +36,8 @@ public class SpotifyService {
     private final DeezerClient deezer;
 
     private static final int LIMITE_IMPORTACOES_POR_HORA = 60;
+    private static final long INTERVALO_SINCRONIZACAO_ALBUM_MS = 30 * 60 * 1000L;
+    private final Map<String, Long> ultimasSincronizacoesAlbum = new ConcurrentHashMap<>();
 
     public SpotifyService(
             RestClient spotifyRestClient,
@@ -304,6 +308,28 @@ public class SpotifyService {
                 idAlbum);
 
         return repository.slugDaMusica(spotifyId).orElseThrow();
+    }
+
+    /**
+     * Garante que todas as faixas do álbum local estejam cadastradas.
+     * A sincronização é limitada a uma vez a cada 30 minutos por álbum.
+     */
+    @Transactional
+    public synchronized int garantirFaixasDoAlbum(long idAlbum) {
+        SpotifyRepository.AlbumParaImportacao album = repository.buscarAlbumParaImportacao(idAlbum)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Álbum não encontrado ou sem vínculo com o Spotify."));
+
+        long agora = System.currentTimeMillis();
+        Long ultima = ultimasSincronizacoesAlbum.get(album.spotifyId());
+        if (ultima != null && agora - ultima < INTERVALO_SINCRONIZACAO_ALBUM_MS) {
+            return 0;
+        }
+
+        int total = importarFaixasDoAlbum(
+                album.spotifyId(), album.idArtista(), album.idAlbum());
+        ultimasSincronizacoesAlbum.put(album.spotifyId(), agora);
+        return total;
     }
 
     /**
