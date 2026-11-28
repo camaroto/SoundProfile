@@ -15,6 +15,9 @@ export default function PalcoPerfil({
   moldura,
   balao,
   enfeite,
+  bannerPosX = 50,
+  bannerPosY = 50,
+  bannerZoom = 100,
 }: {
   nome: string;
   banner: string | null;
@@ -22,6 +25,9 @@ export default function PalcoPerfil({
   moldura: IdMoldura;
   balao: IdBalao | null;
   enfeite: IdEnfeite | null;
+  bannerPosX?: number;
+  bannerPosY?: number;
+  bannerZoom?: number;
 }) {
   const elementoBalao = balao ? <BalaoPerfil tipo={balao} /> : undefined;
   const elementoEnfeite = enfeite ? (
@@ -29,7 +35,8 @@ export default function PalcoPerfil({
       <EnfeiteFoto tipo={enfeite} />
     </div>
   ) : null;
-  const props = { nome, banner, avatar, balao: elementoBalao };
+  const bannerPosicao = `${bannerPosX}% ${bannerPosY}%`;
+  const props = { nome, banner, avatar, balao: elementoBalao, bannerPosicao, bannerZoom };
 
   switch (moldura) {
     case "chorao":
@@ -48,7 +55,7 @@ export default function PalcoPerfil({
       return (
         <div className="relative w-full" style={{ aspectRatio: "2172 / 724", containerType: "inline-size" }}>
           <div className="absolute inset-0 w-full overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-violet-950 via-[#171020] to-fuchsia-950">
-            {banner && <img src={banner} alt={`Banner de ${nome}`} className="absolute inset-0 h-full w-full object-cover object-center" />}
+            {banner && <img src={banner} alt={`Banner de ${nome}`} className="absolute inset-0 h-full w-full object-cover object-center" style={{ objectPosition: bannerPosicao, transform: `scale(${bannerZoom / 100})` }} />}
             <div className="absolute inset-0 bg-gradient-to-t from-[#08070d]/65 via-transparent to-transparent" />
           </div>
           <div className="absolute z-10 overflow-hidden rounded-full bg-[#171020]" style={{ left: "5.801%", top: "56.768%", width: "11.694%", height: "34.669%" }}>
