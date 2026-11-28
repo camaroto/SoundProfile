@@ -7,6 +7,7 @@ import { carregarDadosItem } from "@/lib/pagina-item";
 import { obterUsuarioLogado } from "@/lib/sessao";
 import { ColunaAvaliacao, SecaoAvaliacoes } from "@/app/components/avaliacoes";
 import { card, ChipsGenero, Container, EstadoVazio, HeroItem, LinhaMusica, MediaDestaque, TituloSecao } from "@/app/components/ui";
+import FormAlbumBiblioteca from "@/app/biblioteca/form-album";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -48,6 +49,7 @@ export default async function AlbumPage({ params }: Props) {
           <a href="#sua-avaliacao" className="rounded-lg bg-violet-600 px-4 py-3 text-sm font-semibold transition hover:bg-violet-500">
             {dados.minha ? "Ver sua avaliação" : "Avaliar este álbum"}
           </a>
+          {usuario && <FormAlbumBiblioteca idAlbum={album.idAlbum} compacto />}
         </div>
       </HeroItem>
 
