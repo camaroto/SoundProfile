@@ -115,11 +115,12 @@ export default async function BibliotecaPage({ searchParams }: { searchParams: P
                       title={album.favorito ? "Remover dos favoritos" : "Adicionar aos favoritos"}
                       className={`rounded-lg p-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${album.favorito ? "text-amber-300" : "text-amber-300/45 hover:text-amber-200"}`}
                     >
-                      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6" fill={album.favorito ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6">
-                        <circle cx="12" cy="12" r="9" />
-                        <circle cx="12" cy="12" r="5.2" />
-                        <circle cx="12" cy="12" r="1.35" fill={album.favorito ? "#09090b" : "currentColor"} stroke="none" />
-                      </svg>
+                      <img
+                        src="/disco-ouro.png"
+                        alt=""
+                        aria-hidden="true"
+                        className={`h-7 w-7 object-contain transition ${album.favorito ? "opacity-100" : "opacity-30 grayscale hover:opacity-70 hover:grayscale-0"}`}
+                      />
                     </button>
                   </form>
                   <form action={removerAlbumBibliotecaAction}>
