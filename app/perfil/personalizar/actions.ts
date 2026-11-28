@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { exigirLogin } from "@/lib/sessao";
 import { atualizarPersonalizacao, type MudancaImagem } from "@/lib/perfis";
 import { ImagemInvalidaError, processarImagem } from "@/lib/imagens";
-import { lerBalao, lerMoldura } from "@/lib/molduras";
+import { lerBalao, lerEnfeite, lerMoldura } from "@/lib/molduras";
 
 const LIMITE_BYTES = 2 * 1024 * 1024; // 2 MB por imagem
 
@@ -55,6 +55,7 @@ export async function salvarPersonalizacao(
       // Só ids da lista permitida são gravados; qualquer outro valor vira "sem moldura".
       moldura: lerMoldura(formData.get("moldura")),
       balao: lerBalao(formData.get("balao")),
+      enfeite: lerEnfeite(formData.get("enfeite")),
     });
   } catch (erro) {
     console.error("Falha ao salvar a personalização:", erro);
