@@ -6,7 +6,7 @@ import { listarAlbuns, listarArtistas, listarMusicas } from "@/lib/catalogo";
 import { listarMembros } from "@/lib/comunidade";
 
 import FormBusca from "@/app/components/form-busca";
-import { card, CartaoAlbum, CartaoArtista, Capa, Container, EstadoVazio, LinhaMusica, TituloSecao } from "@/app/components/ui";
+import { card, botaoPequeno, CartaoAlbum, CartaoArtista, Capa, Container, EstadoVazio, LinhaMusica, TituloSecao } from "@/app/components/ui";
 
 import LinhaSpotify, { type SpotifyMusica } from "./linha-spotify";
 
@@ -15,6 +15,7 @@ export const metadata: Metadata = {
 };
 
 type Props = { searchParams: Promise<{ q?: string; erro?: string }> };
+type SpotifyArtista = { spotifyId: string; nome: string; imagem: string | null; slug: string | null };
 
 // "Numb (Remastered)" e "numb" contam como a mesma música ao tirar do Spotify o que o catálogo já mostra.
 const chave = (titulo: string, artista: string) =>
@@ -30,21 +31,23 @@ export default async function BuscarPage({ searchParams }: Props) {
   const parametros = await searchParams;
   const q = (parametros.q ?? "").trim().slice(0, 80);
 
-  const [artistas, albuns, musicas, membros, noSpotify] = q
+  const [artistas, albuns, musicas, membros, noSpotify, artistasSpotify] = q
     ? await Promise.all([
         listarArtistas({ q, limite: 6 }),
         listarAlbuns({ q, limite: 8 }),
         listarMusicas({ q, limite: 8 }),
         listarMembros({ q, limite: 8 }),
         api<SpotifyMusica[]>(`/api/spotify/search?q=${encodeURIComponent(q)}`).catch(() => [] as SpotifyMusica[]),
+        api<SpotifyArtista[]>(`/api/spotify/artistas/search?q=${encodeURIComponent(q)}`).catch(() => [] as SpotifyArtista[]),
       ])
-    : [null, null, null, null, [] as SpotifyMusica[]];
+    : [null, null, null, null, [] as SpotifyMusica[], [] as SpotifyArtista[]];
 
   // Músicas do Spotify que ainda não estão no catálogo (as que já estão aparecem na seção "Músicas").
   const jaNoCatalogo = new Set((musicas?.itens ?? []).map((m) => chave(m.titulo, m.artista)));
   const spotifyNovas = noSpotify.filter((m) => !jaNoCatalogo.has(chave(m.nome, m.artista)));
 
-  const nada = q && artistas!.total + albuns!.total + musicas!.total + membros!.length + spotifyNovas.length === 0;
+  const artistasNovos = artistasSpotify.filter((a) => !(artistas?.itens ?? []).some((local) => chave(local.nome, "") === chave(a.nome, "")));
+  const nada = q && artistas!.total + albuns!.total + musicas!.total + membros!.length + spotifyNovas.length + artistasNovos.length === 0;
 
   return (
     <main className="min-h-screen bg-[#09090b] text-white">
@@ -79,6 +82,25 @@ export default async function BuscarPage({ searchParams }: Props) {
                     <CartaoArtista key={a.idArtista} artista={a} />
                   ))}
                 </div>
+              </section>
+            )}
+
+            {artistasNovos.length > 0 && (
+              <section>
+                <TituloSecao titulo="Artistas no Spotify" descricao="Encontre o artista e abra seu catálogo completo." />
+                <ul className={`${card} overflow-hidden`}>
+                  {artistasNovos.map((a) => (
+                    <li key={a.spotifyId} className="flex items-center gap-3 border-b border-white/[0.06] px-4 py-3 last:border-0">
+                      <Capa src={a.imagem} nome={a.nome} alt="" className="h-12 w-12 shrink-0 rounded-full" />
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{a.nome}</span>
+                      <form action={importarArtistaSpotify}>
+                        <input type="hidden" name="spotifyId" value={a.spotifyId} />
+                        <input type="hidden" name="q" value={q} />
+                        <button type="submit" className={botaoPequeno}>Ver artista</button>
+                      </form>
+                    </li>
+                  ))}
+                </ul>
               </section>
             )}
 
