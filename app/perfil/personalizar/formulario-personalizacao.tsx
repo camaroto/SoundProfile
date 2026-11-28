@@ -4,8 +4,8 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { salvarPersonalizacao, type EstadoPersonalizacao } from "./actions";
 import PalcoPerfil from "@/app/components/moldura/palco-perfil";
-import BalaoPerfil from "@/app/components/moldura/balao";
-import { BALOES, MOLDURAS, type IdBalao, type IdMoldura } from "@/lib/molduras";
+import BalaoPerfil, { EnfeiteFoto } from "@/app/components/moldura/balao";
+import { BALOES, ENFEITES, MOLDURAS, type IdBalao, type IdEnfeite, type IdMoldura } from "@/lib/molduras";
 
 const LIMITE_BYTES = 2 * 1024 * 1024;
 
@@ -165,6 +165,7 @@ export default function FormularioPersonalizacao({
   bannerAtual,
   molduraAtual,
   balaoAtual,
+  enfeiteAtual = null,
 }: {
   username: string;
   nomeExibicao: string;
@@ -172,10 +173,12 @@ export default function FormularioPersonalizacao({
   bannerAtual: string | null;
   molduraAtual: IdMoldura | null;
   balaoAtual: IdBalao | null;
+  enfeiteAtual?: IdEnfeite | null;
 }) {
   const [estado, formAction, pendente] = useActionState(salvarPersonalizacao, { erros: {} } as EstadoPersonalizacao);
   const [moldura, setMoldura] = useState<IdMoldura | null>(molduraAtual);
   const [balao, setBalao] = useState<IdBalao | null>(balaoAtual);
+  const [enfeite, setEnfeite] = useState<IdEnfeite | null>(enfeiteAtual);
   const [bannerPrevia, setBannerPrevia] = useState<string | null>(bannerAtual);
   const [avatarPrevia, setAvatarPrevia] = useState<string | null>(avatarAtual);
   const nomePrevia = nomeExibicao || username;
@@ -194,6 +197,7 @@ export default function FormularioPersonalizacao({
       {/* Os valores enviados ao servidor. Os botões de escolha abaixo só mudam este estado. */}
       <input type="hidden" name="moldura" value={moldura ?? ""} />
       <input type="hidden" name="balao" value={balao ?? ""} />
+      <input type="hidden" name="enfeite" value={enfeite ?? ""} />
 
       <fieldset className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
         <legend className="px-2 text-sm font-medium text-white">Moldura do perfil</legend>
@@ -251,6 +255,30 @@ export default function FormularioPersonalizacao({
                 </div>
                 <BalaoPerfil tipo={balao} className="absolute left-[78%] top-[6%] -translate-y-full" />
               </div>
+            </div>
+          </div>
+        )}
+      </fieldset>
+
+      <fieldset className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
+        <legend className="px-2 text-sm font-medium text-white">Enfeite da foto</legend>
+        <p className="text-xs leading-5 text-white/45">Um detalhe animado que fica sobre a sua foto de perfil.</p>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <Opcao grupo="enfeiteUi" rotulo="Nenhum" marcado={enfeite === null} aoEscolher={() => setEnfeite(null)} />
+          {ENFEITES.map((e) => (
+            <Opcao key={e.id} grupo="enfeiteUi" rotulo={e.nome} descricao={e.descricao} marcado={enfeite === e.id} aoEscolher={() => setEnfeite(e.id)} />
+          ))}
+        </div>
+
+        {enfeite && (
+          <div className="mt-5">
+            <p className="mb-2 text-xs font-medium uppercase tracking-wider text-white/40">Prévia</p>
+            <div className="relative h-24 w-24">
+              <div className="h-full w-full overflow-hidden rounded-full border border-white/20 bg-[#171020]">
+                {avatarPrevia && <img src={avatarPrevia} alt="Prévia da foto com enfeite" className="h-full w-full object-cover" />}
+              </div>
+              <EnfeiteFoto tipo={enfeite} />
             </div>
           </div>
         )}

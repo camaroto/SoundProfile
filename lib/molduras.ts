@@ -1,4 +1,4 @@
-// Molduras e balões que o usuário pode escolher no perfil. Esta é a lista permitida:
+// Molduras, balões e enfeites que o usuário pode escolher no perfil. Esta é a lista permitida:
 // o servidor só grava ids que estão aqui (nunca confia no que vem do formulário).
 // Sem imports, para servir tanto ao servidor quanto ao navegador.
 
@@ -23,10 +23,21 @@ export const BALOES = [
 
 export type IdBalao = (typeof BALOES)[number]["id"];
 
+// Enfeites que ficam sobre a foto de perfil. O desenho de cada um está em balao.tsx.
+export const ENFEITES = [
+  { id: "cigarro", nome: "Cigarro", descricao: "Animado, com fumaça" },
+] as const;
+
+export type IdEnfeite = (typeof ENFEITES)[number]["id"];
+
 export function lerMoldura(valor: unknown): IdMoldura | null {
   return MOLDURAS.find((m) => m.id === valor)?.id ?? null;
 }
 
 export function lerBalao(valor: unknown): IdBalao | null {
   return BALOES.find((b) => b.id === valor)?.id ?? null;
+}
+
+export function lerEnfeite(valor: unknown): IdEnfeite | null {
+  return ENFEITES.find((e) => e.id === valor)?.id ?? null;
 }
