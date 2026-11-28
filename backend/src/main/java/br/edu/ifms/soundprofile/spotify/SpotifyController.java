@@ -41,6 +41,12 @@ public class SpotifyController {
         return spotifyService.importarMusica(spotifyId, usuario.idUsuario());
     }
 
+    /** Sincroniza as faixas que ainda faltam no catálogo para este álbum. */
+    @PostMapping("/albuns/{idAlbum}/faixas/sincronizar")
+    public int sincronizarFaixasAlbum(@PathVariable long idAlbum) {
+        return spotifyService.garantirFaixasDoAlbum(idAlbum);
+    }
+
     @PostMapping("/import")
     public SpotifyImportacaoDTO importar(
             @RequestParam String q
