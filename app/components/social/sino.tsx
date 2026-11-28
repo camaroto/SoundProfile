@@ -36,16 +36,16 @@ export default function SinoNotificacoes({ naoLidas, aoAbrir }: { naoLidas: numb
     if (aberto) return setAberto(false);
     setAberto(true);
     setErro(false);
-    if (naoLidas > 0) {
-      aoAbrir();
-      void marcarNotificacoesLidasAction().catch(() => {});
-      setItens((atuais) => atuais?.map((item) => ({ ...item, lida: true })) ?? null);
-    }
+    if (naoLidas > 0) aoAbrir();
     try {
       const r = await fetch("/api/social/notificacoes", { cache: "no-store" });
       if (!r.ok) throw new Error(String(r.status));
       const d = (await r.json()) as { itens: Item[]; naoLidas: number };
       setItens(d.itens);
+      if (naoLidas > 0) {
+        await marcarNotificacoesLidasAction();
+        setItens(d.itens.map((item) => ({ ...item, lida: true })));
+      }
     } catch {
       setErro(true);
     }
