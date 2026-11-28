@@ -9,6 +9,7 @@ import FormBusca from "@/app/components/form-busca";
 import { card, botaoPequeno, CartaoAlbum, CartaoArtista, Capa, Container, EstadoVazio, LinhaMusica, TituloSecao } from "@/app/components/ui";
 
 import LinhaSpotify, { type SpotifyMusica } from "./linha-spotify";
+import { importarArtistaSpotify } from "./actions";
 
 export const metadata: Metadata = {
   title: "Buscar | SoundProfile",
