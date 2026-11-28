@@ -14,7 +14,7 @@ export default function MolduraCanvas({ moldura }: { moldura: IdMoldura }) {
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas) return;
+    if (!canvas || moldura === "chorao") return;
     const larga = window.matchMedia("(min-width: 768px)");
     let animacao: Animacao | null = null;
     let cancelado = false;
@@ -28,7 +28,7 @@ export default function MolduraCanvas({ moldura }: { moldura: IdMoldura }) {
           frame: krakenFrame.src,
           level: 1,
         }) as Animacao;
-      } else {
+      } else if (moldura === "sakura") {
         const { SakuraFrame } = await import("./animacoes/sakura-frame");
         if (cancelado || animacao) return;
         animacao = new SakuraFrame(canvas, { level: 1 }) as Animacao;
@@ -53,6 +53,17 @@ export default function MolduraCanvas({ moldura }: { moldura: IdMoldura }) {
       parar();
     };
   }, [moldura]);
+
+  if (moldura === "chorao") {
+    return (
+      <img
+        src="/molduras/chorao.png"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-20 h-full w-full object-fill"
+      />
+    );
+  }
 
   return <canvas ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 h-full w-full" />;
 }
