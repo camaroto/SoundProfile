@@ -27,7 +27,7 @@ public class BibliotecaRepository {
 
     public List<AlbumBiblioteca> listar(long idUsuario, String status) {
         return jdbc.sql("""
-                SELECT a.idalbum, a.slug, a.titulo, ar.nome AS artista, a.capa, a.ano,
+                SELECT a.idalbum, a.slug, a.titulo, ar.nome AS artista, a.capa, a.ano::int AS ano,
                        b.status, b.atualizadoem
                   FROM bibliotecaalbum b
                   JOIN album a ON a.idalbum = b.idalbum
@@ -65,7 +65,25 @@ public class BibliotecaRepository {
             .param("status", status)
             .query(Long.class)
             .optional()
-            .isPresent();
+            .map(id -> {
+                if ("FAVORITO".equals(status)) {
+                    jdbc.sql("""
+                            INSERT INTO favorito (idusuario, idalbum)
+                            VALUES (:idUsuario, :idAlbum)
+                            ON CONFLICT (idusuario, idalbum) WHERE idalbum IS NOT NULL DO NOTHING
+                            """)
+                        .param("idUsuario", idUsuario)
+                        .param("idAlbum", idAlbum)
+                        .update();
+                } else {
+                    jdbc.sql("DELETE FROM favorito WHERE idusuario = :idUsuario AND idalbum = :idAlbum")
+                        .param("idUsuario", idUsuario)
+                        .param("idAlbum", idAlbum)
+                        .update();
+                }
+                return true;
+            })
+            .orElse(false);
     }
 
     public void remover(long idUsuario, long idAlbum) {
