@@ -206,6 +206,9 @@ export default function FormularioPersonalizacao({
   molduraAtual,
   balaoAtual,
   enfeiteAtual = null,
+  bannerPosXAtual = 50,
+  bannerPosYAtual = 50,
+  bannerZoomAtual = 100,
 }: {
   username: string;
   nomeExibicao: string;
@@ -214,6 +217,9 @@ export default function FormularioPersonalizacao({
   molduraAtual: IdMoldura | null;
   balaoAtual: IdBalao | null;
   enfeiteAtual?: IdEnfeite | null;
+  bannerPosXAtual?: number;
+  bannerPosYAtual?: number;
+  bannerZoomAtual?: number;
 }) {
   const [estado, formAction, pendente] = useActionState(salvarPersonalizacao, { erros: {} } as EstadoPersonalizacao);
   const [moldura, setMoldura] = useState<IdMoldura | null>(molduraAtual);
@@ -221,6 +227,9 @@ export default function FormularioPersonalizacao({
   const [enfeite, setEnfeite] = useState<IdEnfeite | null>(enfeiteAtual);
   const [bannerPrevia, setBannerPrevia] = useState<string | null>(bannerAtual);
   const [avatarPrevia, setAvatarPrevia] = useState<string | null>(avatarAtual);
+  const [bannerPosX, setBannerPosX] = useState(bannerPosXAtual);
+  const [bannerPosY, setBannerPosY] = useState(bannerPosYAtual);
+  const [bannerZoom, setBannerZoom] = useState(bannerZoomAtual);
   const nomePrevia = nomeExibicao || username;
 
   return (
@@ -231,13 +240,16 @@ export default function FormularioPersonalizacao({
         </p>
       )}
 
-      <SeletorImagem nome="banner" rotulo="Banner" tipo="banner" atual={bannerAtual} erro={estado.erros.banner} aoMudar={setBannerPrevia} />
+      <SeletorImagem nome="banner" rotulo="Banner" tipo="banner" atual={bannerAtual} erro={estado.erros.banner} aoMudar={setBannerPrevia} bannerPosX={bannerPosX} bannerPosY={bannerPosY} bannerZoom={bannerZoom} aoMudarEnquadramento={(p) => { if (p.x !== undefined) setBannerPosX(p.x); if (p.y !== undefined) setBannerPosY(p.y); if (p.zoom !== undefined) setBannerZoom(p.zoom); }} />
       <SeletorImagem nome="avatar" rotulo="Foto de perfil" tipo="avatar" atual={avatarAtual} erro={estado.erros.avatar} aoMudar={setAvatarPrevia} />
 
       {/* Os valores enviados ao servidor. Os botões de escolha abaixo só mudam este estado. */}
       <input type="hidden" name="moldura" value={moldura ?? ""} />
       <input type="hidden" name="balao" value={balao ?? ""} />
       <input type="hidden" name="enfeite" value={enfeite ?? ""} />
+      <input type="hidden" name="bannerPosX" value={bannerPosX} />
+      <input type="hidden" name="bannerPosY" value={bannerPosY} />
+      <input type="hidden" name="bannerZoom" value={bannerZoom} />
 
       <fieldset className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
         <legend className="px-2 text-sm font-medium text-white">Moldura do perfil</legend>
@@ -260,7 +272,7 @@ export default function FormularioPersonalizacao({
           <p className="mb-2 text-xs font-medium uppercase tracking-wider text-white/40">Prévia</p>
           {moldura ? (
             <div className="overflow-hidden rounded-xl border border-white/10 bg-[#08070d]">
-              <PalcoPerfil key={moldura} nome={nomePrevia} banner={bannerPrevia} avatar={avatarPrevia} moldura={moldura} balao={balao} enfeite={enfeite} />
+              <PalcoPerfil key={moldura} nome={nomePrevia} banner={bannerPrevia} avatar={avatarPrevia} moldura={moldura} balao={balao} enfeite={enfeite} bannerPosX={bannerPosX} bannerPosY={bannerPosY} bannerZoom={bannerZoom} />
             </div>
           ) : (
             <p className="rounded-xl border border-dashed border-white/10 p-4 text-sm text-white/40">Escolha uma moldura para ver a prévia com o seu banner e a sua foto.</p>
