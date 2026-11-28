@@ -56,6 +56,9 @@ export async function salvarPersonalizacao(
       moldura: lerMoldura(formData.get("moldura")),
       balao: lerBalao(formData.get("balao")),
       enfeite: lerEnfeite(formData.get("enfeite")),
+      bannerPosX: Math.min(100, Math.max(0, Number(formData.get("bannerPosX")) || 50)),
+      bannerPosY: Math.min(100, Math.max(0, Number(formData.get("bannerPosY")) || 50)),
+      bannerZoom: Math.min(200, Math.max(100, Number(formData.get("bannerZoom")) || 100)),
     });
   } catch (erro) {
     console.error("Falha ao salvar a personalização:", erro);
