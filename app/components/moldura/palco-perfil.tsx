@@ -32,8 +32,8 @@ export default function PalcoPerfil({
     >
       {/* Banner ocupando todo o palco */}
       <div
-        className="absolute overflow-hidden bg-gradient-to-br from-violet-950 via-[#171020] to-fuchsia-950"
-        style={{ left: pctX(360), top: pctY(88), width: pctX(1510), height: pctY(515) }}
+        className="absolute left-0 top-0 w-full overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-violet-950 via-[#171020] to-fuchsia-950"
+        style={{ height: pctY(620) }}
       >
         {banner && (
           <img
