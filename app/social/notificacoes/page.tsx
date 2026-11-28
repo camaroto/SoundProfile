@@ -63,6 +63,7 @@ export default async function NotificacoesPage() {
                     <Link href={`/perfil/${a.username}`} className="flex min-w-0 flex-1 items-center gap-3">
                       <Avatar src={a.avatar} nome={nome} className="h-11 w-11" />
                       <span className="min-w-0">
+                        <span className="block truncate text-xs font-medium text-violet-300">@{a.username}</span>
                         <span className="block text-sm"><strong className="font-semibold">{nome}</strong> começou a seguir você.</span>
                         <time dateTime={a.criadaEm.toISOString()} className="text-xs text-white/40">{formatarDataHora(a.criadaEm)}</time>
                       </span>
