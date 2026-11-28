@@ -112,7 +112,7 @@ export default async function BibliotecaPage({ searchParams }: { searchParams: P
 
                 <div className="mt-3 flex gap-1.5">
                   <SeletorStatusBiblioteca idAlbum={album.idAlbum} statusInicial={album.status} titulo={album.titulo} />
-                </div>         </form>
+                </div>
               </li>
             ))}
           </ul>
