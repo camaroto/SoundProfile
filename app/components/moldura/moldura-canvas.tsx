@@ -2,13 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import type { IdMoldura } from "@/lib/molduras";
-import krakenFrame from "./animacoes/kraken_sem_fundo.png";
 
 type Animacao = { destroy(): void };
 
-// Desenha a moldura animada por cima do banner e da foto. A animação só é carregada
-// quando a moldura é usada e só roda em telas a partir de 768 px (o encaixe da moldura
-// precisa de espaço); ela pausa sozinha quando sai da tela ou com "reduzir movimento".
 export default function MolduraCanvas({ moldura }: { moldura: IdMoldura }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -25,7 +21,7 @@ export default function MolduraCanvas({ moldura }: { moldura: IdMoldura }) {
         const { KrakenFrame } = await import("./animacoes/kraken-frame");
         if (cancelado || animacao) return;
         animacao = new KrakenFrame(canvas, {
-          frame: krakenFrame.src,
+          frame: "/molduras/kraken/frame.webp",
           level: 1,
         }) as Animacao;
       } else if (moldura === "sakura") {
