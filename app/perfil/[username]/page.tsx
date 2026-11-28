@@ -7,7 +7,7 @@ import { totaisDoUsuario } from "@/lib/estatisticas";
 import { lerPeriodo } from "@/lib/constantes";
 import { contagens, relacaoCom } from "@/lib/seguidores";
 import PalcoPerfil from "@/app/components/moldura/palco-perfil";
-import BalaoPerfil from "@/app/components/moldura/balao";
+import BalaoPerfil, { EnfeiteFoto } from "@/app/components/moldura/balao";
 import { AcoesSeguir, BotaoMensagem } from "@/app/components/social/acoes-seguir";
 import { formatarNota } from "@/app/components/disco-rating/formatar";
 import { SecaoAvaliacoesDoPerfil, SecaoEstatisticas, SecaoRankings, VisaoGeral } from "./secoes";
@@ -63,7 +63,7 @@ export default async function PerfilPage({ params, searchParams }: Props) {
           {/* Com moldura (telas a partir de 768 px): banner e foto ficam dentro do palco da moldura */}
           {perfil.moldura && (
             <div className="hidden md:block">
-              <PalcoPerfil nome={nome} banner={perfil.banner} avatar={perfil.avatar} moldura={perfil.moldura} balao={perfil.balao} />
+              <PalcoPerfil nome={nome} banner={perfil.banner} avatar={perfil.avatar} moldura={perfil.moldura} balao={perfil.balao} enfeite={perfil.enfeite} />
             </div>
           )}
 
@@ -95,6 +95,7 @@ export default async function PerfilPage({ params, searchParams }: Props) {
                 {/* Avatar (com moldura, nas telas largas a foto já está no palco acima) */}
                 <div className={`relative h-24 w-24 shrink-0 sm:h-32 sm:w-32 ${perfil.moldura ? "md:hidden" : ""}`}>
                   <BalaoPerfil tipo={perfil.balao} className="absolute left-[78%] top-[6%] z-10 -translate-y-full" />
+                  <EnfeiteFoto tipo={perfil.enfeite} />
                   <div className="absolute -inset-1 rounded-full bg-gradient-to-br from-violet-400 via-purple-600 to-fuchsia-500 opacity-80 blur-md" />
                   <div className="relative h-full w-full overflow-hidden rounded-full border border-white/20 bg-[#171020] p-1">
                     {perfil.avatar ? (
