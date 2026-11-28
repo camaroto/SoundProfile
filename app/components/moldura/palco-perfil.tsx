@@ -1,5 +1,5 @@
-import type { IdBalao, IdMoldura } from "@/lib/molduras";
-import BalaoPerfil from "./balao";
+import type { IdBalao, IdEnfeite, IdMoldura } from "@/lib/molduras";
+import BalaoPerfil, { EnfeiteFoto } from "./balao";
 import MolduraCanvas from "./moldura-canvas";
 import PalcoCbjr from "./moldura-cbjr";
 import PalcoDragao from "./moldura-dragao";
@@ -14,17 +14,20 @@ export default function PalcoPerfil({
   avatar,
   moldura,
   balao,
+  enfeite,
 }: {
   nome: string;
   banner: string | null;
   avatar: string | null;
   moldura: IdMoldura;
   balao: IdBalao | null;
+  enfeite: IdEnfeite | null;
 }) {
   const elementoBalao = balao ? <BalaoPerfil tipo={balao} /> : undefined;
+  const elementoEnfeite = enfeite ? <EnfeiteFoto tipo={enfeite} /> : null;
   const props = { nome, banner, avatar, balao: elementoBalao };
 
-  switch (moldura) {
+  const palco = (() => { switch (moldura) {
     case "chorao":
       return <PalcoCbjr {...props} />;
     case "dragao":
@@ -52,6 +55,7 @@ export default function PalcoPerfil({
             )}
           </div>
           {elementoBalao && <div className="absolute z-30" style={{ left: "11.510%", top: "80.110%", transform: "translateY(-100%)" }}>{elementoBalao}</div>}
+          {elementoEnfeite && <div className="pointer-events-none absolute z-20" style={{ left: "5.801%", top: "56.768%", width: "11.694%", height: "34.669%" }}>{elementoEnfeite}</div>}
           <MolduraCanvas moldura={moldura} />
         </div>
       );
