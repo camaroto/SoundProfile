@@ -220,7 +220,7 @@ export default function FormularioPersonalizacao({
           <p className="mb-2 text-xs font-medium uppercase tracking-wider text-white/40">Prévia</p>
           {moldura ? (
             <div className="overflow-hidden rounded-xl border border-white/10 bg-[#08070d]">
-              <PalcoPerfil key={moldura} nome={nomePrevia} banner={bannerPrevia} avatar={avatarPrevia} moldura={moldura} balao={balao} />
+              <PalcoPerfil key={moldura} nome={nomePrevia} banner={bannerPrevia} avatar={avatarPrevia} moldura={moldura} balao={balao} enfeite={enfeite} />
             </div>
           ) : (
             <p className="rounded-xl border border-dashed border-white/10 p-4 text-sm text-white/40">Escolha uma moldura para ver a prévia com o seu banner e a sua foto.</p>
