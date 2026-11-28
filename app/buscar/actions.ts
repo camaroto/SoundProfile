@@ -40,15 +40,17 @@ export async function importarArtistaSpotify(formData: FormData): Promise<void> 
   if (!/^[A-Za-z0-9]{22}$/.test(spotifyId)) redirect("/buscar");
   const token = await obterTokenSessao();
   if (!token) redirect("/login");
+
+  let artista: ArtistaImportado;
   try {
-    const artista = await api<ArtistaImportado>(`/api/spotify/artistas/${spotifyId}/importar`, {
+    artista = await api<ArtistaImportado>(`/api/spotify/artistas/${spotifyId}/importar`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
     });
-    redirect(`/artista/${artista.slug}`);
   } catch (erro) {
-    if (erro instanceof Error && erro.message === "NEXT_REDIRECT") throw erro;
     const mensagem = erro instanceof ApiError ? erro.message : "Não foi possível importar este artista.";
     redirect(`/buscar?${new URLSearchParams({ q, erro: mensagem })}`);
   }
+
+  redirect(`/artista/${artista.slug}`);
 }
