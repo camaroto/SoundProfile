@@ -34,6 +34,7 @@ ALTER TABLE Perfil ADD COLUMN IF NOT EXISTS localizacao  VARCHAR(60);
 -- Moldura animada do perfil e balão de fala ao lado da foto (ids definidos em lib/molduras.ts).
 ALTER TABLE Perfil ADD COLUMN IF NOT EXISTS moldura      VARCHAR(20);
 ALTER TABLE Perfil ADD COLUMN IF NOT EXISTS balao        VARCHAR(20);
+ALTER TABLE Perfil ADD COLUMN IF NOT EXISTS enfeite      VARCHAR(20);
 
 -- Sessões de login. Guardamos só o hash do token; o token em si vive no cookie.
 CREATE TABLE IF NOT EXISTS Sessao (
