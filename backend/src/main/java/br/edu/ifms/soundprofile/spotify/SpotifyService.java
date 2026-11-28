@@ -333,6 +333,91 @@ public class SpotifyService {
         return total;
     }
 
+    /** Busca artistas no Spotify para permitir encontrá-los antes de avaliar uma música. */
+    public List<br.edu.ifms.soundprofile.spotify.dto.SpotifyArtistaDTO> pesquisarArtistas(String consulta) {
+        if (consulta == null || consulta.isBlank()) return List.of();
+        JsonNode resposta = spotifyRestClient.get()
+                .uri(uriBuilder -> uriBuilder.path("/search")
+                        .queryParam("q", consulta.trim()).queryParam("type", "artist")
+                        .queryParam("limit", 6).build())
+                .headers(headers -> headers.setBearerAuth(tokenService.obterToken()))
+                .retrieve().body(JsonNode.class);
+        if (resposta == null || !resposta.path("artists").path("items").isArray()) return List.of();
+        List<br.edu.ifms.soundprofile.spotify.dto.SpotifyArtistaDTO> itens = new ArrayList<>();
+        for (JsonNode a : resposta.path("artists").path("items")) {
+            String id = a.path("id").asText();
+            String nome = a.path("name").asText();
+            String imagem = a.path("images").path(0).path("url").asText(null);
+            if (!id.isBlank() && !nome.isBlank()) itens.add(new br.edu.ifms.soundprofile.spotify.dto.SpotifyArtistaDTO(id, nome, imagem, null));
+        }
+        return itens;
+    }
+
+    /** Importa o artista e seu catálogo de álbuns sem exigir uma avaliação prévia. */
+    @Transactional
+    public br.edu.ifms.soundprofile.spotify.dto.SpotifyArtistaDTO importarArtista(String spotifyId) {
+        if (spotifyId == null || !spotifyId.matches("[A-Za-z0-9]{22}")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Artista inválido.");
+        }
+        JsonNode artista = spotifyRestClient.get().uri("/artists/{id}", spotifyId)
+                .headers(headers -> headers.setBearerAuth(tokenService.obterToken()))
+                .retrieve().body(JsonNode.class);
+        if (artista == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Artista não encontrado.");
+        String nome = artista.path("name").asText();
+        long id = repository.salvarArtista(criarSlug(nome, spotifyId, 80), nome, spotifyId);
+        String imagem = artista.path("images").path(0).path("url").asText(null);
+        repository.atualizarImagemArtista(id, imagem);
+        List<String> origem = new ArrayList<>();
+        for (JsonNode genero : artista.path("genres")) origem.add(genero.asText());
+        repository.vincularGeneros(id, MapaGeneros.slugs(origem));
+        sincronizarAlbunsDoArtista(spotifyId, id);
+        return new br.edu.ifms.soundprofile.spotify.dto.SpotifyArtistaDTO(
+                spotifyId, nome, imagem, criarSlug(nome, spotifyId, 80));
+    }
+
+    /** Atualiza os álbuns de artistas já cadastrados, inclusive os importados por músicas. */
+    @Transactional
+    public synchronized int garantirAlbunsDoArtista(long idArtista) {
+        SpotifyRepository.ArtistaParaImportacao artista = repository.buscarArtistaParaImportacao(idArtista)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Artista sem vínculo com o Spotify."));
+        long agora = System.currentTimeMillis();
+        Long ultima = ultimasSincronizacoesArtista.get(artista.spotifyId());
+        if (ultima != null && agora - ultima < INTERVALO_SINCRONIZACAO_ALBUM_MS) return 0;
+        int total = sincronizarAlbunsDoArtista(artista.spotifyId(), idArtista);
+        ultimasSincronizacoesArtista.put(artista.spotifyId(), agora);
+        return total;
+    }
+
+    private int sincronizarAlbunsDoArtista(String spotifyId, long idArtista) {
+        int offset = 0;
+        int totalImportados = 0;
+        while (true) {
+            final int atual = offset;
+            JsonNode resposta = spotifyRestClient.get()
+                    .uri(uriBuilder -> uriBuilder.path("/artists/{id}/albums")
+                            .queryParam("include_groups", "album,single,compilation")
+                            .queryParam("limit", 50).queryParam("offset", atual).build(spotifyId))
+                    .headers(headers -> headers.setBearerAuth(tokenService.obterToken()))
+                    .retrieve().body(JsonNode.class);
+            if (resposta == null || !resposta.path("items").isArray()) break;
+            JsonNode itens = resposta.path("items");
+            for (JsonNode album : itens) {
+                String albumId = album.path("id").asText();
+                String titulo = album.path("name").asText();
+                if (albumId.isBlank() || titulo.isBlank()) continue;
+                repository.salvarAlbum(criarSlug(titulo, albumId, 80), titulo, idArtista,
+                        extrairAno(album.path("release_date").asText()),
+                        album.path("images").path(0).path("url").asText(null), albumId);
+                totalImportados++;
+            }
+            int quantidade = itens.size();
+            int total = resposta.path("total").asInt(offset + quantidade);
+            if (quantidade == 0 || offset + quantidade >= total) break;
+            offset += quantidade;
+        }
+        return totalImportados;
+    }
+
     /**
      * Busca e salva todas as músicas de um álbum.
      * A API retorna no máximo 50 faixas por página.
