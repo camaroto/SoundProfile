@@ -53,7 +53,7 @@ export default function IndicadorSocial() {
           </span>
         )}
       </Link>
-      <SinoNotificacoes naoLidas={notificacoes} />
+      <SinoNotificacoes naoLidas={notificacoes} aoAbrir={() => setNotificacoes(0)} />
     </>
   );
 }
