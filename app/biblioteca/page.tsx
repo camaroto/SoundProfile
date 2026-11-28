@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { exigirLogin, obterTokenSessao } from "@/lib/sessao";
 import { removerAlbumBibliotecaAction } from "./actions";
+import { favoritarAction } from "@/app/avaliacoes/actions";
 import SeletorStatusBiblioteca from "./seletor-status";
 
 export const metadata: Metadata = { title: "Minha biblioteca | SoundProfile" };
@@ -16,6 +17,7 @@ type AlbumBiblioteca = {
   capa: string | null;
   ano: number | null;
   status: "QUERO_OUVIR" | "OUVINDO" | "JA_OUVI" | "FAVORITO";
+  favorito: boolean;
   atualizadoEm: string;
 };
 
@@ -31,7 +33,7 @@ const NOMES: Record<AlbumBiblioteca["status"], string> = {
   QUERO_OUVIR: "Quero ouvir",
   OUVINDO: "Ouvindo",
   JA_OUVI: "Já ouvi",
-  FAVORITO: "Favorito",
+  FAVORITO: "Quero ouvir",
 };
 
 export default async function BibliotecaPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
@@ -103,7 +105,24 @@ export default async function BibliotecaPage({ searchParams }: { searchParams: P
                 </Link>
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] ${album.status === "FAVORITO" ? "bg-amber-400/10 text-amber-300" : "bg-violet-500/10 text-violet-300"}`}>{album.status === "FAVORITO" ? <><span aria-hidden="true" className="text-sm text-amber-300">★</span><span>Favorito</span></> : NOMES[album.status]}</span>
+                  <span className="inline-flex items-center rounded-full bg-violet-500/10 px-2.5 py-1 text-[11px] text-violet-300">{NOMES[album.status]}</span>
+                  <form action={favoritarAction}>
+                    <input type="hidden" name="tipo" value="album" />
+                    <input type="hidden" name="idItem" value={album.idAlbum} />
+                    <button
+                      type="submit"
+                      aria-label={album.favorito ? `Remover ${album.titulo} dos favoritos` : `Favoritar ${album.titulo}`}
+                      aria-pressed={album.favorito}
+                      title={album.favorito ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+                      className={`rounded-lg p-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${album.favorito ? "text-amber-300" : "text-amber-300/45 hover:text-amber-200"}`}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6" fill={album.favorito ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6">
+                        <circle cx="12" cy="12" r="9" />
+                        <circle cx="12" cy="12" r="5.2" />
+                        <circle cx="12" cy="12" r="1.35" fill={album.favorito ? "#09090b" : "currentColor"} stroke="none" />
+                      </svg>
+                    </button>
+                  </form>
                   <form action={removerAlbumBibliotecaAction}>
                     <input type="hidden" name="idAlbum" value={album.idAlbum} />
                     <button type="submit" className="text-xs text-white/35 transition hover:text-red-300">Remover</button>
