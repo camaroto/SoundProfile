@@ -96,18 +96,6 @@ export default async function BuscarPage({ searchParams }: Props) {
                     <CartaoArtista key={a.idArtista} artista={a} />
                   ))}
                 </div>
-                <div className="mt-5 flex flex-wrap gap-3">
-                  {artistas!.itens.map((artista) => (
-                    <Link
-                      key={artista.idArtista}
-                      href={`/artista/${artista.slug}/albuns`}
-                      className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 px-4 py-2 text-xs font-semibold text-violet-300 transition hover:border-violet-400 hover:bg-violet-500/10 hover:text-white"
-                    >
-                      Mostrar todos os álbuns de {artista.nome}
-                      <span aria-hidden="true">→</span>
-                    </Link>
-                  ))}
-                </div>
               </section>
             )}
 
@@ -136,6 +124,18 @@ export default async function BuscarPage({ searchParams }: Props) {
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                   {albuns!.itens.map((a) => (
                     <CartaoAlbum key={a.idAlbum} album={a} />
+                  ))}
+                </div>
+                <div className="mt-5 flex flex-wrap gap-3">
+                  {artistas!.itens.map((artista) => (
+                    <Link
+                      key={artista.idArtista}
+                      href={`/artista/${artista.slug}/albuns`}
+                      className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 px-4 py-2 text-xs font-semibold text-violet-300 transition hover:border-violet-400 hover:bg-violet-500/10 hover:text-white"
+                    >
+                      Mostrar todos os álbuns de {artista.nome}
+                      <span aria-hidden="true">→</span>
+                    </Link>
                   ))}
                 </div>
               </section>
