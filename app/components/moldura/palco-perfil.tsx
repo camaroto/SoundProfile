@@ -24,22 +24,26 @@ export default function PalcoPerfil({
   enfeite: IdEnfeite | null;
 }) {
   const elementoBalao = balao ? <BalaoPerfil tipo={balao} /> : undefined;
-  const elementoEnfeite = enfeite ? <EnfeiteFoto tipo={enfeite} /> : null;
+  const elementoEnfeite = enfeite ? (
+    <div className="pointer-events-none absolute z-20" style={{ left: "5.801%", top: "56.768%", width: "11.694%", height: "34.669%" }}>
+      <EnfeiteFoto tipo={enfeite} />
+    </div>
+  ) : null;
   const props = { nome, banner, avatar, balao: elementoBalao };
 
-  const palco = (() => { switch (moldura) {
+  switch (moldura) {
     case "chorao":
-      return <PalcoCbjr {...props} />;
+      return <div className="relative">{<PalcoCbjr {...props} />}{elementoEnfeite}</div>;
     case "dragao":
-      return <PalcoDragao {...props} />;
+      return <div className="relative"><PalcoDragao {...props} />{elementoEnfeite}</div>;
     case "estrelas":
-      return <PalcoEstrelas {...props} />;
+      return <div className="relative"><PalcoEstrelas {...props} />{elementoEnfeite}</div>;
     case "gotica":
-      return <PalcoGotica {...props} />;
+      return <div className="relative"><PalcoGotica {...props} />{elementoEnfeite}</div>;
     case "japao":
-      return <PalcoJapao {...props} />;
+      return <div className="relative"><PalcoJapao {...props} />{elementoEnfeite}</div>;
     case "sakura":
-      return <PalcoSakura {...props} />;
+      return <div className="relative"><PalcoSakura {...props} />{elementoEnfeite}</div>;
     case "kraken":
       return (
         <div className="relative w-full" style={{ aspectRatio: "2172 / 724", containerType: "inline-size" }}>
@@ -55,7 +59,7 @@ export default function PalcoPerfil({
             )}
           </div>
           {elementoBalao && <div className="absolute z-30" style={{ left: "11.510%", top: "80.110%", transform: "translateY(-100%)" }}>{elementoBalao}</div>}
-          {elementoEnfeite && <div className="pointer-events-none absolute z-20" style={{ left: "5.801%", top: "56.768%", width: "11.694%", height: "34.669%" }}>{elementoEnfeite}</div>}
+          {elementoEnfeite}
           <MolduraCanvas moldura={moldura} />
         </div>
       );
