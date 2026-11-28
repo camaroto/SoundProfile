@@ -4,14 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Avatar from "./avatar";
 import { IconeSino } from "./icones";
-import { marcarNotificacoesLidasAction } from "@/app/social/actions";
 import { formatarDataHora } from "@/lib/formatar-tempo";
 
 type Item = { id: number; lida: boolean; criadaEm: string; username: string; nome: string; avatar: string | null };
 
 // Sino do menu: mostra o total de não lidas e abre a lista das últimas notificações.
-// Abrir a lista marca tudo como lido (os itens novos continuam destacados enquanto ela está aberta).
-export default function SinoNotificacoes({ naoLidas, aoLer }: { naoLidas: number; aoLer: () => void }) {
+// Abrir a lista não marca os avisos como lidos: o usuário precisa conseguir vê-los primeiro.
+export default function SinoNotificacoes({ naoLidas }: { naoLidas: number }) {
   const [aberto, setAberto] = useState(false);
   const [itens, setItens] = useState<Item[] | null>(null);
   const [erro, setErro] = useState(false);
@@ -41,10 +40,6 @@ export default function SinoNotificacoes({ naoLidas, aoLer }: { naoLidas: number
       if (!r.ok) throw new Error(String(r.status));
       const d = (await r.json()) as { itens: Item[]; naoLidas: number };
       setItens(d.itens);
-      if (d.naoLidas > 0) {
-        await marcarNotificacoesLidasAction();
-        aoLer();
-      }
     } catch {
       setErro(true);
     }
@@ -95,6 +90,7 @@ export default function SinoNotificacoes({ naoLidas, aoLer }: { naoLidas: number
                   >
                     <Avatar src={i.avatar} nome={i.nome} className="h-10 w-10" />
                     <span className="min-w-0 flex-1">
+                      <span className="block truncate text-xs font-medium text-violet-300">@{i.username}</span>
                       <span className="block text-sm leading-5"><strong className="font-semibold">{i.nome}</strong> começou a seguir você.</span>
                       <time dateTime={i.criadaEm} suppressHydrationWarning className="text-xs text-white/40">{formatarDataHora(new Date(i.criadaEm))}</time>
                     </span>
