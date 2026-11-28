@@ -24,28 +24,35 @@ function SeletorImagem({
   atual,
   erro,
   aoMudar,
+  bannerPosX = 50,
+  bannerPosY = 50,
+  bannerZoom = 100,
+  aoMudarEnquadramento,
 }: {
   nome: "avatar" | "banner";
   rotulo: string;
   tipo: "avatar" | "banner";
   atual: string | null;
   erro?: string;
-  // Avisa o formulário qual imagem está sendo mostrada (para a prévia da moldura).
   aoMudar?: (url: string | null) => void;
+  bannerPosX?: number;
+  bannerPosY?: number;
+  bannerZoom?: number;
+  aoMudarEnquadramento?: (posicao: { x?: number; y?: number; zoom?: number }) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [previa, setPrevia] = useState<string | null>(null);
   const [remover, setRemover] = useState(false);
   const [erroLocal, setErroLocal] = useState("");
+  const [ajustar, setAjustar] = useState(false);
 
-  // Depois de uma tentativa com erro o React limpa o formulário; a prévia
-  // precisa acompanhar, senão mostraria uma imagem que não será enviada.
   useEffect(() => {
     const form = inputRef.current?.form;
     const limpar = () => {
       setPrevia(null);
       setRemover(false);
       setErroLocal("");
+      setAjustar(false);
       aoMudar?.(atual);
     };
     form?.addEventListener("reset", limpar);
@@ -61,7 +68,6 @@ function SeletorImagem({
   function aoEscolher(e: React.ChangeEvent<HTMLInputElement>) {
     const arquivo = e.target.files?.[0];
     setErroLocal("");
-
     if (!arquivo) {
       setPrevia(null);
       aoMudar?.(remover ? null : atual);
@@ -78,24 +84,32 @@ function SeletorImagem({
     const url = URL.createObjectURL(arquivo);
     setPrevia(url);
     aoMudar?.(url);
+    if (tipo === "banner") {
+      aoMudarEnquadramento?.({ x: 50, y: 50, zoom: 100 });
+      setAjustar(true);
+    }
   }
 
   const imagem = previa ?? (remover ? null : atual);
   const idErro = `${nome}-erro`;
   const mensagem = erroLocal || erro;
+  const posicao = `${bannerPosX}% ${bannerPosY}%`;
 
   return (
-    <div>
-      <p className="mb-2 text-sm font-medium text-white">{rotulo}</p>
-
-      <div
-        className={`relative overflow-hidden border border-white/10 bg-gradient-to-br from-violet-950 via-[#171020] to-fuchsia-950 ${
-          tipo === "banner" ? "h-40 rounded-xl" : "h-28 w-28 rounded-full"
-        }`}
-      >
-        {imagem && (
-          <img src={imagem} alt={`Prévia de ${rotulo.toLowerCase()}`} className="h-full w-full object-cover" />
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-medium text-white">{rotulo}</p>
+        {tipo === "banner" && imagem && (
+          <button type="button" onClick={() => setAjustar((v) => !v)} className="inline-flex items-center gap-2 rounded-lg border border-violet-400/30 bg-violet-500/10 px-3 py-2 text-xs font-semibold text-violet-200 transition hover:border-violet-300/60 hover:bg-violet-500/20">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4" aria-hidden="true"><path d="M4 7h16M7 4v6m10-6v6M4 17h16m-13-3v6m10-6v6" strokeLinecap="round"/></svg>
+            {ajustar ? "Fechar ajuste" : "Ajustar enquadramento"}
+          </button>
         )}
+      </div>
+
+      <div className={`relative overflow-hidden border border-white/10 bg-gradient-to-br from-violet-950 via-[#171020] to-fuchsia-950 ${tipo === "banner" ? "aspect-[3/1] w-full rounded-xl" : "h-28 w-28 rounded-full"}`}>
+        {imagem && <img src={imagem} alt={`Prévia de ${rotulo.toLowerCase()}`} className="h-full w-full object-cover" style={tipo === "banner" ? { objectPosition: posicao, transform: `scale(${bannerZoom / 100})` } : undefined} />}
+        {!imagem && <div className="flex h-full items-center justify-center text-xs text-white/30">{tipo === "banner" ? "Sem banner" : "Sem foto"}</div>}
       </div>
 
       <input
@@ -107,24 +121,50 @@ function SeletorImagem({
         aria-label={`Escolher ${rotulo.toLowerCase()}`}
         aria-invalid={mensagem ? true : undefined}
         aria-describedby={mensagem ? idErro : undefined}
-        className="mt-3 block w-full text-sm text-white/60 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-violet-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-violet-500"
+        className="block w-full text-sm text-white/60 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-violet-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-violet-500"
       />
-      <p className="mt-1 text-xs text-white/35">JPG, PNG, WebP ou GIF animado, até 2 MB.</p>
+      <p className="text-xs text-white/35">JPG, PNG, WebP ou GIF animado, até 2 MB.</p>
+
+      {tipo === "banner" && ajustar && imagem && (
+        <div className="rounded-xl border border-violet-400/25 bg-violet-500/[0.06] p-4 sm:p-5">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-white">Enquadrar banner</p>
+              <p className="mt-1 text-xs text-white/45">Arraste os controles até deixar a parte desejada centralizada. GIFs continuam animados.</p>
+            </div>
+            <button type="button" onClick={() => aoMudarEnquadramento?.({ x: 50, y: 50, zoom: 100 })} className="shrink-0 rounded-lg px-2 py-1 text-xs text-violet-200 transition hover:bg-white/10">Redefinir</button>
+          </div>
+          <div className="mb-5 aspect-[3/1] overflow-hidden rounded-lg border border-white/15 bg-black">
+            <img src={imagem} alt="Prévia do enquadramento do banner" className="h-full w-full object-cover" style={{ objectPosition: posicao, transform: `scale(${bannerZoom / 100})` }} />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block text-xs text-white/70">
+              <span className="mb-2 flex justify-between"><span>Posição horizontal</span><span className="tabular-nums text-violet-200">{bannerPosX}%</span></span>
+              <input type="range" min="0" max="100" value={bannerPosX} onChange={(e) => aoMudarEnquadramento?.({ x: Number(e.target.value) })} className="w-full accent-violet-500" />
+            </label>
+            <label className="block text-xs text-white/70">
+              <span className="mb-2 flex justify-between"><span>Posição vertical</span><span className="tabular-nums text-violet-200">{bannerPosY}%</span></span>
+              <input type="range" min="0" max="100" value={bannerPosY} onChange={(e) => aoMudarEnquadramento?.({ y: Number(e.target.value) })} className="w-full accent-violet-500" />
+            </label>
+            <label className="block text-xs text-white/70 sm:col-span-2">
+              <span className="mb-2 flex justify-between"><span>Zoom</span><span className="tabular-nums text-violet-200">{bannerZoom}%</span></span>
+              <input type="range" min="100" max="200" step="5" value={bannerZoom} onChange={(e) => aoMudarEnquadramento?.({ zoom: Number(e.target.value) })} className="w-full accent-violet-500" />
+            </label>
+          </div>
+        </div>
+      )}
 
       {atual && !previa && (
-        <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-white/60">
-          <input
-            type="checkbox"
-            name={`remover_${nome}`}
-            checked={remover}
-            onChange={(e) => {
-              setRemover(e.target.checked);
-              aoMudar?.(e.target.checked ? null : atual);
-            }}
-            className="h-4 w-4 accent-violet-500"
-          />
-          Remover imagem atual
-        </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" onClick={() => { const proximo = !remover; setRemover(proximo); aoMudar?.(proximo ? null : atual); }} className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition ${remover ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20" : "border-red-400/25 bg-red-500/[0.07] text-red-300 hover:border-red-400/50 hover:bg-red-500/15"}`}>
+            {remover ? (
+              <><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8m0-4v4h4" strokeLinecap="round" strokeLinejoin="round"/></svg>Manter {tipo === "banner" ? "banner" : "foto"}</>
+            ) : (
+              <><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 13h12l1-13M9 7V4h6v3" strokeLinecap="round" strokeLinejoin="round"/></svg>Remover {tipo === "banner" ? "banner" : "foto"}</>
+            )}
+          </button>
+          {remover && <span className="text-xs text-red-300/80">Será removido ao salvar.</span>}
+        </div>
       )}
 
       <Erro id={idErro} texto={mensagem} />
