@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { IdMoldura } from "@/lib/molduras";
+import krakenFrame from "./animacoes/kraken_sem_fundo.png";
 
 type Animacao = { destroy(): void };
 
@@ -24,9 +25,7 @@ export default function MolduraCanvas({ moldura }: { moldura: IdMoldura }) {
         const { KrakenFrame } = await import("./animacoes/kraken-frame");
         if (cancelado || animacao) return;
         animacao = new KrakenFrame(canvas, {
-          frame: "/molduras/kraken/frame.webp",
-          red: "/molduras/kraken/red.webp",
-          disc: "/molduras/kraken/disc.png",
+          frame: krakenFrame.src,
           level: 1,
         }) as Animacao;
       } else {
