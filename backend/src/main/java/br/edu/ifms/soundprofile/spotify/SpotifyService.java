@@ -418,7 +418,6 @@ public class SpotifyService {
 
             JsonNode itens = resposta.path("items");
             int quantidade = itens.size();
-            int novosNestaPagina = 0;
 
             for (JsonNode album : itens) {
                 String albumId = album.path("id").asText();
@@ -435,15 +434,18 @@ public class SpotifyService {
                         album.path("images").path(0).path("url").asText(null),
                         albumId);
                 totalImportados++;
-                novosNestaPagina++;
             }
 
-            if (quantidade == 0 || novosNestaPagina == 0) {
+            // A página pode conter apenas edições duplicadas de álbuns já vistos.
+            // Não interrompa a paginação por isso: ainda podem existir lançamentos
+            // diferentes nas próximas páginas.
+            if (quantidade == 0 || resposta.path("next").isNull()
+                    || resposta.path("next").asText("").isBlank()) {
                 break;
             }
 
-            // O limite máximo documentado pelo Spotify para este endpoint é 10.
-            offset += 10;
+            // O Spotify limita este endpoint a 10 itens por página.
+            offset += quantidade;
         }
 
         return totalImportados;
