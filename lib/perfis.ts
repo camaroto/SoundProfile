@@ -14,6 +14,9 @@ export type Perfil = {
   moldura: IdMoldura | null;
   balao: IdBalao | null;
   enfeite: IdEnfeite | null;
+  bannerPosX: number;
+  bannerPosY: number;
+  bannerZoom: number;
 };
 
 export async function buscarPerfil(username: string): Promise<Perfil | null> {
@@ -29,9 +32,12 @@ export async function buscarPerfil(username: string): Promise<Perfil | null> {
     moldura: string | null;
     balao: string | null;
     enfeite: string | null;
+    bannerposx: number;
+    bannerposy: number;
+    bannerzoom: number;
   }>(
     `SELECT u.idUsuario, u.username, u.dataCadastro, p.nomeExibicao, p.localizacao,
-            p.biografia, p.avatar, p.banner, p.moldura, p.balao, p.enfeite
+            p.biografia, p.avatar, p.banner, p.moldura, p.balao, p.enfeite, p.bannerPosX, p.bannerPosY, p.bannerZoom
        FROM Usuario u
        JOIN Perfil p ON p.idUsuario = u.idUsuario
       WHERE LOWER(u.username) = LOWER($1) AND u.status = 'ativa'`,
@@ -51,6 +57,9 @@ export async function buscarPerfil(username: string): Promise<Perfil | null> {
     moldura: lerMoldura(l.moldura),
     balao: lerBalao(l.balao),
     enfeite: lerEnfeite(l.enfeite),
+    bannerPosX: l.bannerposx ?? 50,
+    bannerPosY: l.bannerposy ?? 50,
+    bannerZoom: l.bannerzoom ?? 100,
   };
 }
 
@@ -78,6 +87,9 @@ export type DadosPersonalizacao = {
   moldura: IdMoldura | null;
   balao: IdBalao | null;
   enfeite: IdEnfeite | null;
+  bannerPosX: number;
+  bannerPosY: number;
+  bannerZoom: number;
 };
 
 // Tudo numa transação: ou a personalização inteira é atualizada, ou nada muda.
@@ -105,8 +117,8 @@ export async function atualizarPersonalizacao(idUsuario: number, dados: DadosPer
     }
 
     await client.query(
-      "UPDATE Perfil SET avatar = $2, banner = $3, moldura = $4, balao = $5, enfeite = $6 WHERE idUsuario = $1",
-      [idUsuario, avatar, banner, dados.moldura, dados.balao, dados.enfeite],
+      "UPDATE Perfil SET avatar = $2, banner = $3, moldura = $4, balao = $5, enfeite = $6, bannerPosX = $7, bannerPosY = $8, bannerZoom = $9 WHERE idUsuario = $1",
+      [idUsuario, avatar, banner, dados.moldura, dados.balao, dados.enfeite, dados.bannerPosX, dados.bannerPosY, dados.bannerZoom],
     );
 
     for (const url of antigas) {
