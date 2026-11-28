@@ -396,7 +396,7 @@ public class SpotifyService {
             JsonNode resposta = spotifyRestClient.get()
                     .uri(uriBuilder -> uriBuilder.path("/artists/{id}/albums")
                             .queryParam("include_groups", "album,single,compilation")
-                            .queryParam("limit", 50).queryParam("offset", atual).build(spotifyId))
+                            .queryParam("market", "BR").queryParam("limit", 10).queryParam("offset", atual).build(spotifyId))
                     .headers(headers -> headers.setBearerAuth(tokenService.obterToken()))
                     .retrieve().body(JsonNode.class);
             if (resposta == null || !resposta.path("items").isArray()) break;
