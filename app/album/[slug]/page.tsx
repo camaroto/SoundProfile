@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buscarAlbum, faixasDoAlbum } from "@/lib/catalogo";
+import { api } from "@/lib/api";
 import { carregarDadosItem } from "@/lib/pagina-item";
 import { obterUsuarioLogado } from "@/lib/sessao";
 import { ColunaAvaliacao, SecaoAvaliacoes } from "@/app/components/avaliacoes";
@@ -19,6 +20,16 @@ export default async function AlbumPage({ params }: Props) {
   if (!album) notFound();
 
   const usuario = await obterUsuarioLogado();
+
+  // Antes de listar, completa no banco as faixas que ainda faltam no Spotify.
+  await api<number>(
+    `/api/spotify/albuns/${album.idAlbum}/faixas/sincronizar`,
+    { method: "POST" },
+  ).catch((erro) => {
+    console.error("Não foi possível sincronizar as faixas do álbum:", erro);
+    return 0;
+  });
+
   const [faixas, dados] = await Promise.all([
     faixasDoAlbum(album.idAlbum),
     carregarDadosItem("album", album.idAlbum, usuario?.idUsuario ?? null),
