@@ -38,6 +38,7 @@ public class SpotifyService {
     private static final int LIMITE_IMPORTACOES_POR_HORA = 60;
     private static final long INTERVALO_SINCRONIZACAO_ALBUM_MS = 30 * 60 * 1000L;
     private final Map<String, Long> ultimasSincronizacoesAlbum = new ConcurrentHashMap<>();
+    private final Map<String, Long> ultimasSincronizacoesArtista = new ConcurrentHashMap<>();
 
     public SpotifyService(
             RestClient spotifyRestClient,
