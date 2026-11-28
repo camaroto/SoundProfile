@@ -3,7 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { exigirLogin, obterTokenSessao } from "@/lib/sessao";
-import { removerAlbumBibliotecaAction, salvarAlbumBibliotecaAction } from "./actions";
+import { removerAlbumBibliotecaAction } from "./actions";
+import SeletorStatusBiblioteca from "./seletor-status";
 
 export const metadata: Metadata = { title: "Minha biblioteca | SoundProfile" };
 
@@ -102,23 +103,16 @@ export default async function BibliotecaPage({ searchParams }: { searchParams: P
                 </Link>
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <span className="rounded-full bg-violet-500/10 px-2.5 py-1 text-[11px] text-violet-300">{NOMES[album.status]}</span>
+                  <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] ${album.status === "FAVORITO" ? "bg-amber-400/10 text-amber-300" : "bg-violet-500/10 text-violet-300"}`}>{album.status === "FAVORITO" ? <><span aria-hidden="true" className="text-sm text-amber-300">★</span><span>Favorito</span></> : NOMES[album.status]}</span>
                   <form action={removerAlbumBibliotecaAction}>
                     <input type="hidden" name="idAlbum" value={album.idAlbum} />
                     <button type="submit" className="text-xs text-white/35 transition hover:text-red-300">Remover</button>
                   </form>
                 </div>
 
-                <form action={salvarAlbumBibliotecaAction} className="mt-3 flex gap-1.5">
-                  <input type="hidden" name="idAlbum" value={album.idAlbum} />
-                  <select name="status" defaultValue={album.status} aria-label={`Alterar status de ${album.titulo}`} className="min-w-0 flex-1 rounded-lg border border-white/10 bg-neutral-900 px-2 py-2 text-[11px] text-white outline-none focus:border-violet-500">
-                    <option value="QUERO_OUVIR">Quero ouvir</option>
-                    <option value="OUVINDO">Ouvindo</option>
-                    <option value="JA_OUVI">Já ouvi</option>
-                    <option value="FAVORITO">Favorito</option>
-                  </select>
-                  <button type="submit" aria-label={`Salvar status de ${album.titulo}`} className="rounded-lg border border-white/10 px-2.5 text-xs text-white/70 transition hover:border-violet-400/40 hover:text-white">OK</button>
-                </form>
+                <div className="mt-3 flex gap-1.5">
+                  <SeletorStatusBiblioteca idAlbum={album.idAlbum} statusInicial={album.status} titulo={album.titulo} />
+                </div>         </form>
               </li>
             ))}
           </ul>
