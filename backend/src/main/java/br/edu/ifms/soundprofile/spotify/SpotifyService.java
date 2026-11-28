@@ -391,30 +391,61 @@ public class SpotifyService {
     private int sincronizarAlbunsDoArtista(String spotifyId, long idArtista) {
         int offset = 0;
         int totalImportados = 0;
-        while (true) {
+        int paginas = 0;
+        Set<String> albunsProcessados = new HashSet<>();
+
+        // O Spotify pode retornar um campo "total" inconsistente quando
+        // include_groups é utilizado. Por isso, percorremos as páginas até
+        // receber uma página vazia, sem depender desse total.
+        while (paginas++ < 100) {
             final int atual = offset;
             JsonNode resposta = spotifyRestClient.get()
                     .uri(uriBuilder -> uriBuilder.path("/artists/{id}/albums")
                             .queryParam("include_groups", "album,single,compilation")
-                            .queryParam("market", "BR").queryParam("limit", 10).queryParam("offset", atual).build(spotifyId))
+                            .queryParam("market", "BR")
+                            .queryParam("limit", 10)
+                            .queryParam("offset", atual)
+                            .build(spotifyId))
                     .headers(headers -> headers.setBearerAuth(tokenService.obterToken()))
-                    .retrieve().body(JsonNode.class);
-            if (resposta == null || !resposta.path("items").isArray()) break;
+                    .retrieve()
+                    .body(JsonNode.class);
+
+            if (resposta == null || !resposta.path("items").isArray()) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_GATEWAY,
+                        "O Spotify retornou uma lista de álbuns inválida.");
+            }
+
             JsonNode itens = resposta.path("items");
+            int quantidade = itens.size();
+            int novosNestaPagina = 0;
+
             for (JsonNode album : itens) {
                 String albumId = album.path("id").asText();
                 String titulo = album.path("name").asText();
-                if (albumId.isBlank() || titulo.isBlank()) continue;
-                repository.salvarAlbum(criarSlug(titulo, albumId, 80), titulo, idArtista,
+                if (albumId.isBlank() || titulo.isBlank() || !albunsProcessados.add(albumId)) {
+                    continue;
+                }
+
+                repository.salvarAlbum(
+                        criarSlug(titulo, albumId, 80),
+                        titulo,
+                        idArtista,
                         extrairAno(album.path("release_date").asText()),
-                        album.path("images").path(0).path("url").asText(null), albumId);
+                        album.path("images").path(0).path("url").asText(null),
+                        albumId);
                 totalImportados++;
+                novosNestaPagina++;
             }
-            int quantidade = itens.size();
-            int total = resposta.path("total").asInt(offset + quantidade);
-            if (quantidade == 0 || offset + quantidade >= total) break;
-            offset += quantidade;
+
+            if (quantidade == 0 || novosNestaPagina == 0) {
+                break;
+            }
+
+            // O limite máximo documentado pelo Spotify para este endpoint é 10.
+            offset += 10;
         }
+
         return totalImportados;
     }
 
