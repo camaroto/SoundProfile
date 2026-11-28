@@ -3,8 +3,8 @@ import type { IdBalao, IdMoldura } from "@/lib/molduras";
 import BalaoPerfil from "./balao";
 import MolduraCanvas from "./moldura-canvas";
 
-const W = 2167;
-const H = 726;
+const W = 2172;
+const H = 724;
 
 const pctX = (v: number) => `${((v / W) * 100).toFixed(3)}%`;
 const pctY = (v: number) => `${((v / H) * 100).toFixed(3)}%`;
@@ -50,10 +50,10 @@ export default function PalcoPerfil({
       <div
         className="absolute z-10 overflow-hidden rounded-full bg-[#171020]"
         style={{
-          left: pctX(207 - 75),
-          top: pctY(550),
-          width: pctX(150),
-          height: pctY(150),
+          left: pctX(130),
+          top: pctY(395),
+          width: pctX(220),
+          height: pctY(220),
         }}
       >
         {avatar ? (
