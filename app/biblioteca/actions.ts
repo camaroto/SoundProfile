@@ -20,7 +20,7 @@ export async function salvarAlbumBibliotecaAction(formData: FormData): Promise<v
   const status = String(formData.get("status") ?? "");
 
   if (!Number.isInteger(idAlbum) || idAlbum <= 0 || !STATUS_VALIDOS.includes(status as StatusBiblioteca)) {
-    redirect("/biblioteca?erro= dados");
+    redirect("/biblioteca?erro=dados");
   }
 
   await api<void>(`/api/biblioteca/albuns/${idAlbum}`, {
