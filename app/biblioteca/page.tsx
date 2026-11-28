@@ -16,7 +16,7 @@ type AlbumBiblioteca = {
   artista: string;
   capa: string | null;
   ano: number | null;
-  status: "QUERO_OUVIR" | "OUVINDO" | "JA_OUVI" | "FAVORITO";
+  status: "QUERO_OUVIR" | "OUVINDO" | "JA_OUVI";
   favorito: boolean;
   atualizadoEm: string;
 };
@@ -33,7 +33,6 @@ const NOMES: Record<AlbumBiblioteca["status"], string> = {
   QUERO_OUVIR: "Quero ouvir",
   OUVINDO: "Ouvindo",
   JA_OUVI: "Já ouvi",
-  FAVORITO: "Quero ouvir",
 };
 
 export default async function BibliotecaPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
