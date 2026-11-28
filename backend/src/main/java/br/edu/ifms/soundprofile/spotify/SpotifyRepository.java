@@ -113,6 +113,29 @@ public class SpotifyRepository {
     public record ArtistaPendente(long idArtista, String spotifyId, String nome, String tituloFaixa) {
     }
 
+    public record AlbumParaImportacao(long idAlbum, long idArtista, String spotifyId) {
+    }
+
+    public Optional<AlbumParaImportacao> buscarAlbumParaImportacao(long idAlbum) {
+        return jdbc.sql("""
+                SELECT idalbum, idartista, spotifyid
+                  FROM album
+                 WHERE idalbum = :idAlbum
+                   AND spotifyid IS NOT NULL
+                """)
+            .param("idAlbum", idAlbum)
+            .query((rs, n) -> new AlbumParaImportacao(
+                rs.getLong("idalbum"), rs.getLong("idartista"), rs.getString("spotifyid")))
+            .optional();
+    }
+
+    public long contarFaixasDoAlbum(long idAlbum) {
+        return jdbc.sql("SELECT COUNT(*) FROM musica WHERE idalbum = :idAlbum")
+            .param("idAlbum", idAlbum)
+            .query(Long.class)
+            .single();
+    }
+
     public Optional<String> slugDaMusica(String spotifyId) {
         return jdbc.sql("SELECT slug FROM musica WHERE spotifyid = :spotifyId")
             .param("spotifyId", spotifyId)
