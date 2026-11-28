@@ -157,14 +157,16 @@ type Props = {
   avatar?: string | null;
   /** Balão de fala (opcional), posicionado acima da foto. */
   balao?: ReactNode;
+  bannerPosicao?: string;
+  bannerZoom?: number;
 };
 
-export default function PalcoDragao({ nome, banner, avatar, balao }: Props) {
+export default function PalcoDragao({ nome, banner, avatar, balao, bannerPosicao, bannerZoom }: Props) {
   return (
     <div className="relative w-full" style={{ aspectRatio: `${W} / ${H}` }}>
       {/* Banner: preenche o quadro sem distorcer (recorta as sobras) */}
       <div className="absolute inset-0 overflow-hidden rounded-[1.4%/4.2%] bg-gradient-to-br from-violet-950 via-[#171020] to-fuchsia-950">
-        {banner && <img src={banner} alt={`Banner de ${nome}`} className="h-full w-full object-cover" />}
+        {banner && <img src={banner} alt={`Banner de ${nome}`} className="h-full w-full object-cover" style={{ objectPosition: bannerPosicao ?? "50% 50%", transform: `scale(${(bannerZoom ?? 100) / 100})` }} />}
       </div>
 
       {/* Foto: exatamente na abertura do template */}
