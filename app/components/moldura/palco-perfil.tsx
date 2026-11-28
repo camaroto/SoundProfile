@@ -32,8 +32,8 @@ export default function PalcoPerfil({
     >
       {/* Banner ocupando todo o palco */}
       <div
-        className="absolute left-0 top-0 w-full overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-violet-950 via-[#171020] to-fuchsia-950"
-        style={{ height: pctY(620) }}
+        className="absolute overflow-hidden bg-gradient-to-br from-violet-950 via-[#171020] to-fuchsia-950"
+        style={{ left: pctX(360), top: pctY(88), width: pctX(1510), height: pctY(515) }}
       >
         {banner && (
           <img
@@ -50,10 +50,10 @@ export default function PalcoPerfil({
       <div
         className="absolute z-10 overflow-hidden rounded-full bg-[#171020]"
         style={{
-          left: pctX(130),
-          top: pctY(395),
-          width: pctX(220),
-          height: pctY(220),
+          left: pctX(126),
+          top: pctY(411),
+          width: pctX(254),
+          height: pctY(251),
         }}
       >
         {avatar ? (
