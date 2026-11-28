@@ -18,6 +18,7 @@ async function atualizarPagina(tipo: TipoItem, idItem: number) {
   const r = await query<{ slug: string }>(`SELECT slug FROM ${TABELA[tipo]} WHERE ${COLUNA[tipo]} = $1`, [idItem]);
   if (r[0]) revalidatePath(`/${ROTA[tipo]}/${r[0].slug}`);
   revalidatePath("/perfil/[username]", "page");
+  revalidatePath("/biblioteca");
 }
 
 function lerItem(formData: FormData): { tipo: TipoItem; idItem: number } | null {
