@@ -63,7 +63,7 @@ export default async function PerfilPage({ params, searchParams }: Props) {
           {/* Com moldura (telas a partir de 768 px): banner e foto ficam dentro do palco da moldura */}
           {perfil.moldura && (
             <div className="hidden md:block">
-              <PalcoPerfil nome={nome} banner={perfil.banner} avatar={perfil.avatar} moldura={perfil.moldura} balao={perfil.balao} enfeite={perfil.enfeite} />
+              <PalcoPerfil nome={nome} banner={perfil.banner} avatar={perfil.avatar} moldura={perfil.moldura} balao={perfil.balao} enfeite={perfil.enfeite} bannerPosX={perfil.bannerPosX} bannerPosY={perfil.bannerPosY} bannerZoom={perfil.bannerZoom} />
             </div>
           )}
 
@@ -74,6 +74,7 @@ export default async function PerfilPage({ params, searchParams }: Props) {
                 src={perfil.banner}
                 alt={`Banner de ${nome}`}
                 className="absolute inset-0 h-full w-full object-cover object-center"
+                style={{ objectPosition: `${perfil.bannerPosX}% ${perfil.bannerPosY}%`, transform: `scale(${perfil.bannerZoom / 100})` }}
               />
             ) : (
               <div className="absolute inset-0 bg-gradient-to-br from-violet-950 via-[#171020] to-fuchsia-950" />
