@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { albunsDoArtista, buscarArtista, musicasDoArtista } from "@/lib/catalogo";
 import { api } from "@/lib/api";
@@ -46,10 +47,21 @@ export default async function ArtistaPage({ params }: Props) {
             <TituloSecao titulo="Álbuns" />
             {albuns.length > 0 ? (
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                {albuns.map((a) => <CartaoAlbum key={a.idAlbum} album={a} />)}
+                {albuns.slice(0, 6).map((a) => <CartaoAlbum key={a.idAlbum} album={a} />)}
               </div>
             ) : (
               <EstadoVazio titulo="Nenhum álbum cadastrado" />
+            )}
+            {albuns.length > 6 && (
+              <div className="mt-6 flex justify-center">
+                <Link
+                  href={`/artista/${artista.slug}/albuns`}
+                  className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 px-5 py-3 text-sm font-semibold text-violet-300 transition hover:border-violet-400 hover:bg-violet-500/10 hover:text-white"
+                >
+                  Mostrar todos os álbuns
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </div>
             )}
           </section>
 
