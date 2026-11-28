@@ -23,7 +23,12 @@ export default function Header({ usuario }: { usuario: UsuarioHeader | null }) {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [mouseInside, setMouseInside] = useState(false);
   const router = useRouter();
-  const navLinks = usuario?.admin ? [...NAV_LINKS, { label: "Admin", href: "/admin", highlight: false }] : NAV_LINKS;
+  const navLinks = [
+    ...NAV_LINKS.slice(0, 3),
+    ...(usuario ? [{ label: "Biblioteca", href: "/biblioteca", highlight: false }] : []),
+    ...NAV_LINKS.slice(3),
+    ...(usuario?.admin ? [{ label: "Admin", href: "/admin", highlight: false }] : []),
+  ];
 
   function handleSearchSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
