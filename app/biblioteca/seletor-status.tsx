@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { salvarAlbumBibliotecaAction } from "./actions";
 
-type Status = "QUERO_OUVIR" | "OUVINDO" | "JA_OUVI" | "FAVORITO";
+type Status = "QUERO_OUVIR" | "OUVINDO" | "JA_OUVI";
 
 export default function SeletorStatusBiblioteca({
   idAlbum,
@@ -39,7 +39,6 @@ export default function SeletorStatusBiblioteca({
       <option value="QUERO_OUVIR">Quero ouvir</option>
       <option value="OUVINDO">Ouvindo</option>
       <option value="JA_OUVI">Já ouvi</option>
-      <option value="FAVORITO">★ Favorito</option>
     </select>
   );
 }
