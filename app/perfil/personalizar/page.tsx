@@ -30,6 +30,9 @@ export default async function PersonalizarPerfilPage() {
           molduraAtual={perfil.moldura}
           balaoAtual={perfil.balao}
           enfeiteAtual={perfil.enfeite}
+          bannerPosXAtual={perfil.bannerPosX}
+          bannerPosYAtual={perfil.bannerPosY}
+          bannerZoomAtual={perfil.bannerZoom}
         />
       </div>
     </main>
