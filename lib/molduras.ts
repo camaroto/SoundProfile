@@ -26,6 +26,7 @@ export type IdBalao = (typeof BALOES)[number]["id"];
 // Enfeites que ficam sobre a foto de perfil. O desenho de cada um está em balao.tsx.
 export const ENFEITES = [
   { id: "cigarro", nome: "Cigarro", descricao: "Animado, com fumaça" },
+  { id: "anjo", nome: "Anjo", descricao: "Auréola e asinhas animadas" },
 ] as const;
 
 export type IdEnfeite = (typeof ENFEITES)[number]["id"];
