@@ -22,18 +22,32 @@ public class BibliotecaRepository {
             String capa,
             Integer ano,
             String status,
+            boolean favorito,
             OffsetDateTime atualizadoEm) {
     }
 
     public List<AlbumBiblioteca> listar(long idUsuario, String status) {
         return jdbc.sql("""
                 SELECT a.idalbum, a.slug, a.titulo, ar.nome AS artista, a.capa, a.ano::int AS ano,
-                       b.status, b.atualizadoem
+                       CASE WHEN b.status = 'FAVORITO' THEN 'QUERO_OUVIR' ELSE b.status END AS status,
+                       EXISTS (
+                           SELECT 1 FROM favorito f
+                            WHERE f.idusuario = b.idusuario AND f.idalbum = b.idalbum
+                       ) AS favorito,
+                       b.atualizadoem
                   FROM bibliotecaalbum b
                   JOIN album a ON a.idalbum = b.idalbum
                   JOIN artista ar ON ar.idartista = a.idartista
                  WHERE b.idusuario = :idUsuario
-                   AND (CAST(:status AS text) IS NULL OR b.status = :status)
+                   AND (
+                       CAST(:status AS text) IS NULL
+                       OR (:status = 'FAVORITO' AND EXISTS (
+                           SELECT 1 FROM favorito f
+                            WHERE f.idusuario = b.idusuario AND f.idalbum = b.idalbum
+                       ))
+                       OR (:status = 'QUERO_OUVIR' AND b.status IN ('QUERO_OUVIR', 'FAVORITO'))
+                       OR (CAST(:status AS text) NOT IN ('FAVORITO', 'QUERO_OUVIR') AND b.status = :status)
+                   )
                  ORDER BY b.atualizadoem DESC, LOWER(a.titulo)
                 """)
             .param("idUsuario", idUsuario)
@@ -46,6 +60,7 @@ public class BibliotecaRepository {
                 rs.getString("capa"),
                 (Integer) rs.getObject("ano"),
                 rs.getString("status"),
+                rs.getBoolean("favorito"),
                 rs.getObject("atualizadoem", OffsetDateTime.class)))
             .list();
     }
@@ -65,24 +80,7 @@ public class BibliotecaRepository {
             .param("status", status)
             .query(Long.class)
             .optional()
-            .map(id -> {
-                if ("FAVORITO".equals(status)) {
-                    jdbc.sql("""
-                            INSERT INTO favorito (idusuario, idalbum)
-                            VALUES (:idUsuario, :idAlbum)
-                            ON CONFLICT (idusuario, idalbum) WHERE idalbum IS NOT NULL DO NOTHING
-                            """)
-                        .param("idUsuario", idUsuario)
-                        .param("idAlbum", idAlbum)
-                        .update();
-                } else {
-                    jdbc.sql("DELETE FROM favorito WHERE idusuario = :idUsuario AND idalbum = :idAlbum")
-                        .param("idUsuario", idUsuario)
-                        .param("idAlbum", idAlbum)
-                        .update();
-                }
-                return true;
-            })
+            .map(id -> true)
             .orElse(false);
     }
 
