@@ -56,7 +56,7 @@ public class SecurityConfig {
                                 "/api/saude")
                         .permitAll()
                         // Leitura pública (perfis e imagens); escrita sempre exige login.
-                        .requestMatchers(HttpMethod.POST, "/api/spotify/albuns/*/faixas/sincronizar")
+                        .requestMatchers(HttpMethod.POST, "/api/spotify/albuns/*/faixas/sincronizar", "/api/spotify/artistas/*/albuns/sincronizar")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/perfis/**",
