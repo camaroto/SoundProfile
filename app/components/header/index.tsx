@@ -55,7 +55,7 @@ export default function Header({ usuario }: { usuario: UsuarioHeader | null }) {
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setMouseInside(true)}
       onMouseLeave={() => setMouseInside(false)}
-      className="sticky top-0 z-50 overflow-hidden border-b border-white/10 bg-neutral-950/90 text-white shadow-lg shadow-black/10 backdrop-blur-xl"
+      className="sticky top-0 z-50 border-b border-white/10 bg-neutral-950/90 text-white shadow-lg shadow-black/10 backdrop-blur-xl"
     >
       {/* Brilho roxo que acompanha o mouse */}
       <div
