@@ -5,12 +5,13 @@ import Link from "next/link";
 import Avatar from "./avatar";
 import { IconeSino } from "./icones";
 import { formatarDataHora } from "@/lib/formatar-tempo";
+import { marcarNotificacoesLidasAction } from "@/app/social/actions";
 
 type Item = { id: number; lida: boolean; criadaEm: string; username: string; nome: string; avatar: string | null };
 
 // Sino do menu: mostra o total de não lidas e abre a lista das últimas notificações.
 // Abrir a lista não marca os avisos como lidos: o usuário precisa conseguir vê-los primeiro.
-export default function SinoNotificacoes({ naoLidas }: { naoLidas: number }) {
+export default function SinoNotificacoes({ naoLidas, aoAbrir }: { naoLidas: number; aoAbrir: () => void }) {
   const [aberto, setAberto] = useState(false);
   const [itens, setItens] = useState<Item[] | null>(null);
   const [erro, setErro] = useState(false);
@@ -35,6 +36,11 @@ export default function SinoNotificacoes({ naoLidas }: { naoLidas: number }) {
     if (aberto) return setAberto(false);
     setAberto(true);
     setErro(false);
+    if (naoLidas > 0) {
+      aoAbrir();
+      void marcarNotificacoesLidasAction().catch(() => {});
+      setItens((atuais) => atuais?.map((item) => ({ ...item, lida: true })) ?? null);
+    }
     try {
       const r = await fetch("/api/social/notificacoes", { cache: "no-store" });
       if (!r.ok) throw new Error(String(r.status));
