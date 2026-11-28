@@ -62,6 +62,7 @@ public class SpotifyService {
     public SpotifyImportacaoDTO importarMusicas(
             String consulta,
             long idUsuario) {
+
         if (consulta == null || consulta.isBlank()) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -151,9 +152,14 @@ public class SpotifyService {
                     faixa,
                     spotifyId);
 
-            totalMusicas++;
+            if (albunsProcessados.add(albumSpotifyId)) {
+                totalMusicas += importarFaixasDoAlbum(
+                        albumSpotifyId,
+                        idArtista,
+                        idAlbum);
+            }
+
             artistasProcessados.add(artistaSpotifyId);
-            albunsProcessados.add(albumSpotifyId);
         }
 
         if (totalMusicas > 0) {
@@ -167,50 +173,75 @@ public class SpotifyService {
     }
 
     /**
-     * Botão "Avaliar" dos resultados da busca: traz só esta música (com álbum e artista) para o catálogo
-     * e devolve o endereço dela no SoundProfile. Se já existir, devolve na hora.
+     * Importa uma música e completa todas as faixas do álbum.
+     * Também completa álbuns que já estavam cadastrados.
      */
     @Transactional
-    public SpotifyMusicaImportadaDTO importarMusica(String spotifyId, long idUsuario) {
+    public SpotifyMusicaImportadaDTO importarMusica(
+            String spotifyId,
+            long idUsuario) {
+
         if (spotifyId == null || !spotifyId.matches("[A-Za-z0-9]{22}")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Música inválida.");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Música inválida.");
         }
 
-        Optional<String> existente = repository.slugDaMusica(spotifyId);
-        if (existente.isPresent()) {
-            return new SpotifyMusicaImportadaDTO(existente.get(), null);
-        }
+        boolean jaExistia = repository.slugDaMusica(spotifyId).isPresent();
 
-        if (repository.contarImportacoesRecentes(idUsuario) >= LIMITE_IMPORTACOES_POR_HORA) {
+        if (!jaExistia
+                && repository.contarImportacoesRecentes(idUsuario) >= LIMITE_IMPORTACOES_POR_HORA) {
+
             throw new ResponseStatusException(
                     HttpStatus.TOO_MANY_REQUESTS,
                     "Você atingiu o limite de importações por hora. Tente novamente mais tarde.");
         }
 
         JsonNode faixa;
+
         try {
             faixa = spotifyRestClient.get()
                     .uri("/tracks/{id}", spotifyId)
-                    .headers(headers -> headers.setBearerAuth(tokenService.obterToken()))
+                    .headers(headers -> headers.setBearerAuth(
+                            tokenService.obterToken()))
                     .retrieve()
                     .body(JsonNode.class);
+
         } catch (HttpClientErrorException.NotFound e) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Música não encontrada no Spotify.");
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Música não encontrada no Spotify.");
+
         } catch (RestClientException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Não foi possível falar com o Spotify agora.");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Não foi possível falar com o Spotify agora.");
         }
+
         if (faixa == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Música não encontrada no Spotify.");
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Música não encontrada no Spotify.");
         }
 
         String slug = salvarFaixaCompleta(faixa);
-        repository.registrarImportacao(idUsuario);
-        return new SpotifyMusicaImportadaDTO(slug, faixa.path("name").asText(null));
+
+        if (!jaExistia) {
+            repository.registrarImportacao(idUsuario);
+        }
+
+        return new SpotifyMusicaImportadaDTO(
+                slug,
+                faixa.path("name").asText(null));
     }
 
-    /** Salva artista (com foto e gêneros), álbum e música. Devolve o slug da música. */
+    /**
+     * Salva artista, álbum e música.
+     * Depois importa todas as faixas do álbum pelo Spotify.
+     */
     @Transactional
     public String salvarFaixaCompleta(JsonNode musica) {
+
         String spotifyId = musica.path("id").asText();
         String nome = musica.path("name").asText();
 
@@ -222,13 +253,28 @@ public class SpotifyService {
         String albumSpotifyId = album.path("id").asText();
         String nomeAlbum = album.path("name").asText();
 
-        if (spotifyId.isBlank() || nome.isBlank() || artistaSpotifyId.isBlank() || nomeArtista.isBlank()
-                || albumSpotifyId.isBlank() || nomeAlbum.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Música sem dados suficientes no Spotify.");
+        if (spotifyId.isBlank()
+                || nome.isBlank()
+                || artistaSpotifyId.isBlank()
+                || nomeArtista.isBlank()
+                || albumSpotifyId.isBlank()
+                || nomeAlbum.isBlank()) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Música sem dados suficientes no Spotify.");
         }
 
-        long idArtista = repository.salvarArtista(criarSlug(nomeArtista, artistaSpotifyId, 80), nomeArtista, artistaSpotifyId);
-        enriquecerArtista(idArtista, artistaSpotifyId, nomeArtista, nome);
+        long idArtista = repository.salvarArtista(
+                criarSlug(nomeArtista, artistaSpotifyId, 80),
+                nomeArtista,
+                artistaSpotifyId);
+
+        enriquecerArtista(
+                idArtista,
+                artistaSpotifyId,
+                nomeArtista,
+                nome);
 
         long idAlbum = repository.salvarAlbum(
                 criarSlug(nomeAlbum, albumSpotifyId, 80),
@@ -239,63 +285,212 @@ public class SpotifyService {
                 albumSpotifyId);
 
         Integer faixa = musica.path("track_number").asInt();
+
         if (faixa < 1 || faixa > 500) {
             faixa = null;
         }
 
-        repository.salvarMusica(criarSlug(nome, spotifyId, 100), nome, idArtista, idAlbum, faixa, spotifyId);
+        repository.salvarMusica(
+                criarSlug(nome, spotifyId, 100),
+                nome,
+                idArtista,
+                idAlbum,
+                faixa,
+                spotifyId);
+
+        importarFaixasDoAlbum(
+                albumSpotifyId,
+                idArtista,
+                idAlbum);
+
         return repository.slugDaMusica(spotifyId).orElseThrow();
     }
 
     /**
-     * Foto e gêneros do artista. O Spotify é a primeira fonte; quando ele não informa os gêneros,
-     * usa o Deezer. Sem gênero, as páginas de gênero ficam vazias.
+     * Busca e salva todas as músicas de um álbum.
+     * A API retorna no máximo 50 faixas por página.
+     * O offset permite percorrer álbuns maiores.
      */
-    private void enriquecerArtista(long idArtista, String artistaSpotifyId, String nomeArtista, String tituloFaixa) {
+    private int importarFaixasDoAlbum(
+            String albumSpotifyId,
+            long idArtistaAlbum,
+            long idAlbum) {
+
+        int offset = 0;
+        int totalImportadas = 0;
+
+        while (true) {
+
+            JsonNode resposta;
+
+            try {
+                int offsetAtual = offset;
+
+                resposta = spotifyRestClient.get()
+                        .uri(uriBuilder -> uriBuilder
+                                .path("/albums/{id}/tracks")
+                                .queryParam("limit", 50)
+                                .queryParam("offset", offsetAtual)
+                                .build(albumSpotifyId))
+                        .headers(headers -> headers.setBearerAuth(
+                                tokenService.obterToken()))
+                        .retrieve()
+                        .body(JsonNode.class);
+
+            } catch (RestClientException e) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_GATEWAY,
+                        "Não foi possível obter as faixas do álbum no Spotify.");
+            }
+
+            if (resposta == null || !resposta.path("items").isArray()) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_GATEWAY,
+                        "O Spotify retornou uma lista de faixas inválida.");
+            }
+
+            JsonNode faixas = resposta.path("items");
+
+            int quantidade = faixas.size();
+
+            for (JsonNode musica : faixas) {
+
+                String spotifyId = musica.path("id").asText();
+                String nome = musica.path("name").asText();
+
+                if (spotifyId.isBlank() || nome.isBlank()) {
+                    continue;
+                }
+
+                JsonNode artista = musica.path("artists").path(0);
+
+                String artistaSpotifyId = artista.path("id").asText();
+                String nomeArtista = artista.path("name").asText();
+
+                long idArtistaMusica = idArtistaAlbum;
+
+                if (!artistaSpotifyId.isBlank()
+                        && !nomeArtista.isBlank()) {
+
+                    idArtistaMusica = repository.salvarArtista(
+                            criarSlug(nomeArtista, artistaSpotifyId, 80),
+                            nomeArtista,
+                            artistaSpotifyId);
+                }
+
+                Integer numeroFaixa = musica.path("track_number").asInt();
+
+                if (numeroFaixa < 1 || numeroFaixa > 500) {
+                    numeroFaixa = null;
+                }
+
+                repository.salvarMusica(
+                        criarSlug(nome, spotifyId, 100),
+                        nome,
+                        idArtistaMusica,
+                        idAlbum,
+                        numeroFaixa,
+                        spotifyId);
+
+                totalImportadas++;
+            }
+
+            int totalAlbum = resposta.path("total")
+                    .asInt(offset + quantidade);
+
+            if (quantidade == 0
+                    || offset + quantidade >= totalAlbum) {
+                break;
+            }
+
+            offset += quantidade;
+        }
+
+        return totalImportadas;
+    }
+
+    /**
+     * Foto e gêneros do artista.
+     * O Spotify é a primeira fonte; quando ele não informa os gêneros,
+     * usa o Deezer.
+     */
+    private void enriquecerArtista(
+            long idArtista,
+            String artistaSpotifyId,
+            String nomeArtista,
+            String tituloFaixa) {
+
         if (repository.artistaCompleto(idArtista)) {
             return;
         }
 
         String imagem = null;
         Set<String> generos = new LinkedHashSet<>();
+
         try {
             JsonNode dados = spotifyRestClient.get()
                     .uri("/artists/{id}", artistaSpotifyId)
-                    .headers(headers -> headers.setBearerAuth(tokenService.obterToken()))
+                    .headers(headers -> headers.setBearerAuth(
+                            tokenService.obterToken()))
                     .retrieve()
                     .body(JsonNode.class);
+
             if (dados != null) {
-                imagem = dados.path("images").path(0).path("url").asText(null);
+
+                imagem = dados.path("images")
+                        .path(0)
+                        .path("url")
+                        .asText(null);
+
                 List<String> origem = new ArrayList<>();
+
                 for (JsonNode g : dados.path("genres")) {
                     origem.add(g.asText());
                 }
+
                 generos.addAll(MapaGeneros.slugs(origem));
             }
+
         } catch (RestClientException e) {
-            // Sem foto/gênero agora; uma próxima importação ou o ajuste do administrador tenta de novo.
+            // Uma próxima importação poderá completar os dados.
         }
 
         if (generos.isEmpty() && tituloFaixa != null) {
-            generos.addAll(MapaGeneros.slugs(deezer.generosDaFaixa(tituloFaixa, nomeArtista)));
+            generos.addAll(
+                    MapaGeneros.slugs(
+                            deezer.generosDaFaixa(tituloFaixa, nomeArtista)));
         }
 
         repository.atualizarImagemArtista(idArtista, imagem);
         repository.vincularGeneros(idArtista, generos);
     }
 
-    /** Completa foto e gêneros dos artistas importados antes desta atualização. Devolve quantos foram tratados. */
+    /**
+     * Completa foto e gêneros dos artistas importados anteriormente.
+     */
     public int enriquecerArtistasPendentes(int limite) {
+
         int tratados = 0;
+
         for (SpotifyRepository.ArtistaPendente a : repository.artistasPendentes(limite)) {
-            enriquecerArtista(a.idArtista(), a.spotifyId(), a.nome(), a.tituloFaixa());
+
+            enriquecerArtista(
+                    a.idArtista(),
+                    a.spotifyId(),
+                    a.nome(),
+                    a.tituloFaixa());
+
             tratados++;
         }
+
         return tratados;
     }
 
-    /** Primeira faixa que combina com a consulta (usada pelo catálogo inicial). */
+    /**
+     * Primeira faixa que combina com a consulta.
+     */
     public Optional<JsonNode> buscarPrimeiraFaixa(String consulta) {
+
         JsonNode resposta = spotifyRestClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/search")
@@ -303,17 +498,26 @@ public class SpotifyService {
                         .queryParam("type", "track")
                         .queryParam("limit", 1)
                         .build(java.util.Map.of("q", consulta)))
-                .headers(headers -> headers.setBearerAuth(tokenService.obterToken()))
+                .headers(headers -> headers.setBearerAuth(
+                        tokenService.obterToken()))
                 .retrieve()
                 .body(JsonNode.class);
+
         if (resposta == null) {
             return Optional.empty();
         }
-        JsonNode primeira = resposta.path("tracks").path("items").path(0);
-        return primeira.isMissingNode() || primeira.isNull() ? Optional.empty() : Optional.of(primeira);
+
+        JsonNode primeira = resposta.path("tracks")
+                .path("items")
+                .path(0);
+
+        return primeira.isMissingNode() || primeira.isNull()
+                ? Optional.empty()
+                : Optional.of(primeira);
     }
 
     private JsonNode buscarMusicas(String consulta) {
+
         if (consulta == null || consulta.isBlank()) {
             return tools.jackson.databind.node.JsonNodeFactory.instance.arrayNode();
         }
@@ -338,14 +542,18 @@ public class SpotifyService {
     }
 
     private SpotifyMusicaDTO converterMusica(JsonNode musica) {
+
         String spotifyId = musica.path("id").asText();
         String nome = musica.path("name").asText();
+
         String artista = musica.path("artists")
                 .path(0)
                 .path("name")
                 .asText();
 
-        String album = musica.path("album").path("name").asText();
+        String album = musica.path("album")
+                .path("name")
+                .asText();
 
         String imagem = musica.path("album")
                 .path("images")
@@ -370,6 +578,7 @@ public class SpotifyService {
     }
 
     private Integer extrairAno(String data) {
+
         if (data == null || data.length() < 4) {
             return null;
         }
@@ -380,6 +589,7 @@ public class SpotifyService {
             if (ano >= 1900 && ano <= 2100) {
                 return ano;
             }
+
         } catch (NumberFormatException ignored) {
             return null;
         }
@@ -391,6 +601,7 @@ public class SpotifyService {
             String nome,
             String spotifyId,
             int limite) {
+
         String base = Normalizer.normalize(
                 nome,
                 Normalizer.Form.NFD)
