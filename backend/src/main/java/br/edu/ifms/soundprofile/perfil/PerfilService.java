@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 public class PerfilService {
 
     // Lista permitida: só estes ids são gravados (a mesma do site, em lib/molduras.ts).
-    static final Set<String> MOLDURAS = Set.of("kraken", "sakura");
+    static final Set<String> MOLDURAS = Set.of("kraken", "sakura", "chorao");
     static final Set<String> BALOES = Set.of("reticencias", "wtf", "simbolos", "fuck");
 
     private final PerfilRepository perfis;
