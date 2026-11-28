@@ -4,8 +4,12 @@
 
 export const MOLDURAS = [
   { id: "kraken", nome: "Kraken", descricao: "Tentáculos, bolhas e uma bússola flutuando ao redor do perfil.", cores: "from-teal-500 via-cyan-700 to-rose-600" },
-  { id: "sakura", nome: "Sakura", descricao: "Flores de cerejeira, pétalas caindo e um anel brilhante na foto.", cores: "from-pink-300 via-pink-500 to-rose-700" },
-  { id: "chorao", nome: "Chorão", descricao: "Uma moldura inspirada no Charlie Brown Jr., com guitarras e elementos urbanos.", cores: "from-zinc-900 via-zinc-700 to-amber-500" },
+  { id: "sakura", nome: "Sakura", descricao: "Flores de cerejeira e pétalas caindo ao redor do perfil.", cores: "from-pink-300 via-pink-500 to-rose-700" },
+  { id: "chorao", nome: "Chorão", descricao: "Uma homenagem ao Charlie Brown Jr., com elementos urbanos.", cores: "from-zinc-900 via-zinc-700 to-amber-500" },
+  { id: "dragao", nome: "Dragão", descricao: "Dragões animados, fogo e detalhes em vermelho e dourado.", cores: "from-red-950 via-red-700 to-amber-400" },
+  { id: "estrelas", nome: "Estrelas", descricao: "Uma colagem de estrelas coloridas em estilo adesivo.", cores: "from-blue-950 via-indigo-600 to-yellow-300" },
+  { id: "gotica", nome: "Gótica", descricao: "Uma moldura de estética gótica com detalhes escuros.", cores: "from-zinc-950 via-purple-950 to-fuchsia-800" },
+  { id: "japao", nome: "Japão", descricao: "Elementos tradicionais japoneses, lanternas, carpas e Monte Fuji.", cores: "from-red-800 via-slate-700 to-amber-300" },
 ] as const;
 
 export type IdMoldura = (typeof MOLDURAS)[number]["id"];
