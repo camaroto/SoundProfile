@@ -198,7 +198,7 @@ export default function FormularioPersonalizacao({
       <fieldset className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-5">
         <legend className="px-2 text-sm font-medium text-white">Moldura do perfil</legend>
         <p className="text-xs leading-5 text-white/45">
-          Uma moldura animada envolve o banner e a sua foto. Ela aparece em telas a partir de 768 px; em telas menores o perfil continua como sempre.
+          Uma moldura envolve o banner e a sua foto. Algumas opções são animadas e aparecem em telas a partir de 768 px.
         </p>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
