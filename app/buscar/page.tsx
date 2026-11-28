@@ -32,16 +32,29 @@ export default async function BuscarPage({ searchParams }: Props) {
   const parametros = await searchParams;
   const q = (parametros.q ?? "").trim().slice(0, 80);
 
-  const [artistas, albuns, musicas, membros, noSpotify, artistasSpotify] = q
+  const [artistas, musicas, membros, noSpotify, artistasSpotify] = q
     ? await Promise.all([
         listarArtistas({ q, limite: 6 }),
-        listarAlbuns({ q, limite: 8 }),
         listarMusicas({ q, limite: 8 }),
         listarMembros({ q, limite: 8 }),
         api<SpotifyMusica[]>(`/api/spotify/search?q=${encodeURIComponent(q)}`).catch(() => [] as SpotifyMusica[]),
         api<SpotifyArtista[]>(`/api/spotify/artistas/search?q=${encodeURIComponent(q)}`).catch(() => [] as SpotifyArtista[]),
       ])
-    : [null, null, null, null, [] as SpotifyMusica[], [] as SpotifyArtista[]];
+    : [null, null, null, [] as SpotifyMusica[], [] as SpotifyArtista[]];
+
+  // Ao pesquisar um artista já cadastrado, sincroniza seu catálogo antes de
+  // consultar os álbuns. Assim a busca não fica limitada ao que já estava salvo.
+  if (q && artistas?.itens.length) {
+    await Promise.all(
+      artistas.itens.map((artista) =>
+        api<number>(`/api/spotify/artistas/${artista.idArtista}/albuns/sincronizar`, {
+          method: "POST",
+        }).catch(() => 0),
+      ),
+    );
+  }
+
+  const albuns = q ? await listarAlbuns({ q, limite: 8 }) : null;
 
   // Músicas do Spotify que ainda não estão no catálogo (as que já estão aparecem na seção "Músicas").
   const jaNoCatalogo = new Set((musicas?.itens ?? []).map((m) => chave(m.titulo, m.artista)));
@@ -107,7 +120,19 @@ export default async function BuscarPage({ searchParams }: Props) {
 
             {albuns!.itens.length > 0 && (
               <section>
-                <TituloSecao titulo="Álbuns" />
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <TituloSecao titulo="Álbuns" />
+                  {artistas!.itens.map((artista) => (
+                    <Link
+                      key={artista.idArtista}
+                      href={`/artista/${artista.slug}/albuns`}
+                      className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 px-4 py-2 text-xs font-semibold text-violet-300 transition hover:border-violet-400 hover:bg-violet-500/10 hover:text-white"
+                    >
+                      Mostrar todos os álbuns de {artista.nome}
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  ))}
+                </div>
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                   {albuns!.itens.map((a) => (
                     <CartaoAlbum key={a.idAlbum} album={a} />
