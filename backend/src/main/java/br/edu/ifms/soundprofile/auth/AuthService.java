@@ -57,7 +57,7 @@ public boolean usernameGoogleDisponivel(String token, String usernameBruto) {
         && !usuarios.existeUsername(username);
 }
 
-public SessaoResposta finalizarCadastroGoogle(String token, String usernameBruto) {
+public String finalizarCadastroGoogle(String token, String usernameBruto) {
     if (token == null || token.length() != 64) {
         throw new ErroNegocio(HttpStatus.UNAUTHORIZED, "Cadastro temporário inválido ou expirado.");
     }
@@ -83,7 +83,9 @@ public SessaoResposta finalizarCadastroGoogle(String token, String usernameBruto
 
     String tokenHash = hashToken(token);
 
-    return transacao.execute(status -> {
+    String cadastroEmail = cadastrosGoogle.buscarValido(tokenHash)
+            .orElseThrow(() -> new ErroNegocio(HttpStatus.UNAUTHORIZED, "Cadastro temporário inválido ou expirado.")).email();
+        Long id = transacao.execute(status -> {
         CadastroGooglePendenteRepository.CadastroPendente cadastro =
             cadastrosGoogle.buscarValido(tokenHash)
                 .orElseThrow(() -> new ErroNegocio(
@@ -129,9 +131,18 @@ public SessaoResposta finalizarCadastroGoogle(String token, String usernameBruto
             cadastro.nomeExibicao()
         );
 
-        return abrirSessao(id);
-    });
-}
+        return id;
+        });
+
+        if (id == null) throw new IllegalStateException("Usuário não foi criado.");
+        try {
+            verificacao.enviarCodigo(id, username, cadastroEmail);
+        } catch (RuntimeException e) {
+            usuarios.excluir(id);
+            throw e;
+        }
+        return cadastroEmail;
+    }
 
     public AuthService(UsuarioRepository usuarios, SessaoService sessoes, VerificacaoService verificacao,
             PasswordEncoder codificador, TransactionTemplate transacao, GoogleService google,
@@ -282,12 +293,14 @@ public SessaoResposta finalizarCadastroGoogle(String token, String usernameBruto
         Optional<UsuarioRepository.ContaGoogle> porGoogle = usuarios.buscarPorGoogleId(g.sub());
 
         if (porGoogle.isPresent()) {
-            exigirAtiva(porGoogle.get().status());
-
-            return new GoogleResposta(
-                    "SESSAO",
-                    abrirSessao(porGoogle.get().idUsuario()),
-                    null, null, null, null);
+            UsuarioRepository.ContaGoogle conta = porGoogle.get();
+            exigirAtiva(conta.status());
+            if (!conta.emailVerificado()) {
+                try { verificacao.enviarCodigo(conta.idUsuario(), conta.email(), conta.email()); }
+                catch (ErroNegocio ignorado) { }
+                return new GoogleResposta("VERIFICAR_EMAIL", null, null, null, conta.email(), null);
+            }
+            return new GoogleResposta("SESSAO", abrirSessao(conta.idUsuario()), null, null, null, null);
         }
 
         Optional<UsuarioRepository.ContaGoogle> porEmail = usuarios.buscarPorEmail(g.email());
@@ -302,11 +315,12 @@ public SessaoResposta finalizarCadastroGoogle(String token, String usernameBruto
             }
 
             usuarios.vincularGoogle(conta.idUsuario(), g.sub());
-
-            return new GoogleResposta(
-                    "SESSAO",
-                    abrirSessao(conta.idUsuario()),
-                    null, null, null, null);
+            if (!conta.emailVerificado()) {
+                try { verificacao.enviarCodigo(conta.idUsuario(), conta.email(), conta.email()); }
+                catch (ErroNegocio ignorado) { }
+                return new GoogleResposta("VERIFICAR_EMAIL", null, null, null, conta.email(), null);
+            }
+            return new GoogleResposta("SESSAO", abrirSessao(conta.idUsuario()), null, null, null, null);
         }
 
         byte[] bytes = new byte[32];
