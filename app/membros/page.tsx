@@ -77,7 +77,7 @@ export default async function MembrosPage({ searchParams }: Props) {
 
         {ativos.some((m) => m.avaliacoes > 0) && (
           <section className="mt-12">
-            <TituloSecao titulo="Mais ativos" descricao="Quem mais avaliou no SoundProfile." />
+            <TituloSecao titulo="Mais músicas avaliadas" descricao="Membros que mais avaliaram artistas, álbuns e músicas." />
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {ativos.filter((m) => m.avaliacoes > 0).map((m) => (
                 <li key={m.idUsuario}>
