@@ -58,10 +58,9 @@ public class AuthController {
     }
 
     @PostMapping("/cadastro")
-    public ResponseEntity<CadastroResposta> cadastrar(@RequestBody CadastroRequisicao r) {
-        String email = auth.cadastrar(r.username(), r.email(), r.password());
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new CadastroResposta(email, "Enviamos um código de 6 dígitos para o seu e-mail."));
+    public ResponseEntity<SessaoResposta> cadastrar(@RequestBody CadastroRequisicao r) {
+        SessaoResposta sessao = auth.cadastrar(r.username(), r.email(), r.password());
+        return ResponseEntity.status(HttpStatus.CREATED).body(sessao);
     }
 
     @PostMapping("/verificar-email")
@@ -95,10 +94,9 @@ public class AuthController {
     }
 
     @PostMapping("/google/finalizar")
-    public GoogleFinalizarResposta finalizarGoogle(
+    public SessaoResposta finalizarGoogle(
             @RequestBody GoogleFinalizarRequisicao r) {
-        String email = auth.finalizarCadastroGoogle(r.tokenCadastro(), r.username());
-        return new GoogleFinalizarResposta(email, "Enviamos um código de 6 dígitos para o seu e-mail.");
+        return auth.finalizarCadastroGoogle(r.tokenCadastro(), r.username());
     }
 
     @PostMapping("/logout")
