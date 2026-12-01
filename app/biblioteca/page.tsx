@@ -98,7 +98,6 @@ export default async function BibliotecaPage({ searchParams }: { searchParams: P
           </div>
         ) : (
           <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-            {filtro !== "FAVORITO" && <AdicionarAlbumBiblioteca statusInicial={statusInicial} />}
             {albuns.map((album) => (
               <li key={album.idAlbum} className="group min-w-0 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-3 transition hover:-translate-y-1 hover:border-violet-400/30 hover:bg-white/[0.045]">
                 <Link href={`/album/${album.slug}`} className="block">
@@ -144,6 +143,7 @@ export default async function BibliotecaPage({ searchParams }: { searchParams: P
                 </div>
               </li>
             ))}
+            {filtro !== "FAVORITO" && <AdicionarAlbumBiblioteca statusInicial={statusInicial} />}
           </ul>
         )}
       </div>
