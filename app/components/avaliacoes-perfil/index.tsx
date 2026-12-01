@@ -7,13 +7,11 @@ import PainelAvaliacaoPerfil from "./painel";
 export default async function SecaoAvaliacaoPerfil({
   idUsuario,
   idUsuarioAtual,
-  username,
   nome,
   ehDono,
 }: {
   idUsuario: number;
   idUsuarioAtual: number | null;
-  username: string;
   nome: string;
   ehDono: boolean;
 }) {
