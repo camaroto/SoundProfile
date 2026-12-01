@@ -6,6 +6,7 @@ import { exigirLogin, obterTokenSessao } from "@/lib/sessao";
 import { removerAlbumBibliotecaAction } from "./actions";
 import { favoritarAction } from "@/app/avaliacoes/actions";
 import SeletorStatusBiblioteca from "./seletor-status";
+import AdicionarAlbumBiblioteca from "./adicionar-album";
 
 export const metadata: Metadata = { title: "Minha biblioteca | SoundProfile" };
 
@@ -46,6 +47,7 @@ export default async function BibliotecaPage({ searchParams }: { searchParams: P
   const albuns = await api<AlbumBiblioteca[]>(`/api/biblioteca/albuns${query}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
+  const statusInicial = filtro === "OUVINDO" || filtro === "JA_OUVI" ? filtro : "QUERO_OUVI";
 
   return (
     <main className="min-h-screen bg-[#09090b] px-4 py-10 text-white sm:px-6 lg:px-10">
@@ -85,10 +87,18 @@ export default async function BibliotecaPage({ searchParams }: { searchParams: P
                 ? "Explore os álbuns do SoundProfile e salve aqueles que fazem parte da sua jornada musical."
                 : "Quando você adicionar álbuns a esta categoria, eles aparecerão aqui."}
             </p>
-            <Link href="/musica" className="mt-6 inline-flex rounded-lg bg-violet-600 px-5 py-3 text-sm font-semibold transition hover:bg-violet-500">Explorar músicas</Link>
+            <div className="mt-6 flex flex-col items-center gap-4">
+              <Link href="/musica" className="inline-flex rounded-lg bg-violet-600 px-5 py-3 text-sm font-semibold transition hover:bg-violet-500">Explorar músicas</Link>
+              {filtro !== "FAVORITO" && (
+                <ul className="grid w-full max-w-[180px] grid-cols-1">
+                  <AdicionarAlbumBiblioteca statusInicial={statusInicial} />
+                </ul>
+              )}
+            </div>
           </div>
         ) : (
           <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+            {filtro !== "FAVORITO" && <AdicionarAlbumBiblioteca statusInicial={statusInicial} />}
             {albuns.map((album) => (
               <li key={album.idAlbum} className="group min-w-0 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-3 transition hover:-translate-y-1 hover:border-violet-400/30 hover:bg-white/[0.045]">
                 <Link href={`/album/${album.slug}`} className="block">
