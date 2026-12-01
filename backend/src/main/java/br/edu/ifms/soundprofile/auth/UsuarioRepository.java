@@ -20,20 +20,20 @@ public class UsuarioRepository {
     public record Pendente(long idUsuario, String username, String email) {
     }
 
-    public record ContaGoogle(long idUsuario, String status, String googleId, String email, boolean emailVerificado) {
+    public record ContaGoogle(long idUsuario, String username, String status, String googleId, String email, boolean emailVerificado) {
     }
 
     public Optional<ContaGoogle> buscarPorGoogleId(String sub) {
-        return jdbc.sql("SELECT idusuario, status, googleid, email, emailverificado FROM usuario WHERE googleid = :sub")
+        return jdbc.sql("SELECT idusuario, username, status, googleid, email, emailverificado FROM usuario WHERE googleid = :sub")
             .param("sub", sub)
-            .query((rs, n) -> new ContaGoogle(rs.getLong("idusuario"), rs.getString("status"), rs.getString("googleid"), rs.getString("email"), rs.getBoolean("emailverificado")))
+            .query((rs, n) -> new ContaGoogle(rs.getLong("idusuario"), rs.getString("username"), rs.getString("status"), rs.getString("googleid"), rs.getString("email"), rs.getBoolean("emailverificado")))
             .optional();
     }
 
     public Optional<ContaGoogle> buscarPorEmail(String email) {
-        return jdbc.sql("SELECT idusuario, status, googleid, email, emailverificado FROM usuario WHERE LOWER(email) = LOWER(:email)")
+        return jdbc.sql("SELECT idusuario, username, status, googleid, email, emailverificado FROM usuario WHERE LOWER(email) = LOWER(:email)")
             .param("email", email)
-            .query((rs, n) -> new ContaGoogle(rs.getLong("idusuario"), rs.getString("status"), rs.getString("googleid"), rs.getString("email"), rs.getBoolean("emailverificado")))
+            .query((rs, n) -> new ContaGoogle(rs.getLong("idusuario"), rs.getString("username"), rs.getString("status"), rs.getString("googleid"), rs.getString("email"), rs.getBoolean("emailverificado")))
             .optional();
     }
 
