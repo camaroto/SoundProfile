@@ -1,19 +1,25 @@
 package br.edu.ifms.soundprofile.auth;
 
 import br.edu.ifms.soundprofile.config.PropriedadesApp;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.Properties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.mail.MailException;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 /**
- * Envia e-mail por API HTTP (sem biblioteca extra). Usa o Brevo ou o Resend, conforme as variáveis de ambiente.
- * Sem nenhum dos dois: em modo de desenvolvimento o e-mail vai para o log; em produção, falha.
+ * Envia e-mails por SMTP, Brevo ou Resend.
+ * A configuração SMTP tem prioridade quando estiver completa.
  */
 @Service
 public class EmailService {
@@ -31,7 +37,9 @@ public class EmailService {
     }
 
     public void enviar(Mensagem m) throws IOException {
-        if (config.temBrevo()) {
+        if (config.temSmtp()) {
+            enviarSmtp(m);
+        } else if (config.temBrevo()) {
             String corpo = "{\"sender\":{\"name\":" + json(config.deNome()) + ",\"email\":" + json(config.de()) + "},"
                 + "\"to\":[{\"email\":" + json(m.para()) + "}],\"subject\":" + json(m.assunto()) + ","
                 + "\"htmlContent\":" + json(m.html()) + ",\"textContent\":" + json(m.texto()) + "}";
@@ -44,6 +52,35 @@ public class EmailService {
             log.info("\n[e-mail de desenvolvimento] Para: {}\nAssunto: {}\n{}\n", m.para(), m.assunto(), m.texto());
         } else {
             throw new IOException("Serviço de e-mail não configurado.");
+        }
+    }
+
+    private void enviarSmtp(Mensagem m) throws IOException {
+        JavaMailSenderImpl sender = new JavaMailSenderImpl();
+        sender.setHost(config.smtpHost());
+        sender.setPort(config.smtpPort());
+        sender.setUsername(config.smtpUsername());
+        sender.setPassword(config.smtpPassword());
+        sender.setDefaultEncoding("UTF-8");
+
+        Properties propriedades = sender.getJavaMailProperties();
+        propriedades.put("mail.smtp.auth", "true");
+        propriedades.put("mail.smtp.starttls.enable", "true");
+        propriedades.put("mail.smtp.starttls.required", "true");
+        propriedades.put("mail.smtp.connectiontimeout", "10000");
+        propriedades.put("mail.smtp.timeout", "10000");
+        propriedades.put("mail.smtp.writetimeout", "10000");
+
+        try {
+            MimeMessage mensagem = sender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mensagem, "UTF-8");
+            helper.setFrom(config.remetenteSmtp(), config.deNome());
+            helper.setTo(m.para());
+            helper.setSubject(m.assunto());
+            helper.setText(m.texto(), m.html());
+            sender.send(mensagem);
+        } catch (MessagingException | MailException e) {
+            throw new IOException("Falha no envio pelo SMTP. Confira as configurações e a permissão de envio da conta.", e);
         }
     }
 
