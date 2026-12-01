@@ -85,11 +85,7 @@ export default function CompletarCadastroPage() {
         return;
       }
 
-      if (!dados.email) {
-        setErroGeral("Cadastro criado, mas não recebemos o e-mail para verificação.");
-        return;
-      }
-      router.replace(`/verificar-email?email=${encodeURIComponent(dados.email)}`);
+      router.replace("/");
     } catch {
       setErroGeral("Não foi possível conectar ao servidor. Tente novamente.");
     } finally {
