@@ -2,7 +2,7 @@ import Link from "next/link";
 import { DiscoRating } from "@/app/components/disco-rating";
 import { formatarNota } from "@/app/components/disco-rating/formatar";
 import { card, EstadoVazio, formatarData } from "@/app/components/ui";
-import { curtirAction, favoritarAction, removerAvaliacaoAction } from "@/app/avaliacoes/actions";
+import { curtirAction, favoritarAction, removerAvaliacaoAction, responderAvaliacaoAction } from "@/app/avaliacoes/actions";
 import type { AvaliacaoPublica, EstatisticasItem } from "@/lib/avaliacoes";
 import type { TipoItem } from "@/lib/constantes";
 import PainelAvaliacao from "./painel";
@@ -132,6 +132,37 @@ export function SecaoAvaliacoes({
             </header>
 
             {av.comentario && <p className="mt-4 max-w-prose whitespace-pre-line text-sm leading-6 text-white/70">{av.comentario}</p>}
+
+            <div className="mt-4 space-y-3 border-l-2 border-violet-500/20 pl-4">
+              {av.respostas.length > 0 && (
+                <ul className="space-y-3">
+                  {av.respostas.map((r) => (
+                    <li key={r.idResposta} className="rounded-xl bg-white/[0.025] p-3">
+                      <div className="flex items-center gap-2">
+                        <Link href={`/perfil/${r.username}`} className="shrink-0">
+                          {r.avatar ? <img src={r.avatar} alt="" className="h-8 w-8 rounded-full object-cover" /> : <span className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-600 text-xs font-bold">{(r.nomeExibicao || r.username)[0].toUpperCase()}</span>}
+                        </Link>
+                        <div className="min-w-0">
+                          <Link href={`/perfil/${r.username}`} className="block truncate text-xs font-semibold hover:text-violet-300">{r.nomeExibicao || r.username} <span className="font-normal text-white/35">@{r.username}</span></Link>
+                          <time dateTime={r.data.toISOString()} className="text-[11px] text-white/35">{formatarData(r.data)}</time>
+                        </div>
+                      </div>
+                      <p className="mt-2 whitespace-pre-line text-sm leading-6 text-white/70">{r.resposta}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {usuarioId !== null ? (
+                <form action={responderAvaliacaoAction} className="space-y-2">
+                  <input type="hidden" name="tipo" value={tipo} />
+                  <input type="hidden" name="idItem" value={idItem} />
+                  <input type="hidden" name="idAvaliacao" value={av.idAvaliacao} />
+                  <label htmlFor={`resposta-${av.idAvaliacao}`} className="block text-xs font-medium text-white/55">Responder avaliação</label>
+                  <textarea id={`resposta-${av.idAvaliacao}`} name="resposta" required maxLength={1000} rows={2} placeholder="Escreva uma resposta..." className="w-full resize-y rounded-lg border border-white/10 bg-neutral-900/70 p-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-violet-500" />
+                  <div className="flex justify-end"><button type="submit" className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-violet-500">Responder</button></div>
+                </form>
+              ) : <Link href="/login" className="inline-flex text-xs font-medium text-violet-300 hover:text-violet-200">Entre para responder</Link>}
+            </div>
 
             <div className="mt-4 flex items-center gap-2">
               {!minha && (
