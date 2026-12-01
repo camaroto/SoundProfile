@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { api } from "@/lib/api";
+import { obterTokenSessao, encerrarSessao } from "@/lib/sessao";
 import { exigirLogin } from "@/lib/sessao";
 import { atualizarDadosPerfil } from "@/lib/perfis";
 import { validarPerfil, type ErrosPerfil } from "@/lib/validacao";
@@ -41,4 +43,31 @@ export async function salvarPerfil(_anterior: EstadoPerfil, formData: FormData):
   }
 
   redirect(`/perfil/${usuario.username}`);
+}
+
+
+/** Exclui a conta somente após validar novamente o @username no servidor. */
+export async function excluirConta(formData: FormData): Promise<{ erro?: string }> {
+  const usuario = await exigirLogin();
+  const confirmacao = String(formData.get("username") ?? "");
+  if (confirmacao !== usuario.username) {
+    return { erro: "O nome de usuário digitado não corresponde à sua conta." };
+  }
+
+  const token = await obterTokenSessao();
+  if (!token) return { erro: "Sua sessão expirou. Entre novamente." };
+
+  try {
+    await api<void>("/api/auth/conta", {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ username: confirmacao }),
+    });
+    await encerrarSessao();
+  } catch (erro) {
+    console.error("Falha ao excluir a conta:", erro);
+    return { erro: "Não foi possível excluir sua conta. Tente novamente." };
+  }
+
+  redirect("/");
 }
