@@ -63,7 +63,6 @@ public String finalizarCadastroGoogle(String token, String usernameBruto) {
     }
 
     String username = Validacao.texto(usernameBruto);
-
     Map<String, String> erros = new LinkedHashMap<>();
 
     if (!Validacao.usernameValido(username)) {
@@ -82,16 +81,15 @@ public String finalizarCadastroGoogle(String token, String usernameBruto) {
     }
 
     String tokenHash = hashToken(token);
+    CadastroGooglePendenteRepository.CadastroPendente pendente =
+        cadastrosGoogle.buscarValido(tokenHash)
+            .orElseThrow(() -> new ErroNegocio(HttpStatus.UNAUTHORIZED, "Cadastro temporário inválido ou expirado."));
+    String cadastroEmail = pendente.email();
 
-    String cadastroEmail = cadastrosGoogle.buscarValido(tokenHash)
-            .orElseThrow(() -> new ErroNegocio(HttpStatus.UNAUTHORIZED, "Cadastro temporário inválido ou expirado.")).email();
-        Long id = transacao.execute(status -> {
+    Long id = transacao.execute(status -> {
         CadastroGooglePendenteRepository.CadastroPendente cadastro =
             cadastrosGoogle.buscarValido(tokenHash)
-                .orElseThrow(() -> new ErroNegocio(
-                    HttpStatus.UNAUTHORIZED,
-                    "Cadastro temporário inválido ou expirado."
-                ));
+                .orElseThrow(() -> new ErroNegocio(HttpStatus.UNAUTHORIZED, "Cadastro temporário inválido ou expirado."));
 
         if (usuarios.existeUsername(username)) {
             throw new ErroNegocio(
@@ -112,37 +110,33 @@ public String finalizarCadastroGoogle(String token, String usernameBruto) {
         }
 
         if (!cadastrosGoogle.consumir(tokenHash)) {
-            throw new ErroNegocio(
-                HttpStatus.UNAUTHORIZED,
-                "Cadastro temporário inválido ou expirado."
-            );
+            throw new ErroNegocio(HttpStatus.UNAUTHORIZED, "Cadastro temporário inválido ou expirado.");
         }
 
         byte[] bytes = new byte[32];
         new SecureRandom().nextBytes(bytes);
-
         String senhaHash = codificador.encode(HexFormat.of().formatHex(bytes));
 
-        long id = usuarios.criarComGoogle(
+        return usuarios.criarComGoogle(
             username,
             cadastro.email(),
             senhaHash,
             cadastro.googleId(),
             cadastro.nomeExibicao()
         );
+    });
 
-        return id;
-        });
+    if (id == null) throw new IllegalStateException("Usuário não foi criado.");
 
-        if (id == null) throw new IllegalStateException("Usuário não foi criado.");
-        try {
-            verificacao.enviarCodigo(id, username, cadastroEmail);
-        } catch (RuntimeException e) {
-            usuarios.excluir(id);
-            throw e;
-        }
-        return cadastroEmail;
+    try {
+        verificacao.enviarCodigo(id, username, cadastroEmail);
+    } catch (RuntimeException e) {
+        usuarios.excluir(id);
+        throw e;
     }
+
+    return cadastroEmail;
+}
 
     public AuthService(UsuarioRepository usuarios, SessaoService sessoes, VerificacaoService verificacao,
             PasswordEncoder codificador, TransactionTemplate transacao, GoogleService google,
