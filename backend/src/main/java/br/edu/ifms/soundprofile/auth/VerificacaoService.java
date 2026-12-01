@@ -87,7 +87,7 @@ public class VerificacaoService {
             email.enviar(montarEmail(destino, username, codigo));
         } catch (IOException e) {
             jdbc.sql("DELETE FROM codigoverificacao WHERE idusuario = :id").param("id", idUsuario).update();
-            log.error("Falha ao enviar o e-mail de verificação: {}", e.getMessage());
+            log.error("Falha ao enviar o e-mail de verificação.", e);
             throw new ErroNegocio(HttpStatus.SERVICE_UNAVAILABLE,
                 "Não foi possível enviar o e-mail agora. Tente novamente em instantes.");
         }
