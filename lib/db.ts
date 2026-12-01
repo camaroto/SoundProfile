@@ -231,6 +231,16 @@ CREATE TABLE IF NOT EXISTS AvaliacaoPerfil (
 CREATE INDEX IF NOT EXISTS avaliacao_perfil_por_avaliado ON AvaliacaoPerfil (idAvaliado, criadaEm DESC);
 CREATE INDEX IF NOT EXISTS avaliacao_perfil_por_avaliador ON AvaliacaoPerfil (idAvaliador, criadaEm DESC);
 
+-- ===== Respostas às avaliações musicais (não inclui avaliações de perfil) =====
+CREATE TABLE IF NOT EXISTS RespostaAvaliacao (
+  idResposta INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  idAvaliacao INTEGER NOT NULL REFERENCES Avaliacao(idAvaliacao) ON DELETE CASCADE,
+  idUsuario INTEGER NOT NULL REFERENCES Usuario(idUsuario) ON DELETE CASCADE,
+  resposta TEXT NOT NULL CHECK (char_length(resposta) BETWEEN 1 AND 1000),
+  criadaEm TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS resposta_avaliacao_por_avaliacao ON RespostaAvaliacao (idAvaliacao, criadaEm);
+
 `;
 
 const global_ = globalThis as {
