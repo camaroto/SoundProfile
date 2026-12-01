@@ -268,7 +268,7 @@ public String finalizarCadastroGoogle(String token, String usernameBruto) {
     /**
      * Entra (ou cria a conta) com o Google. Se o e-mail do Google já tem conta no
      * site, as contas são ligadas:
-     * o Google confirmou que a pessoa é dona do e-mail.
+     * o vínculo é feito, mas contas pendentes ainda precisam confirmar o código do SoundProfile.
      */
 
     public GoogleResposta entrarComGoogle(String code, String redirectUri) {
