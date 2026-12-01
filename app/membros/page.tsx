@@ -36,7 +36,7 @@ export default async function MembrosPage({ searchParams }: Props) {
 
         {melhoresPerfis.length > 0 && (
           <section className="mt-12">
-            <TituloSecao titulo="Perfis mais bem avaliados" descricao="Membros com as melhores notas da comunidade." />
+            <TituloSecao titulo="Perfis mais avaliados" descricao="Membros que mais receberam avaliações pessoais da comunidade." />
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {melhoresPerfis.map((m, idx) => (
                 <li key={m.idUsuario}>
