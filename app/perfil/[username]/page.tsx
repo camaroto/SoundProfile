@@ -79,8 +79,6 @@ export default async function PerfilPage({ params, searchParams }: Props) {
             ) : (
               <div className="absolute inset-0 bg-gradient-to-br from-violet-950 via-[#171020] to-fuchsia-950" />
             )}
-            <div className="absolute inset-0 bg-gradient-to-r from-[#10091e]/80 via-[#160b2d]/40 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#08070d] via-[#08070d]/20 to-black/10" />
 
             <div className="absolute bottom-5 right-5 hidden items-center gap-2 rounded-lg border border-white/10 bg-black/30 px-3 py-2 backdrop-blur-xl sm:flex">
               <span className="text-xs text-white/50">PROFILE ID</span>
