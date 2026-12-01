@@ -7,6 +7,7 @@ import br.edu.ifms.soundprofile.security.UsuarioLogado;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -97,6 +98,16 @@ public class AuthController {
     public SessaoResposta finalizarGoogle(
             @RequestBody GoogleFinalizarRequisicao r) {
         return auth.finalizarCadastroGoogle(r.tokenCadastro(), r.username());
+    }
+
+    @DeleteMapping("/conta")
+    public ResponseEntity<Void> excluirConta(@RequestBody ConfirmarExclusaoRequisicao r) {
+        UsuarioLogado usuario = UsuarioAtual.exigir();
+        auth.excluirConta(usuario.idUsuario(), usuario.username(), r.username());
+        return ResponseEntity.noContent().build();
+    }
+
+    public record ConfirmarExclusaoRequisicao(String username) {
     }
 
     @PostMapping("/logout")
