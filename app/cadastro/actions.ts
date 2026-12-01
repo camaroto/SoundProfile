@@ -3,6 +3,7 @@
 
 import { redirect } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
+import { guardarSessao, type SessaoResposta } from "@/lib/sessao";
 import { validarCadastro, type ErrosCadastro } from "@/lib/validacao";
 
 export type EstadoCadastro = {
@@ -32,14 +33,11 @@ export async function cadastrarUsuario(
   }
 
   try {
-    await api("/api/auth/cadastro", {
+    const sessao = await api<SessaoResposta>("/api/auth/cadastro", {
       method: "POST",
-      body: JSON.stringify({
-        username,
-        email,
-        password,
-      }),
+      body: JSON.stringify({ username, email, password }),
     });
+    await guardarSessao(sessao);
   } catch (erro) {
     if (erro instanceof ApiError) {
       const errosApi = erro.campos as ErrosCadastro;
@@ -75,5 +73,5 @@ export async function cadastrarUsuario(
     };
   }
 
-  redirect(`/verificar-email?email=${encodeURIComponent(email)}`);
+  redirect("/");
 }
