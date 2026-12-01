@@ -9,7 +9,7 @@ const COOKIE_STATE = "sp_google_state";
 const COOKIE_CADASTRO = "sp_google_cadastro";
 
 type GoogleResposta = {
-  tipo: "SESSAO" | "CADASTRO_PENDENTE";
+  tipo: "SESSAO" | "CADASTRO_PENDENTE" | "VERIFICAR_EMAIL";
   sessao: SessaoResposta | null;
   tokenCadastro: string | null;
   expiraEm: string | null;
@@ -58,6 +58,13 @@ export async function GET(req: Request) {
       jar.delete(COOKIE_CADASTRO);
       await guardarSessao(resposta.sessao);
       return para();
+    }
+
+    if (resposta.tipo === "VERIFICAR_EMAIL" && resposta.email) {
+      jar.delete(COOKIE_CADASTRO);
+      return NextResponse.redirect(
+        new URL(`/verificar-email?email=${encodeURIComponent(resposta.email)}`, req.url)
+      );
     }
 
     if (
