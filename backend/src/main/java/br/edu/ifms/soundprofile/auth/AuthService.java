@@ -153,11 +153,8 @@ Long id = transacao.execute(status -> {
             String nomeExibicao) {
     }
 
-    /**
-     * RN02: um e-mail por conta. A conta nasce não verificada; só entra depois de
-     * confirmar o código.
-     */
-    public String cadastrar(String usernameBruto, String emailBruto, String senha) {
+    /** Cadastro com verificação por código temporariamente desativada. */
+    public SessaoResposta cadastrar(String usernameBruto, String emailBruto, String senha) {
         String username = Validacao.texto(usernameBruto);
         String email = Validacao.texto(emailBruto).toLowerCase(Locale.ROOT);
         String senhaSegura = senha == null ? "" : senha;
