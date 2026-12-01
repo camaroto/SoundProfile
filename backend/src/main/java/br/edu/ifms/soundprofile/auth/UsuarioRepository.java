@@ -37,17 +37,23 @@ public class UsuarioRepository {
             .optional();
     }
 
-    /** Vincula a conta Google sem dispensar a confirmação pelo código do SoundProfile. */
+    /** Vincula a conta Google. */
     public void vincularGoogle(long idUsuario, String sub) {
-        jdbc.sql("UPDATE usuario SET googleid = :sub WHERE idusuario = :id")
+        jdbc.sql("UPDATE usuario SET googleid = :sub, emailverificado = true WHERE idusuario = :id")
             .param("sub", sub).param("id", idUsuario).update();
     }
 
-    /** Conta criada pelo Google: aguarda a confirmação do código enviado por e-mail. Deve rodar dentro de uma transação. */
+    /** Marca o e-mail como liberado durante o período temporário sem verificação. */
+    public void marcarEmailVerificado(long idUsuario) {
+        jdbc.sql("UPDATE usuario SET emailverificado = true WHERE idusuario = :id")
+            .param("id", idUsuario).update();
+    }
+
+    /** Conta criada pelo Google. Deve rodar dentro de uma transação. */
     public long criarComGoogle(String username, String email, String senhaHash, String googleId, String nomeExibicao) {
         long id = jdbc.sql("""
                 INSERT INTO usuario (username, email, senhahash, emailverificado, googleid)
-                VALUES (:username, :email, :senha, false, :google) RETURNING idusuario
+                VALUES (:username, :email, :senha, true, :google) RETURNING idusuario
                 """)
             .param("username", username).param("email", email).param("senha", senhaHash).param("google", googleId)
             .query(Long.class).single();
