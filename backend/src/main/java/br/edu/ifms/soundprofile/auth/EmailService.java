@@ -73,7 +73,7 @@ public class EmailService {
 
         try {
             MimeMessage mensagem = sender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(mensagem, "UTF-8");
+            MimeMessageHelper helper = new MimeMessageHelper(mensagem, true, "UTF-8");
             helper.setFrom(config.remetenteSmtp(), config.deNome());
             helper.setTo(m.para());
             helper.setSubject(m.assunto());
