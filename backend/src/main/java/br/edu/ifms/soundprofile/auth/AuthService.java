@@ -356,6 +356,14 @@ Long id = transacao.execute(status -> {
         throw new IllegalStateException("Não foi possível gerar um nome de usuário livre.");
     }
 
+    /** Exclui permanentemente a conta após confirmação exata do nome de usuário. */
+    public void excluirConta(long idUsuario, String usernameConta, String confirmacao) {
+        if (confirmacao == null || !confirmacao.equals(usernameConta)) {
+            throw new ErroNegocio(HttpStatus.BAD_REQUEST, "Digite exatamente seu nome de usuário para confirmar a exclusão.");
+        }
+        transacao.executeWithoutResult(status -> usuarios.excluir(idUsuario));
+    }
+
     public void sair(String token) {
         sessoes.encerrar(token);
     }
