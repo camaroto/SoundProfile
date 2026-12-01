@@ -11,6 +11,7 @@ import BalaoPerfil, { EnfeiteFoto } from "@/app/components/moldura/balao";
 import { AcoesSeguir, BotaoMensagem } from "@/app/components/social/acoes-seguir";
 import { formatarNota } from "@/app/components/disco-rating/formatar";
 import SecaoAvaliacaoPerfil from "@/app/components/avaliacoes-perfil";
+import { formatarDataCompleta } from "@/lib/formatar-tempo";
 import { SecaoAvaliacoesDoPerfil, SecaoEstatisticas, SecaoRankings, VisaoGeral } from "./secoes";
 
 type Props = {
@@ -47,9 +48,7 @@ export default async function PerfilPage({ params, searchParams }: Props) {
   const ehDono = logado?.idUsuario === perfil.idUsuario;
   const relacao = logado && !ehDono ? await relacaoCom(logado.idUsuario, perfil.idUsuario) : { seguindo: false, meSegue: false };
   const nome = perfil.nomeExibicao || perfil.username;
-  const membroDesde = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(
-    perfil.dataCadastro,
-  );
+  const membroDesde = formatarDataCompleta(perfil.dataCadastro);
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#08070d] text-white selection:bg-violet-500/40">
