@@ -7,7 +7,7 @@ import PalcoPerfil from "@/app/components/moldura/palco-perfil";
 import BalaoPerfil, { EnfeiteFoto } from "@/app/components/moldura/balao";
 import { BALOES, ENFEITES, MOLDURAS, type IdBalao, type IdEnfeite, type IdMoldura } from "@/lib/molduras";
 
-const LIMITE_BYTES = 2 * 1024 * 1024;
+const LIMITES_BYTES = { avatar: 2 * 1024 * 1024, banner: 10 * 1024 * 1024 } as const;
 
 function Erro({ id, texto }: { id: string; texto?: string }) {
   return texto ? (
@@ -82,10 +82,10 @@ function SeletorImagem({
       aoMudar?.(remover ? null : atual);
       return;
     }
-    if (arquivo.size > LIMITE_BYTES) {
+    if (arquivo.size > LIMITES_BYTES[nome]) {
       e.target.value = "";
       setPrevia(null);
-      setErroLocal("Arquivo muito grande. O limite é 2 MB.");
+      setErroLocal(`Arquivo muito grande. O limite é ${LIMITES_BYTES[nome] / 1024 / 1024} MB.`);
       aoMudar?.(remover ? null : atual);
       return;
     }
@@ -120,7 +120,7 @@ function SeletorImagem({
       </div>
 
       <input ref={inputRef} type="file" name={nome} accept="image/jpeg,image/png,image/webp,image/gif" onChange={aoEscolher} aria-label={`Escolher ${rotulo.toLowerCase()}`} aria-invalid={mensagem ? true : undefined} aria-describedby={mensagem ? idErro : undefined} className="mt-3 block w-full text-sm text-white/60 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-violet-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-violet-500" />
-      <p className="mt-1 text-xs text-white/35">JPG, PNG, WebP ou GIF animado, até 2 MB.</p>
+      <p className="mt-1 text-xs text-white/35">JPG, PNG, WebP ou GIF animado. Banner: até 10 MB; foto: até 2 MB.</p>
 
       {tipo === "banner" && imagem && ajustando && (
         <div className="mt-4 space-y-4 rounded-xl border border-violet-400/20 bg-violet-500/[0.06] p-4">
