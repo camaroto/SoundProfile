@@ -61,7 +61,7 @@ export async function excluirConta(formData: FormData): Promise<{ erro?: string 
     await api<void>("/api/auth/conta", {
       method: "DELETE",
       headers: { Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ username: confirmacao }),
+      body: JSON.stringify({ username: usuario.username }),
     });
     await encerrarSessao();
   } catch (erro) {
