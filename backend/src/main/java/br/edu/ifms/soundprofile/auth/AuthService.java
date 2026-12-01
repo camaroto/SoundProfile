@@ -57,7 +57,7 @@ public boolean usernameGoogleDisponivel(String token, String usernameBruto) {
         && !usuarios.existeUsername(username);
 }
 
-public String finalizarCadastroGoogle(String token, String usernameBruto) {
+public SessaoResposta finalizarCadastroGoogle(String token, String usernameBruto) {
     if (token == null || token.length() != 64) {
         throw new ErroNegocio(HttpStatus.UNAUTHORIZED, "Cadastro temporário inválido ou expirado.");
     }
@@ -84,9 +84,7 @@ public String finalizarCadastroGoogle(String token, String usernameBruto) {
     CadastroGooglePendenteRepository.CadastroPendente pendente =
         cadastrosGoogle.buscarValido(tokenHash)
             .orElseThrow(() -> new ErroNegocio(HttpStatus.UNAUTHORIZED, "Cadastro temporário inválido ou expirado."));
-    String cadastroEmail = pendente.email();
-
-    Long id = transacao.execute(status -> {
+Long id = transacao.execute(status -> {
         CadastroGooglePendenteRepository.CadastroPendente cadastro =
             cadastrosGoogle.buscarValido(tokenHash)
                 .orElseThrow(() -> new ErroNegocio(HttpStatus.UNAUTHORIZED, "Cadastro temporário inválido ou expirado."));
@@ -128,14 +126,7 @@ public String finalizarCadastroGoogle(String token, String usernameBruto) {
 
     if (id == null) throw new IllegalStateException("Usuário não foi criado.");
 
-    try {
-        verificacao.enviarCodigo(id, username, cadastroEmail);
-    } catch (RuntimeException e) {
-        usuarios.excluir(id);
-        throw e;
-    }
-
-    return cadastroEmail;
+    return abrirSessao(id);
 }
 
     public AuthService(UsuarioRepository usuarios, SessaoService sessoes, VerificacaoService verificacao,
@@ -188,7 +179,7 @@ public String finalizarCadastroGoogle(String token, String usernameBruto) {
         String senhaHash = codificador.encode(senhaSegura);
         Long id;
         try {
-            id = transacao.execute(s -> usuarios.criar(username, email, senhaHash, false));
+            id = transacao.execute(s -> usuarios.criar(username, email, senhaHash, true));
         } catch (DuplicateKeyException e) {
             // Duas pessoas ao mesmo tempo: o índice único do banco decide quem ficou com o
             // nome/e-mail.
@@ -199,15 +190,7 @@ public String finalizarCadastroGoogle(String token, String usernameBruto) {
         if (id == null)
             throw new IllegalStateException("Usuário não foi criado.");
 
-        try {
-            verificacao.enviarCodigo(id, username, email);
-        } catch (RuntimeException e) {
-            // Sem e-mail enviado não há como confirmar a conta: desfaz o cadastro para a
-            // pessoa tentar de novo.
-            usuarios.excluir(id);
-            throw e;
-        }
-        return email;
+        return abrirSessao(id);
     }
 
     public SessaoResposta entrar(String identificadorBruto, String senhaBruta) {
@@ -284,9 +267,7 @@ public String finalizarCadastroGoogle(String token, String usernameBruto) {
             UsuarioRepository.ContaGoogle conta = porGoogle.get();
             exigirAtiva(conta.status());
             if (!conta.emailVerificado()) {
-                try { verificacao.enviarCodigo(conta.idUsuario(), conta.username(), conta.email()); }
-                catch (ErroNegocio ignorado) { }
-                return new GoogleResposta("VERIFICAR_EMAIL", null, null, null, conta.email(), null);
+                usuarios.marcarEmailVerificado(conta.idUsuario());
             }
             return new GoogleResposta("SESSAO", abrirSessao(conta.idUsuario()), null, null, null, null);
         }
@@ -304,9 +285,7 @@ public String finalizarCadastroGoogle(String token, String usernameBruto) {
 
             usuarios.vincularGoogle(conta.idUsuario(), g.sub());
             if (!conta.emailVerificado()) {
-                try { verificacao.enviarCodigo(conta.idUsuario(), conta.username(), conta.email()); }
-                catch (ErroNegocio ignorado) { }
-                return new GoogleResposta("VERIFICAR_EMAIL", null, null, null, conta.email(), null);
+                usuarios.marcarEmailVerificado(conta.idUsuario());
             }
             return new GoogleResposta("SESSAO", abrirSessao(conta.idUsuario()), null, null, null, null);
         }
