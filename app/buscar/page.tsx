@@ -88,7 +88,7 @@ export default async function BuscarPage({ searchParams }: Props) {
               <span className="rounded-full bg-violet-400/20 px-2 py-0.5 text-xs">{membros!.length}</span>
               <span aria-hidden="true" className="text-xs transition group-open:rotate-180">⌄</span>
             </summary>
-            <div className="absolute left-0 top-full z-30 mt-2 w-[min( min( calc(100vw - 2rem), 22rem), 22rem)] overflow-hidden rounded-2xl border border-white/10 bg-[#15151b] p-2 shadow-2xl shadow-black/50">
+            <div className="absolute left-0 top-full z-30 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/10 bg-[#15151b] p-2 shadow-2xl shadow-black/50">
               <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-white/40">Pessoas com “{q}”</p>
               <ul className="max-h-80 overflow-y-auto">
                 {membros!.map((m) => (
