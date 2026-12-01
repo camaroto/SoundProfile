@@ -10,6 +10,7 @@ import PalcoPerfil from "@/app/components/moldura/palco-perfil";
 import BalaoPerfil, { EnfeiteFoto } from "@/app/components/moldura/balao";
 import { AcoesSeguir, BotaoMensagem } from "@/app/components/social/acoes-seguir";
 import { formatarNota } from "@/app/components/disco-rating/formatar";
+import SecaoAvaliacaoPerfil from "@/app/components/avaliacoes-perfil";
 import { SecaoAvaliacoesDoPerfil, SecaoEstatisticas, SecaoRankings, VisaoGeral } from "./secoes";
 
 type Props = {
@@ -217,6 +218,14 @@ export default async function PerfilPage({ params, searchParams }: Props) {
             </Link>
           ))}
         </nav>
+
+        <SecaoAvaliacaoPerfil
+          idUsuario={perfil.idUsuario}
+          idUsuarioAtual={logado?.idUsuario ?? null}
+          username={perfil.username}
+          nome={nome}
+          ehDono={ehDono}
+        />
 
         <div className="mt-8">
           {(() => {
