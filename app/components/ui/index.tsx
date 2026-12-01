@@ -3,6 +3,7 @@ import type { GeneroLink } from "@/lib/catalogo";
 import { DiscoRating } from "@/app/components/disco-rating";
 import { ROTA, type TipoItem } from "@/lib/constantes";
 import BotaoPreview from "@/app/components/preview/botao-preview";
+import { formatarDataHora } from "@/lib/formatar-tempo";
 
 // Peças visuais compartilhadas pelas páginas de música, gênero, busca e perfil.
 
@@ -190,7 +191,7 @@ export function Paginacao({ total, limite, pagina, href }: { total: number; limi
 export const linkItem = (tipo: TipoItem, slug: string) => `/${ROTA[tipo]}/${slug}`;
 
 export function formatarData(data: Date) {
-  return new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).format(data);
+  return formatarDataHora(data);
 }
 
 // Cabeçalho das páginas de artista, álbum e música.
