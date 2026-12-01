@@ -9,13 +9,15 @@ export default function SeletorStatusBiblioteca({
   idAlbum,
   statusInicial,
   titulo,
+  jaSalvo = true,
 }: {
   idAlbum: number;
   statusInicial: Status;
   titulo: string;
+  jaSalvo?: boolean;
 }) {
   const [status, setStatus] = useState<Status>(statusInicial);
-  const [statusSalvo, setStatusSalvo] = useState<Status>(statusInicial);
+  const [statusSalvo, setStatusSalvo] = useState<Status | null>(jaSalvo ? statusInicial : null);
   const [mensagem, setMensagem] = useState("");
   const [salvando, iniciarTransicao] = useTransition();
 
