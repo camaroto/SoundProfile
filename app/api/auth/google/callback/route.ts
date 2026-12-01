@@ -62,6 +62,7 @@ export async function GET(req: Request) {
 
     if (resposta.tipo === "VERIFICAR_EMAIL" && resposta.email) {
       jar.delete(COOKIE_CADASTRO);
+      jar.delete("sp_sessao");
       return NextResponse.redirect(
         new URL(`/verificar-email?email=${encodeURIComponent(resposta.email)}`, req.url)
       );
