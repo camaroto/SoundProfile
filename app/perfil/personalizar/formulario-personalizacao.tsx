@@ -8,6 +8,42 @@ import BalaoPerfil, { EnfeiteFoto } from "@/app/components/moldura/balao";
 import { BALOES, ENFEITES, MOLDURAS, type IdBalao, type IdEnfeite, type IdMoldura } from "@/lib/molduras";
 
 const LIMITES_BYTES = { avatar: 2 * 1024 * 1024, banner: 10 * 1024 * 1024 } as const;
+const MAX_ENVIO_BYTES = 3.5 * 1024 * 1024;
+
+// Otimiza imagens estáticas no navegador para caber no limite de requisição
+// das funções do Vercel. GIFs pequenos são enviados sem alteração para manter a animação.
+async function otimizarImagem(arquivo: File): Promise<File> {
+  if (arquivo.type === "image/gif") {
+    if (arquivo.size > MAX_ENVIO_BYTES) {
+      throw new Error("GIFs acima de 3,5 MB não podem ser enviados por este formulário sem perder a animação. Use um GIF menor.");
+    }
+    return arquivo;
+  }
+
+  const bitmap = await createImageBitmap(arquivo);
+  try {
+    let escala = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height));
+    for (let tentativa = 0; tentativa < 7; tentativa++) {
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * escala));
+      canvas.height = Math.max(1, Math.round(bitmap.height * escala));
+      const contexto = canvas.getContext("2d");
+      if (!contexto) throw new Error("Não foi possível preparar a imagem.");
+      contexto.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const qualidade = Math.max(0.55, 0.88 - tentativa * 0.055);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", qualidade));
+      if (!blob) throw new Error("Não foi possível comprimir a imagem.");
+      if (blob.size <= MAX_ENVIO_BYTES) {
+        const nome = arquivo.name.replace(/\.[^.]+$/, "") || "banner";
+        return new File([blob], nome + ".webp", { type: "image/webp", lastModified: Date.now() });
+      }
+      escala *= 0.8;
+    }
+    throw new Error("Não foi possível reduzir a imagem o suficiente. Tente uma imagem menor.");
+  } finally {
+    bitmap.close();
+  }
+}
 
 function Erro({ id, texto }: { id: string; texto?: string }) {
   return texto ? (
@@ -74,8 +110,9 @@ function SeletorImagem({
     aoMudarEnquadramento?.({ x: nx, y: ny, zoom: nz });
   }
 
-  function aoEscolher(e: React.ChangeEvent<HTMLInputElement>) {
-    const arquivo = e.target.files?.[0];
+  async function aoEscolher(e: React.ChangeEvent<HTMLInputElement>) {
+    const input = e.target;
+    const arquivo = input.files?.[0];
     setErroLocal("");
     if (!arquivo) {
       setPrevia(null);
@@ -90,10 +127,23 @@ function SeletorImagem({
       return;
     }
     setRemover(false);
-    const url = URL.createObjectURL(arquivo);
-    setPrevia(url);
-    aoMudar?.(url);
-    if (tipo === "banner") setAjustando(true);
+    try {
+      setErroLocal("Preparando imagem...");
+      const otimizada = await otimizarImagem(arquivo);
+      const transferencia = new DataTransfer();
+      transferencia.items.add(otimizada);
+      input.files = transferencia.files;
+      const url = URL.createObjectURL(otimizada);
+      setPrevia(url);
+      setErroLocal("");
+      aoMudar?.(url);
+      if (tipo === "banner") setAjustando(true);
+    } catch (erro) {
+      input.value = "";
+      setPrevia(null);
+      setErroLocal(erro instanceof Error ? erro.message : "Não foi possível preparar a imagem.");
+      aoMudar?.(remover ? null : atual);
+    }
   }
 
   const imagem = previa ?? (remover ? null : atual);
@@ -120,7 +170,7 @@ function SeletorImagem({
       </div>
 
       <input ref={inputRef} type="file" name={nome} accept="image/jpeg,image/png,image/webp,image/gif" onChange={aoEscolher} aria-label={`Escolher ${rotulo.toLowerCase()}`} aria-invalid={mensagem ? true : undefined} aria-describedby={mensagem ? idErro : undefined} className="mt-3 block w-full text-sm text-white/60 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-violet-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-violet-500" />
-      <p className="mt-1 text-xs text-white/35">JPG, PNG, WebP ou GIF animado. Banner: até 10 MB; foto: até 2 MB.</p>
+      <p className="mt-1 text-xs text-white/35">JPG, PNG, WebP ou GIF animado. Banner: até 10 MB; foto: até 2 MB. Imagens estáticas são otimizadas automaticamente antes do envio.</p>
 
       {tipo === "banner" && imagem && ajustando && (
         <div className="mt-4 space-y-4 rounded-xl border border-violet-400/20 bg-violet-500/[0.06] p-4">
