@@ -215,6 +215,22 @@ CREATE TABLE IF NOT EXISTS Notificacao (
 CREATE UNIQUE INDEX IF NOT EXISTS notificacao_sem_repeticao
   ON Notificacao (idUsuario, tipo, idOrigem) WHERE lida = false;
 CREATE INDEX IF NOT EXISTS notificacao_por_usuario ON Notificacao (idUsuario, lida, criadaEm DESC);
+-- ===== Avaliações de perfis pessoais =====
+-- Cada usuário pode avaliar uma vez o perfil de outra pessoa; uma nova avaliação atualiza a anterior.
+CREATE TABLE IF NOT EXISTS AvaliacaoPerfil (
+  idAvaliacaoPerfil INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  idAvaliador INTEGER NOT NULL REFERENCES Usuario(idUsuario) ON DELETE CASCADE,
+  idAvaliado INTEGER NOT NULL REFERENCES Usuario(idUsuario) ON DELETE CASCADE,
+  nota NUMERIC(2,1) NOT NULL CHECK (nota >= 0.5 AND nota <= 5 AND MOD(nota * 10, 5) = 0),
+  comentario TEXT NOT NULL DEFAULT '' CHECK (char_length(comentario) <= 500),
+  criadaEm TIMESTAMPTZ NOT NULL DEFAULT now(),
+  atualizadaEm TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK (idAvaliador <> idAvaliado),
+  UNIQUE (idAvaliador, idAvaliado)
+);
+CREATE INDEX IF NOT EXISTS avaliacao_perfil_por_avaliado ON AvaliacaoPerfil (idAvaliado, criadaEm DESC);
+CREATE INDEX IF NOT EXISTS avaliacao_perfil_por_avaliador ON AvaliacaoPerfil (idAvaliador, criadaEm DESC);
+
 `;
 
 const global_ = globalThis as {
