@@ -63,6 +63,28 @@ export async function removerAvaliacaoAction(formData: FormData): Promise<void> 
   await atualizarPagina(item.tipo, item.idItem);
 }
 
+export async function responderAvaliacaoAction(formData: FormData): Promise<void> {
+  const usuario = await obterUsuarioLogado();
+  if (!usuario) redirect("/login");
+
+  const item = lerItem(formData);
+  const idAvaliacao = Number(formData.get("idAvaliacao"));
+  const resposta = String(formData.get("resposta") ?? "").trim();
+  if (!item || !Number.isInteger(idAvaliacao) || idAvaliacao <= 0 || resposta.length < 1 || resposta.length > 1000) return;
+
+  const existe = await query(
+    `SELECT 1 FROM Avaliacao WHERE idAvaliacao = $1 AND ${COLUNA[item.tipo]} = $2`,
+    [idAvaliacao, item.idItem],
+  );
+  if (existe.length === 0) return;
+
+  await query(
+    "INSERT INTO RespostaAvaliacao (idAvaliacao, idUsuario, resposta) VALUES ($1, $2, $3)",
+    [idAvaliacao, usuario.idUsuario, resposta],
+  );
+  await atualizarPagina(item.tipo, item.idItem);
+}
+
 export async function curtirAction(formData: FormData): Promise<void> {
   const usuario = await obterUsuarioLogado();
   if (!usuario) redirect("/login");
