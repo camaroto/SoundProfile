@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { salvarPerfil, type EstadoPerfil } from "./actions";
+import ExcluirConta from "./excluir-conta";
 
 const campo =
   "w-full rounded-lg border bg-neutral-800 p-3 text-white outline-none transition placeholder:text-neutral-500 focus:ring-2";
