@@ -47,7 +47,7 @@ export default async function BibliotecaPage({ searchParams }: { searchParams: P
   const albuns = await api<AlbumBiblioteca[]>(`/api/biblioteca/albuns${query}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
-  const statusInicial = filtro === "OUVINDO" || filtro === "JA_OUVI" ? filtro : "QUERO_OUVI";
+  const statusInicial = filtro === "OUVINDO" || filtro === "JA_OUVI" ? filtro : "QUERO_OUVIR";
 
   return (
     <main className="min-h-screen bg-[#09090b] px-4 py-10 text-white sm:px-6 lg:px-10">
