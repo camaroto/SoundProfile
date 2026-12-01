@@ -34,7 +34,8 @@ export default function FormularioPerfil({
   const [tamanhoBio, setTamanhoBio] = useState(inicial.biografia.length);
 
   return (
-    <form action={formAction} className="mt-8 flex flex-col gap-7">
+    <div className="mt-8 flex flex-col gap-10">
+      <form action={formAction} className="flex flex-col gap-7">
       {estado.erroGeral && (
         <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
           {estado.erroGeral}
@@ -112,6 +113,8 @@ export default function FormularioPerfil({
           Cancelar
         </Link>
       </div>
-    </form>
+      </form>
+      <ExcluirConta username={username} />
+    </div>
   );
 }
