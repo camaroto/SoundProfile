@@ -2,11 +2,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { api, ApiError } from "@/lib/api";
-import {
-  guardarSessao,
-  type SessaoResposta,
-} from "@/lib/sessao";
-
 const COOKIE_CADASTRO = "sp_google_cadastro";
 
 export async function POST(req: Request) {
@@ -23,7 +18,7 @@ export async function POST(req: Request) {
   try {
     const corpo = await req.json();
 
-    const sessao = await api<SessaoResposta>(
+    const resultado = await api<{ email: string; mensagem: string }>(
       "/api/auth/google/finalizar",
       {
         method: "POST",
@@ -34,12 +29,12 @@ export async function POST(req: Request) {
       }
     );
 
-    await guardarSessao(sessao);
     jar.delete(COOKIE_CADASTRO);
 
     return NextResponse.json({
       sucesso: true,
-      usuario: sessao.usuario,
+      email: resultado.email,
+      mensagem: resultado.mensagem,
     });
   } catch (erro) {
     if (erro instanceof ApiError) {
