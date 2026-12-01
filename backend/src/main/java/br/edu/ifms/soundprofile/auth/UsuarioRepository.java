@@ -37,7 +37,7 @@ public class UsuarioRepository {
             .optional();
     }
 
-    /** O Google confirmou que a pessoa é dona do e-mail, então a conta também passa a ser verificada. */
+    /** Vincula a conta Google sem dispensar a confirmação pelo código do SoundProfile. */
     public void vincularGoogle(long idUsuario, String sub) {
         jdbc.sql("UPDATE usuario SET googleid = :sub WHERE idusuario = :id")
             .param("sub", sub).param("id", idUsuario).update();
