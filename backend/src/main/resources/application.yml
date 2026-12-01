@@ -31,7 +31,7 @@ app:
     de: ${EMAIL_FROM:}
     de-nome: ${EMAIL_FROM_NOME:SoundProfile}
     # Em produção, sem serviço de e-mail configurado o cadastro falha. Em desenvolvimento, o código vai para o log.
-    modo-desenvolvimento: ${EMAIL_MODO_DEV:true}
+    modo-desenvolvimento: ${EMAIL_MODO_DEV:false}
 
 google:
   client-id: ${GOOGLE_CLIENT_ID:}
