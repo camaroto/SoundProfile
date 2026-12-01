@@ -48,7 +48,7 @@ export default function SeletorStatusBiblioteca({
         }}
         disabled={salvando}
         aria-label={`Escolher categoria de ${titulo}`}
-        className="min-w-0 flex-1 rounded-lg border border-white/10 bg-neutral-900 px-2 py-2 text-[11px] text-white outline-none transition focus:border-violet-500 disabled:opacity-60"
+        className="min-w-0 rounded-lg border border-white/10 bg-neutral-900 px-2 py-2 text-[11px] text-white outline-none transition focus:border-violet-500 disabled:opacity-60"
       >
         <option value="QUERO_OUVIR">Quero ouvir</option>
         <option value="OUVINDO">Ouvindo</option>
