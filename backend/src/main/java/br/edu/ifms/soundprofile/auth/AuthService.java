@@ -233,17 +233,11 @@ public String finalizarCadastroGoogle(String token, String usernameBruto) {
             throw new ErroNegocio(HttpStatus.FORBIDDEN, "Esta conta não está ativa.");
 
         if (!conta.emailVerificado()) {
-            try {
-                verificacao.enviarCodigo(conta.idUsuario(), conta.username(), conta.email());
-            } catch (ErroNegocio ignorado) {
-                // Em intervalo de reenvio ou com falha de envio: a tela do código mostra as
-                // opções.
-            }
-            throw new ErroNegocio(HttpStatus.FORBIDDEN, "EMAIL_NAO_VERIFICADO", "Confirme o seu e-mail para entrar.",
-                    Map.of("email", conta.email()));
+            usuarios.marcarEmailVerificado(conta.idUsuario());
         }
         return abrirSessao(conta.idUsuario());
     }
+
 
     public SessaoResposta verificarEmail(String emailBruto, String codigoBruto) {
         String email = Validacao.texto(emailBruto).toLowerCase(Locale.ROOT);
