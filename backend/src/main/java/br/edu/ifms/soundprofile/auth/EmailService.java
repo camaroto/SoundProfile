@@ -38,18 +38,18 @@ public class EmailService {
 
     public void enviar(Mensagem m) throws IOException {
         if (config.temResend()) {
-            String corpo = "{\\"from\\":" + json(config.deNome() + " <" + config.de() + ">") + ",\\"to\\":[" + json(m.para()) + "],"
-                + "\\"subject\\":" + json(m.assunto()) + ",\\"html\\":" + json(m.html()) + ",\\"text\\":" + json(m.texto()) + "}";
+            String corpo = "{\"from\":" + json(config.deNome() + " <" + config.de() + ">") + ",\"to\":[" + json(m.para()) + "],"
+                + "\"subject\":" + json(m.assunto()) + ",\"html\":" + json(m.html()) + ",\"text\":" + json(m.texto()) + "}";
             postar("https://api.resend.com/emails", "Authorization", "Bearer " + config.resendApiKey(), corpo, "Resend");
         } else if (config.temBrevo()) {
-            String corpo = "{\\"sender\\":{\\"name\\":" + json(config.deNome()) + ",\\"email\\":" + json(config.de()) + "},"
-                + "\\"to\\":[{\\"email\\":" + json(m.para()) + "}],\\"subject\\":" + json(m.assunto()) + ","
-                + "\\"htmlContent\\":" + json(m.html()) + ",\\"textContent\\":" + json(m.texto()) + "}";
+            String corpo = "{\"sender\":{\"name\":" + json(config.deNome()) + ",\"email\":" + json(config.de()) + "},"
+                + "\"to\":[{\"email\":" + json(m.para()) + "}],\"subject\":" + json(m.assunto()) + ","
+                + "\"htmlContent\":" + json(m.html()) + ",\"textContent\":" + json(m.texto()) + "}";
             postar("https://api.brevo.com/v3/smtp/email", "api-key", config.brevoApiKey(), corpo, "Brevo");
         } else if (config.temSmtp()) {
             enviarSmtp(m);
         } else if (config.modoDesenvolvimento()) {
-            log.info("\\n[e-mail de desenvolvimento] Para: {}\\nAssunto: {}\\n{}\\n", m.para(), m.assunto(), m.texto());
+            log.info("\n[e-mail de desenvolvimento] Para: {}\nAssunto: {}\n{}\n", m.para(), m.assunto(), m.texto());
         } else {
             throw new IOException("Serviço de e-mail não configurado.");
         }
