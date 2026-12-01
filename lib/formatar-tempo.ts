@@ -11,5 +11,17 @@ export function formatarCurto(data: Date): string {
 }
 
 export function formatarDataHora(data: Date): string {
-  return new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(data);
+  const partes = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: FUSO, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+  }).formatToParts(data);
+  const valor = (tipo: Intl.DateTimeFormatPartTypes) => partes.find((p) => p.type === tipo)?.value ?? "";
+  return `${valor("day")} de ${valor("month")} às ${valor("hour")}:${valor("minute")}`;
+}
+
+export function formatarDataCompleta(data: Date): string {
+  const partes = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: FUSO, day: "numeric", month: "short", year: "numeric",
+  }).formatToParts(data);
+  const valor = (tipo: Intl.DateTimeFormatPartTypes) => partes.find((p) => p.type === tipo)?.value ?? "";
+  return `${valor("day")} de ${valor("month")} de ${valor("year")}`;
 }
