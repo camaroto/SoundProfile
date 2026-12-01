@@ -47,10 +47,10 @@ export async function salvarPerfil(_anterior: EstadoPerfil, formData: FormData):
 
 
 /** Exclui a conta somente após validar novamente o @username no servidor. */
-export async function excluirConta(formData: FormData): Promise<{ erro?: string }> {
+export async function excluirConta(_anterior: { erro?: string }, formData: FormData): Promise<{ erro?: string }> {
   const usuario = await exigirLogin();
   const confirmacao = String(formData.get("username") ?? "");
-  if (confirmacao !== usuario.username) {
+  if (confirmacao !== `@${usuario.username}`) {
     return { erro: "O nome de usuário digitado não corresponde à sua conta." };
   }
 
