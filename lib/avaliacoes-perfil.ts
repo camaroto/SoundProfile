@@ -87,7 +87,7 @@ export async function rankingPerfisMaisBemAvaliados(limite = 8): Promise<Ranking
        LEFT JOIN Perfil p ON p.idUsuario = u.idUsuario
       WHERE u.status = 'ativa'
       GROUP BY u.idUsuario, u.username, p.nomeExibicao, p.avatar
-      ORDER BY media DESC, total DESC, u.username ASC
+      ORDER BY total DESC, media DESC, u.username ASC
       LIMIT $1`,
     [Math.min(Math.max(limite, 1), 20)],
   );
