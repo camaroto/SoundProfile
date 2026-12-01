@@ -296,7 +296,7 @@ public String finalizarCadastroGoogle(String token, String usernameBruto) {
             UsuarioRepository.ContaGoogle conta = porGoogle.get();
             exigirAtiva(conta.status());
             if (!conta.emailVerificado()) {
-                try { verificacao.enviarCodigo(conta.idUsuario(), conta.email(), conta.email()); }
+                try { verificacao.enviarCodigo(conta.idUsuario(), conta.username(), conta.email()); }
                 catch (ErroNegocio ignorado) { }
                 return new GoogleResposta("VERIFICAR_EMAIL", null, null, null, conta.email(), null);
             }
@@ -316,7 +316,7 @@ public String finalizarCadastroGoogle(String token, String usernameBruto) {
 
             usuarios.vincularGoogle(conta.idUsuario(), g.sub());
             if (!conta.emailVerificado()) {
-                try { verificacao.enviarCodigo(conta.idUsuario(), conta.email(), conta.email()); }
+                try { verificacao.enviarCodigo(conta.idUsuario(), conta.username(), conta.email()); }
                 catch (ErroNegocio ignorado) { }
                 return new GoogleResposta("VERIFICAR_EMAIL", null, null, null, conta.email(), null);
             }
