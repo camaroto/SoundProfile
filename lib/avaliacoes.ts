@@ -124,6 +124,14 @@ export type AvaliacaoPublica = {
   data: Date;
   curtidas: number;
   curtiu: boolean;
+  respostas: {
+    idResposta: number;
+    resposta: string;
+    data: Date;
+    username: string;
+    nomeExibicao: string | null;
+    avatar: string | null;
+  }[];
 };
 
 export async function avaliacoesDoItem(tipo: TipoItem, idItem: number, idUsuarioAtual: number | null, limite = 30): Promise<AvaliacaoPublica[]> {
@@ -141,9 +149,32 @@ export async function avaliacoesDoItem(tipo: TipoItem, idItem: number, idUsuario
       ORDER BY (a.comentario <> '') DESC, curtidas DESC, a.criadaEm DESC LIMIT $3`,
     [idItem, idUsuarioAtual, limite],
   );
+  const ids = l.map((x) => x.idavaliacao);
+  const respostas = ids.length > 0 ? await query<{
+    idresposta: number; idavaliacao: number; resposta: string; criadaem: Date;
+    username: string; nomeexibicao: string | null; avatar: string | null;
+  }>(
+    `SELECT r.idResposta, r.idAvaliacao, r.resposta, r.criadaEm, u.username, p.nomeExibicao, p.avatar
+       FROM RespostaAvaliacao r
+       JOIN Usuario u ON u.idUsuario = r.idUsuario
+       LEFT JOIN Perfil p ON p.idUsuario = u.idUsuario
+      WHERE r.idAvaliacao = ANY($1::int[]) AND u.status = 'ativa'
+      ORDER BY r.criadaEm ASC`,
+    [ids],
+  ) : [];
+  const porAvaliacao = new Map<number, typeof respostas>();
+  for (const resposta of respostas) {
+    const lista = porAvaliacao.get(resposta.idavaliacao) ?? [];
+    lista.push(resposta);
+    porAvaliacao.set(resposta.idavaliacao, lista);
+  }
   return l.map((x) => ({
     idAvaliacao: x.idavaliacao, idUsuario: x.idusuario, username: x.username, nomeExibicao: x.nomeexibicao,
     avatar: x.avatar, nota: x.nota, comentario: x.comentario, data: x.criadaem, curtidas: x.curtidas, curtiu: x.curtiu,
+    respostas: (porAvaliacao.get(x.idavaliacao) ?? []).map((r) => ({
+      idResposta: r.idresposta, resposta: r.resposta, data: r.criadaem,
+      username: r.username, nomeExibicao: r.nomeexibicao, avatar: r.avatar,
+    })),
   }));
 }
 
