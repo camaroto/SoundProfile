@@ -38,8 +38,6 @@ export default function SeletorStatusBiblioteca({
     });
   }
 
-  const alterado = status !== statusSalvo;
-
   return (
     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
       <select
@@ -59,7 +57,7 @@ export default function SeletorStatusBiblioteca({
       <button
         type="button"
         onClick={confirmar}
-        disabled={!alterado || salvando}
+        disabled={salvando}
         className="rounded-lg bg-violet-600 px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40"
       >
         {salvando ? "Salvando..." : "Salvar"}
