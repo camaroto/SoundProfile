@@ -39,7 +39,7 @@ export default function SeletorStatusBiblioteca({
   }
 
   return (
-    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
       <select
         value={status}
         onChange={(e) => {
