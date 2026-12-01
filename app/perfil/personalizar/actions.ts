@@ -6,7 +6,7 @@ import { atualizarPersonalizacao, type MudancaImagem } from "@/lib/perfis";
 import { ImagemInvalidaError, processarImagem } from "@/lib/imagens";
 import { lerBalao, lerEnfeite, lerMoldura } from "@/lib/molduras";
 
-const LIMITE_BYTES = 2 * 1024 * 1024; // 2 MB por imagem
+const LIMITES_BYTES = { avatar: 2 * 1024 * 1024, banner: 10 * 1024 * 1024 } as const;
 
 export type EstadoPersonalizacao = {
   erros: { avatar?: string; banner?: string };
@@ -20,8 +20,8 @@ async function lerImagem(formData: FormData, campo: "avatar" | "banner", rotulo:
   const arquivo = formData.get(campo);
   if (!(arquivo instanceof File) || arquivo.size === 0) return undefined;
 
-  if (arquivo.size > LIMITE_BYTES) {
-    throw new ImagemInvalidaError(`${rotulo} muito grande. O limite é 2 MB.`);
+  if (arquivo.size > LIMITES_BYTES[campo]) {
+    throw new ImagemInvalidaError(`${rotulo} muito grande. O limite é ${LIMITES_BYTES[campo] / 1024 / 1024} MB.`);
   }
   return processarImagem(arquivo, campo, { animada: true }); // o perfil aceita GIF animado
 }
