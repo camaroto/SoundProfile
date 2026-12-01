@@ -45,7 +45,10 @@ public class AuthController {
     public record GoogleRequisicao(String code, String redirectUri) {
     }
 
-    public record Mensagem(String mensagem) {\n    }\n\n    public record GoogleFinalizarResposta(String email, String mensagem) {
+    public record Mensagem(String mensagem) {
+    }
+
+    public record GoogleFinalizarResposta(String email, String mensagem) {
     }
 
     private final AuthService auth;
