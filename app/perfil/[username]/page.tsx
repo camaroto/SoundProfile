@@ -222,7 +222,6 @@ export default async function PerfilPage({ params, searchParams }: Props) {
         <SecaoAvaliacaoPerfil
           idUsuario={perfil.idUsuario}
           idUsuarioAtual={logado?.idUsuario ?? null}
-          username={perfil.username}
           nome={nome}
           ehDono={ehDono}
         />
