@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { salvarAlbumBibliotecaAction } from "./actions";
 
@@ -25,7 +25,7 @@ export default function AdicionarAlbumBiblioteca({ statusInicial = "QUERO_OUVIR"
   const [erro, setErro] = useState("");
   const [salvando, iniciarTransicao] = useTransition();
 
-  async function pesquisar(evento: React.FormEvent<HTMLFormElement>) {
+  async function pesquisar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     if (busca.trim().length < 2) {
       setErro("Digite pelo menos 2 caracteres.");
