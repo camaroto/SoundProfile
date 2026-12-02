@@ -110,6 +110,7 @@ export default function AlbumPastaBiblioteca({ album }: Props) {
               <li key={faixa.idMusica} className="flex items-center gap-2 py-2">
                 <span className="w-4 shrink-0 text-right text-[10px] text-white/30">{faixa.faixa ?? "–"}</span>
                 <span className="min-w-0 flex-1 text-xs text-white/80">{faixa.titulo}</span>
+                <BotaoCompartilhar tipo="musica" idItem={faixa.idMusica} titulo={faixa.titulo} artista={album.artista} />
                 {faixa.status === "JA_OUVI" && <span className="text-xs text-emerald-300" title="Já ouvi">✓</span>}
                 <select
                   aria-label={`Situação de ${faixa.titulo}`}
