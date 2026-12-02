@@ -1,16 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { buscarConteudosCompartilhamentoAction, enviarConteudoConversaAction } from "@/app/social/actions";
+import { buscarConteudosCompartilhamentoAction, enviarConteudoConversaAction, enviarMusicaSpotifyConversaAction } from "@/app/social/actions";
 import type { MensagemDto } from "@/lib/mensagens-tipos";
 
 type Item = { id: number; titulo: string; artista: string; capa: string | null; slug: string };
-type Resultados = { musicas: Item[]; albuns: Item[] };
+type SpotifyItem = { spotifyId: string; titulo: string; artista: string; album: string; capa: string | null };
+type Resultados = { musicas: Item[]; albuns: Item[]; spotify: SpotifyItem[] };
 
 export default function SeletorConteudoChat({ idConversa, onEnviado }: { idConversa: number; onEnviado: (mensagem: MensagemDto) => void }) {
   const [aberto, setAberto] = useState(false);
   const [termo, setTermo] = useState("");
-  const [resultados, setResultados] = useState<Resultados>({ musicas: [], albuns: [] });
+  const [resultados, setResultados] = useState<Resultados>({ musicas: [], albuns: [], spotify: [] });
   const [buscando, setBuscando] = useState(false);
   const [enviando, setEnviando] = useState<string | null>(null);
   const [erro, setErro] = useState("");
@@ -38,7 +39,27 @@ export default function SeletorConteudoChat({ idConversa, onEnviado }: { idConve
         onEnviado(r.mensagem);
         setAberto(false);
         setTermo("");
-        setResultados({ musicas: [], albuns: [] });
+        setResultados({ musicas: [], albuns: [], spotify: [] });
+      } else setErro(r.erro);
+    } catch {
+      setErro("Não foi possível enviar. Tente novamente.");
+    } finally {
+      setEnviando(null);
+    }
+  }
+
+
+  async function enviarSpotify(item: SpotifyItem) {
+    const chave = `spotify-${item.spotifyId}`;
+    setEnviando(chave);
+    setErro("");
+    try {
+      const r = await enviarMusicaSpotifyConversaAction(idConversa, item.spotifyId, item.titulo, item.artista, item.capa);
+      if (r.ok) {
+        onEnviado(r.mensagem);
+        setAberto(false);
+        setTermo("");
+        setResultados({ musicas: [], albuns: [], spotify: [] });
       } else setErro(r.erro);
     } catch {
       setErro("Não foi possível enviar. Tente novamente.");
@@ -84,7 +105,21 @@ export default function SeletorConteudoChat({ idConversa, onEnviado }: { idConve
             <div className="mt-3 max-h-[55vh] overflow-y-auto">
               {lista("musica", resultados.musicas)}
               {lista("album", resultados.albuns)}
-              {!buscando && termo && !resultados.musicas.length && !resultados.albuns.length && <p className="py-8 text-center text-sm text-white/40">Nenhum resultado. Faça uma busca.</p>}
+              {resultados.spotify.length > 0 && (
+                <section className="mt-4">
+                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/45">Também no Spotify</h3>
+                  <div className="space-y-1">
+                    {resultados.spotify.map((item) => (
+                      <div key={item.spotifyId} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-white/[0.05]">
+                        {item.capa ? <img src={item.capa} alt="" className="h-11 w-11 rounded-lg object-cover" /> : <div className="h-11 w-11 rounded-lg bg-violet-500/15" />}
+                        <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-white">{item.titulo}</p><p className="truncate text-xs text-white/45">{item.artista} · {item.album}</p></div>
+                        <button type="button" disabled={enviando !== null} onClick={() => void enviarSpotify(item)} className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50">{enviando === `spotify-${item.spotifyId}` ? "Enviando..." : "Enviar"}</button>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+              {!buscando && termo && !resultados.musicas.length && !resultados.albuns.length && !resultados.spotify.length && <p className="py-8 text-center text-sm text-white/40">Nenhum resultado. Faça uma busca.</p>}
             </div>
             {erro && <p role="alert" className="mt-3 text-sm text-red-300">{erro}</p>}
           </section>
