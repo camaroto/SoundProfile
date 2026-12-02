@@ -90,7 +90,7 @@ export default function AlbumPastaBiblioteca({ album }: Props) {
       </div>
 
       <div className="mt-3">
-        <SeletorStatusBiblioteca idAlbum={album.idAlbum} statusInicial={album.status} titulo={album.titulo} />
+        <SeletorStatusBiblioteca key={`${album.idAlbum}-${album.status}`} idAlbum={album.idAlbum} statusInicial={album.status} titulo={album.titulo} />
       </div>
 
       <button type="button" onClick={alternar} aria-expanded={aberto} className="mt-3 flex w-full items-center justify-between rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-violet-200 transition hover:border-violet-400/30 hover:bg-violet-500/[0.07]">
