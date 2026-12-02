@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
+import br.edu.ifms.soundprofile.spotify.dto.SpotifyAlbumDTO;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -149,6 +150,23 @@ public class SpotifyRepository {
             .param("idAlbum", idAlbum)
             .query(Long.class)
             .single();
+    }
+
+    public List<SpotifyAlbumDTO> listarAlbunsDoArtista(long idArtista) {
+        return jdbc.sql("""
+                SELECT al.spotifyid, al.titulo, ar.nome AS artista, al.capa,
+                       al.ano::int AS ano, al.idalbum, al.slug
+                  FROM album al
+                  JOIN artista ar ON ar.idartista = al.idartista
+                 WHERE al.idartista = :idArtista AND al.spotifyid IS NOT NULL
+                 ORDER BY al.ano DESC NULLS LAST, al.titulo
+                """)
+            .param("idArtista", idArtista)
+            .query((rs, n) -> new SpotifyAlbumDTO(
+                rs.getString("spotifyid"), rs.getString("titulo"), rs.getString("artista"),
+                rs.getString("capa"), (Integer) rs.getObject("ano"),
+                rs.getLong("idalbum"), rs.getString("slug")))
+            .list();
     }
 
     public Optional<String> slugDoAlbum(String spotifyId) {
