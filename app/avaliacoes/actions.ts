@@ -19,6 +19,7 @@ async function atualizarPagina(tipo: TipoItem, idItem: number) {
   if (r[0]) revalidatePath(`/${ROTA[tipo]}/${r[0].slug}`);
   revalidatePath("/perfil/[username]", "page");
   revalidatePath("/biblioteca");
+  revalidatePath("/buscar");
 }
 
 function lerItem(formData: FormData): { tipo: TipoItem; idItem: number } | null {
