@@ -45,14 +45,20 @@ export default async function EditarPerfilPage({ searchParams }: { searchParams:
 
         <section className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl border border-orange-400/20 bg-orange-400/[0.05] p-5">
-            <h2 className="font-semibold">Deezer</h2>
-            <p className="mt-2 text-sm leading-6 text-white/50">Importa o histórico recente com horário da reprodução, artista e música. A duração ouvida continua separada porque a API não informa esse tempo.</p>
-            <Link href="/api/deezer/conectar" className="mt-4 inline-flex rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-black hover:bg-orange-400">Conectar Deezer</Link>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-semibold">Deezer</h2>
+              <span className="rounded-full border border-amber-300/20 bg-amber-300/10 px-2.5 py-1 text-[11px] font-medium text-amber-200">Aguardando liberação</span>
+            </div>
+            <p className="mt-2 text-sm leading-6 text-white/50">A API possui suporte a histórico de reprodução, mas o portal está bloqueando a criação de novos aplicativos. Assim que a Deezer liberar novos cadastros, retomaremos a conexão OAuth.</p>
+            <p className="mt-4 text-xs text-white/35">Integração temporariamente indisponível para novas contas.</p>
           </div>
           <div className="rounded-2xl border border-sky-400/20 bg-sky-400/[0.05] p-5">
-            <h2 className="font-semibold">SoundCloud</h2>
-            <p className="mt-2 text-sm leading-6 text-white/50">Conecta sua conta com OAuth 2.1 e PKCE. A API atual não fornece histórico individual com horários nem repetições, então não inventamos reproduções.</p>
-            <Link href="/api/soundcloud/conectar" className="mt-4 inline-flex rounded-xl bg-sky-400 px-4 py-2.5 text-sm font-semibold text-black hover:bg-sky-300">Conectar SoundCloud</Link>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-semibold">SoundCloud</h2>
+              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-white/45">Em espera</span>
+            </div>
+            <p className="mt-2 text-sm leading-6 text-white/50">A criação de aplicativos exige uma assinatura Artist Pro e a API não oferece os dados de reprodução necessários para nossas estatísticas. Não vale a pena cobrar esse custo dos usuários.</p>
+            <p className="mt-4 text-xs text-white/35">Vamos retomar somente se a API oferecer dados úteis sem esse custo.</p>
           </div>
         </section>
 
