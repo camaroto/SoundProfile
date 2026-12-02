@@ -18,7 +18,7 @@ export default function ImportarHistoricoYoutube() {
       const resposta = await fetch("/api/estatisticas-musicais/importar-youtube", { method: "POST", body: dados });
       const resultado = await resposta.json();
       if (!resposta.ok) throw new Error(resultado.mensagem || "Não foi possível importar o arquivo.");
-      setMensagem(`Importação concluída: ${resultado.novas} novas reproduções adicionadas.`);
+      setMensagem(`Importação concluída: ${resultado.novas ?? 0} novas reproduções adicionadas. ${resultado.ignoradas ?? 0} itens ignorados (fora do YouTube Music, inválidos ou já importados).`);
       setArquivo(null);
     } catch (erro) {
       setMensagem(erro instanceof Error ? erro.message : "Falha na importação.");
@@ -31,8 +31,14 @@ export default function ImportarHistoricoYoutube() {
     <section className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
       <h2 className="font-semibold">Importar YouTube Music</h2>
       <p className="mt-2 text-sm leading-6 text-white/45">
-        Exporte seu histórico pelo Google Takeout e selecione o arquivo watch-history.json.
-        O arquivo é usado apenas para registrar as reproduções identificadas como YouTube Music.
+        No <a href="https://takeout.google.com/" target="_blank" rel="noreferrer" className="text-violet-300 hover:underline">Google Takeout</a>,
+        exporte o histórico do YouTube e YouTube Music em JSON. Depois, selecione o arquivo
+        watch-history.json. Importamos somente os itens identificados como YouTube Music.
+      </p>
+      <p className="mt-2 text-xs leading-5 text-amber-200/65">
+        O Takeout informa a data e a faixa, mas não quanto tempo você realmente ouviu.
+        Por isso, essas reproduções entram no histórico sem acrescentar minutos às estatísticas.
+        Arquivo limitado a 5 MB.
       </p>
       <form onSubmit={importar} className="mt-4 flex flex-col gap-3 sm:flex-row">
         <input
