@@ -2,13 +2,26 @@
 
 import { useEffect } from "react";
 
-/** Enquanto o dono mantém o perfil aberto, importa o histórico e observa o player conectado. */
+/** Sincroniza as plataformas conectadas quando o dono abre o próprio perfil. */
 export default function SincronizadorMusical() {
   useEffect(() => {
     let ativo = true;
     let intervalo: number | undefined;
 
+    async function sincronizarSeConectada(plataforma: "deezer" | "soundcloud") {
+      try {
+        const status = await fetch(`/api/${plataforma}/conectar/status`, { cache: "no-store" });
+        if (!status.ok || !(await status.json()).conectado || !ativo) return;
+        await fetch(`/api/${plataforma}/conectar/sincronizar`, { cache: "no-store" });
+      } catch {
+        // Falha de uma plataforma não impede as demais.
+      }
+    }
+
     async function iniciar() {
+      void sincronizarSeConectada("deezer");
+      void sincronizarSeConectada("soundcloud");
+
       try {
         const resposta = await fetch("/api/spotify/conectar/status", { cache: "no-store" });
         if (!resposta.ok || !(await resposta.json()).conectado || !ativo) return;
