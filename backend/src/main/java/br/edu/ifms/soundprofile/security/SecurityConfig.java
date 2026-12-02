@@ -54,15 +54,18 @@ public class SecurityConfig {
                                 "/api/auth/google/username-disponivel",
                                 "/api/auth/google/finalizar",
                                 "/api/spotify/conectar/callback",
+                                "/api/deezer/conectar/callback",
+                                "/api/soundcloud/conectar/callback",
                                 "/api/saude")
                         .permitAll()
                         // Leitura pública (perfis e imagens); escrita sempre exige login.
                         .requestMatchers(HttpMethod.POST, "/api/spotify/albuns/*/faixas/sincronizar", "/api/spotify/artistas/*/albuns/sincronizar")
                         .permitAll()
-                        .requestMatchers("/api/spotify/conectar/**").authenticated()
+                        .requestMatchers("/api/spotify/conectar/**", "/api/deezer/conectar/**", "/api/soundcloud/conectar/**").authenticated()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/perfis/**",
-                                "/api/imagens/**",\n                                "/api/estatisticas-musicais/publico/**",
+                                "/api/imagens/**",
+                                "/api/estatisticas-musicais/publico/**",
                                 "/api/spotify/**",
                                 "/api/preview")
                         .permitAll()
