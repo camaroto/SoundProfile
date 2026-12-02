@@ -177,10 +177,19 @@ export default async function PerfilPage({ params, searchParams }: Props) {
                   )
                 )}
 
-                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-white/40">
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-white/40">
                   {perfil.localizacao && <span>{perfil.localizacao}</span>}
                   <span>Membro desde {membroDesde}</span>
                 </div>
+                {(ehDono || perfil.bibliotecaPublica) && (
+                  <Link
+                    href={ehDono ? "/biblioteca" : `/perfil/${perfil.username}/biblioteca`}
+                    className="mt-4 inline-flex items-center gap-2 rounded-lg border border-violet-400/25 bg-violet-500/10 px-4 py-2.5 text-sm font-medium text-violet-200 transition hover:border-violet-300/50 hover:bg-violet-500/20"
+                  >
+                    <span aria-hidden="true">♫</span>
+                    {ehDono ? "Minha biblioteca" : "Ver biblioteca"}
+                  </Link>
+                )}
               </div>
             </div>
           </div>
