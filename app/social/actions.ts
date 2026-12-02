@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { obterUsuarioLogado } from "@/lib/sessao";
+import { api } from "@/lib/api";
 import { deixarDeSeguir, seguir, SeguirInvalidoError, listarSeguindo, relacaoCom } from "@/lib/seguidores";
 import { listarMusicas, listarAlbuns } from "@/lib/catalogo";
 import {
@@ -96,14 +97,16 @@ export async function listarDestinatariosCompartilhamentoAction() {
 export async function buscarConteudosCompartilhamentoAction(termo: string) {
   await exigirUsuario();
   const q = typeof termo === "string" ? termo.trim().slice(0, 70) : "";
-  if (!q) return { musicas: [], albuns: [] };
-  const [musicas, albuns] = await Promise.all([
+  if (!q) return { musicas: [], albuns: [], spotify: [] };
+  const [musicas, albuns, spotify] = await Promise.all([
     listarMusicas({ q, limite: 6 }),
     listarAlbuns({ q, limite: 6 }),
+    api<Array<{ spotifyId: string; nome: string; artista: string; album: string; imagem: string }>>(`/api/spotify/search?q=${encodeURIComponent(q)}`).catch(() => []),
   ]);
   return {
     musicas: musicas.itens.map((m) => ({ id: m.idMusica, titulo: m.titulo, artista: m.artista, capa: m.capa, slug: m.slug })),
     albuns: albuns.itens.map((a) => ({ id: a.idAlbum, titulo: a.titulo, artista: a.artista, capa: a.capa, slug: a.slug })),
+    spotify: spotify.map((m) => ({ spotifyId: m.spotifyId, titulo: m.nome, artista: m.artista, album: m.album, capa: m.imagem })),
   };
 }
 
@@ -123,6 +126,26 @@ export async function enviarConteudoConversaAction(
     if (erro instanceof MensagemInvalidaError) return { ok: false, erro: erro.message };
     console.error("Falha ao compartilhar conteúdo:", erro);
     return { ok: false, erro: "Não foi possível compartilhar. Tente novamente." };
+  }
+}
+
+
+export async function enviarMusicaSpotifyConversaAction(
+  idConversa: number,
+  spotifyId: string,
+  titulo: string,
+  artista: string,
+  capa: string | null,
+): Promise<ResultadoEnvio> {
+  const eu = await exigirUsuario();
+  if (!Number.isInteger(idConversa) || idConversa <= 0) return { ok: false, erro: "Conversa inválida." };
+  try {
+    const mensagem = await enviarMusicaSpotifyCompartilhada(eu.idUsuario, idConversa, spotifyId, titulo, artista, capa);
+    return { ok: true, mensagem };
+  } catch (erro) {
+    if (erro instanceof MensagemInvalidaError) return { ok: false, erro: erro.message };
+    console.error("Falha ao enviar música do Spotify:", erro);
+    return { ok: false, erro: "Não foi possível enviar. Tente novamente." };
   }
 }
 
