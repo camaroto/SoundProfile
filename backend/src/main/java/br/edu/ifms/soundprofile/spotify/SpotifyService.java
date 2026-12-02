@@ -334,7 +334,8 @@ public class SpotifyService {
         return total;
     }
 
-    /** Pesquisa álbuns diretamente no Spotify, sem depender do catálogo local. */
+    /** Pesquisa álbuns no Spotify e, ao reconhecer um artista, sincroniza sua discografia completa. */
+    @Transactional
     public List<SpotifyAlbumDTO> pesquisarAlbuns(String consulta) {
         if (consulta == null || consulta.isBlank()) return List.of();
         JsonNode resposta = spotifyRestClient.get()
@@ -342,20 +343,63 @@ public class SpotifyService {
                         .queryParam("q", consulta.trim())
                         .queryParam("type", "album")
                         .queryParam("market", "BR")
-                        .queryParam("limit", 20)
+                        .queryParam("limit", 50)
                         .build())
                 .headers(headers -> headers.setBearerAuth(tokenService.obterToken()))
                 .retrieve().body(JsonNode.class);
-        if (resposta == null || !resposta.path("albums").path("items").isArray()) return List.of();
+
         List<SpotifyAlbumDTO> itens = new ArrayList<>();
-        for (JsonNode a : resposta.path("albums").path("items")) {
-            String id = a.path("id").asText();
-            String titulo = a.path("name").asText();
-            String artista = a.path("artists").path(0).path("name").asText("Artista desconhecido");
-            String capa = a.path("images").path(0).path("url").asText(null);
-            Integer ano = extrairAno(a.path("release_date").asText());
-            if (!id.isBlank() && !titulo.isBlank()) {
-                itens.add(new SpotifyAlbumDTO(id, titulo, artista, capa, ano, null, null));
+        Set<String> ids = new HashSet<>();
+        if (resposta != null && resposta.path("albums").path("items").isArray()) {
+            for (JsonNode a : resposta.path("albums").path("items")) {
+                String id = a.path("id").asText();
+                String titulo = a.path("name").asText();
+                String artista = a.path("artists").path(0).path("name").asText("Artista desconhecido");
+                String capa = a.path("images").path(0).path("url").asText(null);
+                Integer ano = extrairAno(a.path("release_date").asText());
+                if (!id.isBlank() && !titulo.isBlank() && ids.add(id)) {
+                    itens.add(new SpotifyAlbumDTO(id, titulo, artista, capa, ano, null, null));
+                }
+            }
+        }
+
+        // Quando a busca é pelo nome de um artista, não ficamos limitados aos
+        // primeiros resultados da pesquisa de álbuns: sincronizamos a discografia.
+        String consultaNormalizada = Normalizer.normalize(consulta.trim(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+        if (consultaNormalizada.length() >= 3) {
+            try {
+                JsonNode artistas = spotifyRestClient.get()
+                        .uri(uriBuilder -> uriBuilder.path("/search")
+                                .queryParam("q", consulta.trim())
+                                .queryParam("type", "artist")
+                                .queryParam("limit", 6)
+                                .build())
+                        .headers(headers -> headers.setBearerAuth(tokenService.obterToken()))
+                        .retrieve().body(JsonNode.class);
+
+                if (artistas != null && artistas.path("artists").path("items").isArray()) {
+                    for (JsonNode artista : artistas.path("artists").path("items")) {
+                        String nome = artista.path("name").asText();
+                        String nomeNormalizado = Normalizer.normalize(nome, Normalizer.Form.NFD)
+                                .replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+                        if (!nomeNormalizado.equals(consultaNormalizada)
+                                && !nomeNormalizado.startsWith(consultaNormalizada)) {
+                            continue;
+                        }
+                        String artistaSpotifyId = artista.path("id").asText();
+                        if (artistaSpotifyId.isBlank()) continue;
+                        long idArtista = repository.salvarArtista(
+                                criarSlug(nome, artistaSpotifyId, 80), nome, artistaSpotifyId);
+                        sincronizarAlbunsDoArtista(artistaSpotifyId, idArtista);
+                        for (SpotifyAlbumDTO album : repository.listarAlbunsDoArtista(idArtista)) {
+                            if (ids.add(album.spotifyId())) itens.add(album);
+                        }
+                        break;
+                    }
+                }
+            } catch (RestClientException e) {
+                // Os resultados de álbuns já encontrados continuam disponíveis.
             }
         }
         return itens;
