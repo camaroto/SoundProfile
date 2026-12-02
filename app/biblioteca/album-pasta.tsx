@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { favoritarAction } from "@/app/avaliacoes/actions";
+import BotaoCompartilhar from "@/app/components/social/botao-compartilhar";
 import SeletorStatusBiblioteca from "./seletor-status";
 import { listarMusicasBibliotecaAction, salvarMusicaBibliotecaAction, removerMusicaBibliotecaAction, type MusicaDaBiblioteca } from "./actions";
 
@@ -77,6 +78,7 @@ export default function AlbumPastaBiblioteca({ album }: Props) {
       </Link>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <BotaoCompartilhar tipo="album" idItem={album.idAlbum} titulo={album.titulo} artista={album.artista} />
         <span className="inline-flex items-center rounded-full bg-violet-500/10 px-2.5 py-1 text-[11px] text-violet-300">
           {album.status === "QUERO_OUVIR" ? "Quero ouvir" : album.status === "OUVINDO" ? "Ouvindo" : "Já ouvi"}
         </span>
