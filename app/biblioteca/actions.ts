@@ -39,6 +39,7 @@ export async function salvarAlbumBibliotecaAction(formData: FormData): Promise<v
   });
 
   revalidatePath("/biblioteca");
+  revalidatePath("/perfil/[username]/biblioteca", "page");
   revalidatePath("/album/[slug]", "page");
 }
 
