@@ -138,6 +138,80 @@ public class SpotifyConexaoService {
      * Importa o histórico recente disponível pelo Spotify. A API não informa quanto de cada faixa
      * foi efetivamente ouvido; por isso a duração fica desconhecida e não é somada aos minutos.
      */
+
+    /**
+     * Mede somente o intervalo entre duas observações do player. A amostragem é limitada
+     * a 90 segundos para não atribuir ao Spotify períodos em que o SoundProfile estava fechado.
+     */
+    public Map<String, Object> observarReproducaoAtual(long idUsuario) {
+        String token = obterAccessToken(idUsuario);
+        JsonNode estado = buscar(token, "/me/player");
+        if (estado == null || !estado.path("is_playing").asBoolean(false)
+                || estado.path("item").isMissingNode()) {
+            return Map.of("registrada", false, "motivo", "Nenhuma reprodução ativa.");
+        }
+
+        JsonNode faixa = estado.path("item");
+        String idFaixa = faixa.path("id").asText("");
+        if (idFaixa.isBlank()) return Map.of("registrada", false, "motivo", "Faixa sem identificador.");
+        long progresso = estado.path("progress_ms").asLong(-1);
+        if (progresso < 0) return Map.of("registrada", false, "motivo", "Progresso indisponível.");
+
+        record Observacao(String faixa, long progresso, java.time.Instant observado, boolean tocando) {}
+        Observacao anterior = jdbc.sql("""
+                SELECT idfaixaexterna, progresso_ms, observadoem, tocando
+                  FROM spotifyobservacaoreproducao WHERE idusuario = :usuario
+                """).param("usuario", idUsuario)
+                .query((rs, n) -> new Observacao(rs.getString("idfaixaexterna"),
+                        rs.getLong("progresso_ms"), rs.getTimestamp("observadoem").toInstant(),
+                        rs.getBoolean("tocando"))).optional().orElse(null);
+
+        long contabilizado = 0;
+        java.time.Instant agora = java.time.Instant.now();
+        if (anterior != null && anterior.tocando() && anterior.faixa().equals(idFaixa)) {
+            long deltaProgresso = progresso - anterior.progresso();
+            long intervalo = java.time.Duration.between(anterior.observado(), agora).toMillis();
+            if (deltaProgresso > 0 && intervalo > 0 && intervalo <= 90_000
+                    && deltaProgresso <= intervalo + 5_000) {
+                contabilizado = Math.min(deltaProgresso, intervalo);
+                String nome = faixa.path("name").asText("Faixa sem nome");
+                String artista = faixa.path("artists").isArray() && !faixa.path("artists").isEmpty()
+                        ? faixa.path("artists").get(0).path("name").asText("") : "";
+                String chave = "spotify-live:" + idFaixa + ":" + anterior.observado().toEpochMilli();
+                jdbc.sql("""
+                        INSERT INTO reproducaomusical
+                            (idusuario, plataforma, chave_evento, idfaixaexterna, nomefaixa,
+                             nomeartista, datareproducao, duracao_ms, ouvido_ms,
+                             precisao_duracao, origem_registro)
+                        VALUES (:usuario, 'spotify', :chave, :faixa, :nome, :artista,
+                                :data, :duracao, :ouvido, 'exata', 'player')
+                        ON CONFLICT (idusuario, plataforma, chave_evento) DO NOTHING
+                        """)
+                        .param("usuario", idUsuario).param("chave", chave)
+                        .param("faixa", idFaixa).param("nome", nome)
+                        .param("artista", artista.isBlank() ? null : artista)
+                        .param("data", anterior.observado())
+                        .param("duracao", faixa.path("duration_ms").asLong(0))
+                        .param("ouvido", contabilizado).update();
+            }
+        }
+
+        jdbc.sql("""
+                INSERT INTO spotifyobservacaoreproducao
+                    (idusuario, idfaixaexterna, progresso_ms, observadoem, tocando)
+                VALUES (:usuario, :faixa, :progresso, :agora, true)
+                ON CONFLICT (idusuario) DO UPDATE SET
+                    idfaixaexterna = EXCLUDED.idfaixaexterna,
+                    progresso_ms = EXCLUDED.progresso_ms,
+                    observadoem = EXCLUDED.observadoem,
+                    tocando = true
+                """).param("usuario", idUsuario).param("faixa", idFaixa)
+                .param("progresso", progresso).param("agora", agora).update();
+
+        return Map.of("registrada", contabilizado > 0,
+                "milissegundosContabilizados", contabilizado);
+    }
+
     public Map<String, Object> sincronizarRecentes(long idUsuario) {
         String token = obterAccessToken(idUsuario);
         JsonNode resposta = buscar(token, "/me/player/recently-played?limit=50");
