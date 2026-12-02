@@ -101,18 +101,22 @@ function Nota({ media, total }: { media: number | null; total: number }) {
 
 export function CartaoAlbum({ album }: { album: { idAlbum?: number; slug: string; titulo: string; capa: string | null; artista: string; ano: number | null; media: number | null; total: number; favorito?: boolean } }) {
   return (
-    <article className="group relative rounded-2xl border border-white/[0.08] bg-white/[0.025] p-3 transition duration-300 hover:-translate-y-1 hover:border-violet-400/25 hover:bg-white/[0.045]">
-      {album.favorito !== undefined && album.idAlbum !== undefined && (
-        <form action={favoritarAction} className="absolute right-5 top-5 z-10">
-          <input type="hidden" name="tipo" value="album" />
-          <input type="hidden" name="idItem" value={album.idAlbum} />
-          <button type="submit" aria-label={album.favorito ? `Desfavoritar ${album.titulo}` : `Favoritar ${album.titulo}`} aria-pressed={album.favorito} title={album.favorito ? "Desfavoritar" : "Adicionar aos favoritos"} className={`flex h-9 w-9 items-center justify-center rounded-full border border-black/20 bg-black/65 text-2xl leading-none backdrop-blur transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${album.favorito ? "text-amber-300" : "text-white/50 hover:text-amber-200"}`}>
-            <span aria-hidden="true">★</span>
-          </button>
-        </form>
-      )}
+    <article className="group rounded-2xl border border-white/[0.08] bg-white/[0.025] p-3 transition duration-300 hover:-translate-y-1 hover:border-violet-400/25 hover:bg-white/[0.045]">
+      <div className="relative">
+        <Link href={`/album/${album.slug}`} className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
+          <Capa src={album.capa} nome={album.titulo} alt={`Capa de ${album.titulo}`} className="aspect-square rounded-xl" />
+        </Link>
+        {album.favorito !== undefined && album.idAlbum !== undefined && (
+          <form action={favoritarAction} className="absolute right-2 top-2 z-10">
+            <input type="hidden" name="tipo" value="album" />
+            <input type="hidden" name="idItem" value={album.idAlbum} />
+            <button type="submit" aria-label={album.favorito ? `Desfavoritar ${album.titulo}` : `Favoritar ${album.titulo}`} aria-pressed={album.favorito} title={album.favorito ? "Desfavoritar" : "Adicionar aos favoritos"} className={`flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/75 text-2xl leading-none shadow-lg backdrop-blur transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${album.favorito ? "text-amber-300" : "text-white/65 hover:text-amber-200"}`}>
+              <span aria-hidden="true">★</span>
+            </button>
+          </form>
+        )}
+      </div>
       <Link href={`/album/${album.slug}`} className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
-        <Capa src={album.capa} nome={album.titulo} alt={`Capa de ${album.titulo}`} className="aspect-square rounded-xl" />
         <h3 className="mt-3 truncate text-sm font-medium group-hover:text-violet-200">{album.titulo}</h3>
         <p className="mt-0.5 truncate text-xs text-white/45">
           {album.artista}
