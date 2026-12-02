@@ -17,6 +17,7 @@ export type Perfil = {
   bannerPosX: number;
   bannerPosY: number;
   bannerZoom: number;
+  bibliotecaPublica: boolean;
 };
 
 export async function buscarPerfil(username: string): Promise<Perfil | null> {
