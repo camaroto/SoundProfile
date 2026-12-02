@@ -40,7 +40,7 @@ const NOMES: Record<AlbumBiblioteca["status"], string> = {
 export default async function BibliotecaPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const usuario = await exigirLogin();
   const token = await obterTokenSessao();
-  const privacidade = await query<{ bibliotecapublica: boolean }>("SELECT bibliotecaPublica FROM Perfil WHERE idUsuario = $1", [usuario.idUsuario]);
+  const privacidade = await dbQuery<{ bibliotecapublica: boolean }>("SELECT bibliotecaPublica FROM Perfil WHERE idUsuario = $1", [usuario.idUsuario]);
   const bibliotecaPublica = privacidade[0]?.bibliotecapublica ?? false;
   if (!token) redirect("/login");
 
