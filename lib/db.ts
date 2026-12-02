@@ -212,8 +212,12 @@ CREATE TABLE IF NOT EXISTS Notificacao (
   lida          BOOLEAN     NOT NULL DEFAULT false,
   criadaEm      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE UNIQUE INDEX IF NOT EXISTS notificacao_sem_repeticao
-  ON Notificacao (idUsuario, tipo, idOrigem) WHERE lida = false;
+ALTER TABLE Notificacao ADD COLUMN IF NOT EXISTS idReferencia INTEGER;
+DROP INDEX IF EXISTS notificacao_sem_repeticao;
+CREATE UNIQUE INDEX IF NOT EXISTS notificacao_seguidor_sem_repeticao
+  ON Notificacao (idUsuario, tipo, idOrigem) WHERE lida = false AND tipo = 'novo_seguidor';
+CREATE UNIQUE INDEX IF NOT EXISTS notificacao_resposta_sem_repeticao
+  ON Notificacao (idUsuario, tipo, idOrigem, idReferencia) WHERE lida = false AND tipo = 'resposta_avaliacao';
 CREATE INDEX IF NOT EXISTS notificacao_por_usuario ON Notificacao (idUsuario, lida, criadaEm DESC);
 -- ===== Avaliações de perfis pessoais =====
 -- Cada usuário pode avaliar uma vez o perfil de outra pessoa; uma nova avaliação atualiza a anterior.
