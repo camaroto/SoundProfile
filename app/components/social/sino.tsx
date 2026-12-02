@@ -7,7 +7,7 @@ import { IconeSino } from "./icones";
 import { formatarDataHora } from "@/lib/formatar-tempo";
 import { marcarNotificacoesLidasAction } from "@/app/social/actions";
 
-type Item = { id: number; lida: boolean; criadaEm: string; username: string; nome: string; avatar: string | null };
+type Item = { id: number; tipo: "novo_seguidor" | "resposta_avaliacao"; slugItem: string | null; lida: boolean; criadaEm: string; username: string; nome: string; avatar: string | null };
 
 // Sino do menu: mostra o total de não lidas e abre a lista das últimas notificações.
 // Abrir a lista não marca os avisos como lidos: o usuário precisa conseguir vê-los primeiro.
@@ -83,7 +83,7 @@ export default function SinoNotificacoes({ naoLidas, aoAbrir }: { naoLidas: numb
           ) : itens.length === 0 ? (
             <div className="px-4 py-10 text-center">
               <p className="text-sm font-medium">Nenhuma notificação</p>
-              <p className="mt-1 text-xs text-white/40">Quando alguém começar a seguir você, o aviso aparece aqui.</p>
+              <p className="mt-1 text-xs text-white/40">Quando alguém seguir você ou responder sua avaliação, o aviso aparece aqui.</p>
             </div>
           ) : (
             <ul>
@@ -97,7 +97,7 @@ export default function SinoNotificacoes({ naoLidas, aoAbrir }: { naoLidas: numb
                     <Avatar src={i.avatar} nome={i.nome} className="h-10 w-10" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-xs font-medium text-violet-300">@{i.username}</span>
-                      <span className="block text-sm leading-5"><strong className="font-semibold">{i.nome}</strong> começou a seguir você.</span>
+                      <span className="block text-sm leading-5"><strong className="font-semibold">{i.nome}</strong> {i.tipo === "resposta_avaliacao" ? "respondeu sua avaliação." : "começou a seguir você."}</span>
                       <time dateTime={i.criadaEm} suppressHydrationWarning className="text-xs text-white/40">{formatarDataHora(new Date(i.criadaEm))}</time>
                     </span>
                     {!i.lida && <span aria-label="Nova" className="h-2 w-2 shrink-0 rounded-full bg-violet-400" />}
