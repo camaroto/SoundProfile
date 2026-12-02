@@ -16,7 +16,7 @@ public class EstatisticasMusicaisService {
         this.jdbc = jdbc;
     }
 
-    public Map<String, Object> global(long idUsuario) {
+    public Map<String, Object> globalPorUsername(String username) {\n        Long idUsuario = jdbc.sql("SELECT idusuario FROM usuario WHERE lower(username) = lower(:username)")\n                .param("username", username).query(Long.class).optional()\n                .orElseThrow(() -> new IllegalArgumentException("Perfil não encontrado."));\n        return global(idUsuario);\n    }\n\n    public Map<String, Object> global(long idUsuario) {
         Map<String, Object> totais = jdbc.sql("""
                 SELECT
                     COALESCE(SUM(ouvido_ms) FILTER (WHERE precisao_duracao = 'exata'), 0) AS minutos_exatos_ms,
