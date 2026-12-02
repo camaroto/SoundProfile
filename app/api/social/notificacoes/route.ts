@@ -13,6 +13,7 @@ export async function GET() {
       itens: itens.map((i) => ({
         id: i.idNotificacao,
         tipo: i.tipo,
+        slugItem: i.slugItem,
         lida: i.lida,
         criadaEm: i.criadaEm.toISOString(),
         username: i.username,
