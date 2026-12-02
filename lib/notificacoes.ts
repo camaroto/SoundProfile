@@ -54,18 +54,20 @@ export type NotificacaoItem = {
   jaSigo: boolean; // eu já sigo quem gerou o aviso?
   idReferencia: number | null;
   slugItem: string | null;
+  tipoItem: "album" | "artista" | "musica" | null;
 };
 
 export async function listarNotificacoes(idUsuario: number, limite = 50): Promise<NotificacaoItem[]> {
   const l = await query<{
     idnotificacao: number; tipo: TipoNotificacao; lida: boolean; criadaem: Date; idorigem: number;
     username: string; nomeexibicao: string | null; avatar: string | null; jasigo: boolean;
-    idreferencia: number | null; slugitem: string | null;
+    idreferencia: number | null; slugitem: string | null; tipoitem: "album" | "artista" | "musica" | null;
   }>(
     `SELECT n.idNotificacao, n.tipo, n.lida, n.criadaEm, n.idOrigem, n.idReferencia,
             u.username, p.nomeExibicao, p.avatar,
             EXISTS (SELECT 1 FROM Seguidor s WHERE s.idSeguidor = n.idUsuario AND s.idSeguido = n.idOrigem) AS jaSigo,
-            COALESCE(al.slug, ar.slug, mu.slug) AS slugItem
+            COALESCE(al.slug, ar.slug, mu.slug) AS slugItem,
+            CASE WHEN av.idAlbum IS NOT NULL THEN 'album' WHEN av.idArtista IS NOT NULL THEN 'artista' WHEN av.idMusica IS NOT NULL THEN 'musica' ELSE NULL END AS tipoItem
        FROM Notificacao n
        JOIN Usuario u ON u.idUsuario = n.idOrigem AND u.status = 'ativa'
        LEFT JOIN Perfil p ON p.idUsuario = u.idUsuario
@@ -80,6 +82,6 @@ export async function listarNotificacoes(idUsuario: number, limite = 50): Promis
   return l.map((x) => ({
     idNotificacao: x.idnotificacao, tipo: x.tipo, lida: x.lida, criadaEm: x.criadaem, idOrigem: x.idorigem,
     username: x.username, nomeExibicao: x.nomeexibicao, avatar: x.avatar, jaSigo: x.jasigo,
-    idReferencia: x.idreferencia, slugItem: x.slugitem,
+    idReferencia: x.idreferencia, slugItem: x.slugitem, tipoItem: x.tipoitem,
   }));
 }
