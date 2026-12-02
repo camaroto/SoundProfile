@@ -202,6 +202,11 @@ CREATE TABLE IF NOT EXISTS Mensagem (
   idMensagemRespondida INTEGER REFERENCES Mensagem(idMensagem) ON DELETE SET NULL
 );
 ALTER TABLE Mensagem ADD COLUMN IF NOT EXISTS idMensagemRespondida INTEGER REFERENCES Mensagem(idMensagem) ON DELETE SET NULL;
+ALTER TABLE Mensagem ADD COLUMN IF NOT EXISTS tipoConteudo VARCHAR(10);
+ALTER TABLE Mensagem ADD COLUMN IF NOT EXISTS tituloConteudo VARCHAR(150);
+ALTER TABLE Mensagem ADD COLUMN IF NOT EXISTS artistaConteudo VARCHAR(100);
+ALTER TABLE Mensagem ADD COLUMN IF NOT EXISTS capaConteudo TEXT;
+ALTER TABLE Mensagem ADD COLUMN IF NOT EXISTS urlConteudo VARCHAR(300);
 CREATE INDEX IF NOT EXISTS mensagem_por_conversa   ON Mensagem (idConversa, idMensagem);
 CREATE INDEX IF NOT EXISTS mensagem_por_autor_data ON Mensagem (idAutor, enviadaEm);
 
