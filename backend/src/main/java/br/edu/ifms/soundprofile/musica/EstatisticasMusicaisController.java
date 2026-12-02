@@ -6,6 +6,7 @@ import java.util.Map;
 import br.edu.ifms.soundprofile.security.UsuarioAtual;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -16,6 +17,12 @@ public class EstatisticasMusicaisController {
 
     public EstatisticasMusicaisController(EstatisticasMusicaisService estatisticas) {
         this.estatisticas = estatisticas;
+    }
+
+    @GetMapping("/publico/{username}")
+    public Map<String, Object> globalPublico(@PathVariable String username) {
+        Long idUsuario = org.springframework.jdbc.core.JdbcTemplate.class == null ? null : null;
+        return estatisticas.globalPorUsername(username);
     }
 
     @GetMapping("/global")
