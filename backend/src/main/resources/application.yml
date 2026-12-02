@@ -12,7 +12,7 @@ spring:
     baseline-version: "0"
   servlet:
     multipart:
-      max-file-size: 2MB
+      max-file-size: 5MB
       max-request-size: 5MB
 
 server:
@@ -31,6 +31,8 @@ app:
     de: ${EMAIL_FROM:}
     de-nome: ${EMAIL_FROM_NOME:SoundProfile}
     modo-desenvolvimento: ${EMAIL_MODO_DEV:false}
+  musica:
+    token-encryption-key: ${MUSICA_TOKEN_ENCRYPTION_KEY:}
     smtp-host: ${SMTP_HOST:}
     smtp-port: ${SMTP_PORT:587}
     smtp-username: ${SMTP_USERNAME:}
@@ -46,4 +48,16 @@ spotify:
   token-uri: https://accounts.spotify.com/api/token
   api-base-url: https://api.spotify.com/v1
   callback-uri: ${SPOTIFY_CALLBACK_URI:https://soundprofile-api.onrender.com/api/spotify/conectar/callback}
+  frontend-url: ${FRONTEND_URL:https://soundprofile-nine.vercel.app}
+
+deezer:
+  app-id: ${DEEZER_APP_ID:}
+  app-secret: ${DEEZER_APP_SECRET:}
+  callback-uri: ${DEEZER_CALLBACK_URI:https://soundprofile-api.onrender.com/api/deezer/conectar/callback}
+  frontend-url: ${FRONTEND_URL:https://soundprofile-nine.vercel.app}
+
+soundcloud:
+  client-id: ${SOUNDCLOUD_CLIENT_ID:}
+  client-secret: ${SOUNDCLOUD_CLIENT_SECRET:}
+  callback-uri: ${SOUNDCLOUD_CALLBACK_URI:https://soundprofile-api.onrender.com/api/soundcloud/conectar/callback}
   frontend-url: ${FRONTEND_URL:https://soundprofile-nine.vercel.app}
