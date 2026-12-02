@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
-import { exigirLogin, obterTokenSessao } from "@/lib/sessao";\nimport ImportarHistoricoYoutube from "./importar-youtube";
+import { exigirLogin, obterTokenSessao } from "@/lib/sessao";
+import ImportarHistoricoYoutube from "./importar-youtube";
 
 type Mes = {
   ano: number;
@@ -33,14 +34,15 @@ export default async function ArquivoMusicalPage() {
   return (
     <main className="min-h-screen bg-[#08070d] px-4 py-10 text-white sm:px-6">
       <div className="mx-auto max-w-3xl">
-        <Link href="/perfil" className="text-sm text-violet-300 hover:text-violet-200">← Voltar ao perfil</Link>
+        <Link href="/" className="text-sm text-violet-300 hover:text-violet-200">← Voltar ao perfil</Link>
         <p className="mt-8 text-xs font-medium uppercase tracking-[0.18em] text-violet-300/70">Memórias em reprodução</p>
         <h1 className="mt-2 text-4xl font-semibold tracking-tight">Arquivo Musical</h1>
         <p className="mt-3 max-w-xl text-sm leading-6 text-white/50">
           Cada mês guarda um retrato do que você ouviu em todas as plataformas conectadas.
         </p>
 
-        <div className="mt-8"><ImportarHistoricoYoutube /></div>\n        {erro ? (
+        <div className="mt-8"><ImportarHistoricoYoutube /></div>
+        {erro ? (
           <div className="mt-8 rounded-2xl border border-red-400/20 bg-red-400/5 p-5 text-sm text-red-200">
             Não foi possível carregar seu histórico agora. Tente novamente mais tarde.
           </div>
