@@ -27,11 +27,12 @@ export async function salvarAvaliacaoPerfilAction(
   if (comentario.length > 500) return { erro: "O comentário pode ter no máximo 500 caracteres." };
 
   try {
-    await query(
+    const avaliacao = await query<{ idavaliacaoperfil: number }>(
       `INSERT INTO AvaliacaoPerfil (idAvaliador, idAvaliado, nota, comentario)
        VALUES ($1, $2, $3, $4)
        ON CONFLICT (idAvaliador, idAvaliado)
-       DO UPDATE SET nota = EXCLUDED.nota, comentario = EXCLUDED.comentario, atualizadaEm = now()`,
+       DO UPDATE SET nota = EXCLUDED.nota, comentario = EXCLUDED.comentario, atualizadaEm = now()
+       RETURNING idAvaliacaoPerfil`,
       [usuario.idUsuario, idAvaliado, nota, comentario],
     );
     const perfil = await query<{ username: string }>(
