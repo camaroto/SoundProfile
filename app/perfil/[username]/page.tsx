@@ -7,6 +7,7 @@ import { totaisDoUsuario } from "@/lib/estatisticas";
 import { lerPeriodo } from "@/lib/constantes";
 import { contagens, relacaoCom } from "@/lib/seguidores";
 import PalcoPerfil from "@/app/components/moldura/palco-perfil";
+import ResumoMusicalGlobal from "./resumo-musical";
 import BalaoPerfil, { EnfeiteFoto } from "@/app/components/moldura/balao";
 import { AcoesSeguir, BotaoMensagem } from "@/app/components/social/acoes-seguir";
 import { formatarNota } from "@/app/components/disco-rating/formatar";
@@ -181,7 +182,7 @@ export default async function PerfilPage({ params, searchParams }: Props) {
                   {perfil.localizacao && <span>{perfil.localizacao}</span>}
                   <span>Membro desde {membroDesde}</span>
                 </div>
-                {(ehDono || perfil.bibliotecaPublica) && (
+                <ResumoMusicalGlobal username={perfil.username} />\n                {(ehDono || perfil.bibliotecaPublica) && (
                   <Link
                     href={ehDono ? "/biblioteca" : `/perfil/${perfil.username}/biblioteca`}
                     className="mt-4 inline-flex items-center gap-2 rounded-lg border border-violet-400/25 bg-violet-500/10 px-4 py-2.5 text-sm font-medium text-violet-200 transition hover:border-violet-300/50 hover:bg-violet-500/20"
