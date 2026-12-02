@@ -279,7 +279,7 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
                           {m.texto.split(/(\/album\/[^\s]+)/g).map((parte, indice) =>
                             parte.startsWith("/album/") ? (
                               <Link key={indice} href={parte} className="font-medium text-violet-200 underline decoration-violet-300/50 underline-offset-2 hover:text-white">
-                                {parte}
+                                Ver álbum no SoundProfile
                               </Link>
                             ) : parte
                           )}
