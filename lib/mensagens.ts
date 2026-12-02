@@ -229,7 +229,8 @@ export async function enviarConteudoCompartilhado(
   );
   if (recentes.total >= LIMITE_POR_MINUTO) throw new MensagemInvalidaError("Você está enviando mensagens rápido demais. Aguarde um instante.");
 
-  type ItemConteudo = { slug: string; titulo: string; artista: string; capa: string | null };\n  let item: ItemConteudo | undefined;
+  type ItemConteudo = { slug: string; titulo: string; artista: string; capa: string | null };
+  let item: ItemConteudo | undefined;
   if (tipo === "musica") {
     const l = await query<ItemConteudo>(
       `SELECT mu.slug, mu.titulo, ar.nome AS artista, COALESCE(al.capa, ar.imagem) AS capa
