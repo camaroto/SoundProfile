@@ -58,7 +58,7 @@ public class EstatisticasMusicaisService {
                 FROM reproducaomusical
                 WHERE idusuario = :usuario
                 GROUP BY lower(trim(nomefaixa)), lower(trim(COALESCE(nomeartista, '')))
-                ORDER BY reproducoes DESC, minutos DESC, nomefaixa
+                ORDER BY reproducoes DESC, minutos DESC, nome
                 LIMIT 1
                 """).param("usuario", idUsuario).query((rs, n) -> Map.<String, Object>of(
                         "nome", rs.getString("nome"),
