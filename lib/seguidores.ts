@@ -75,7 +75,7 @@ const paraPessoa = (x: Linha): Pessoa => ({
 });
 
 // Quem eu sigo.
-export async function listarSeguindo(eu: number, q?: string): Promise<Pessoa[]> {
+export async function listarSeguindo(eu: number, q?: string, limite: number | null = 200): Promise<Pessoa[]> {
   const busca = q?.trim() ? padraoBusca(q.trim().slice(0, 60)) : null;
   const l = await query<Linha>(
     `SELECT u.idUsuario, u.username, p.nomeExibicao, p.avatar, s.criadoEm AS desde, true AS seguindo,
@@ -84,8 +84,8 @@ export async function listarSeguindo(eu: number, q?: string): Promise<Pessoa[]> 
        JOIN Usuario u ON u.idUsuario = s.idSeguido AND u.status = 'ativa'
        LEFT JOIN Perfil p ON p.idUsuario = u.idUsuario
       WHERE s.idSeguidor = $1 AND ($2::text IS NULL OR u.username ILIKE $2 OR p.nomeExibicao ILIKE $2)
-      ORDER BY LOWER(COALESCE(p.nomeExibicao, u.username)) LIMIT 200`,
-    [eu, busca],
+      ORDER BY LOWER(COALESCE(p.nomeExibicao, u.username)) LIMIT $3`,
+    [eu, busca, limite],
   );
   return l.map(paraPessoa);
 }
