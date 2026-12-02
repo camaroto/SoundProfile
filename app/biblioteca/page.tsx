@@ -3,7 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { exigirLogin, obterTokenSessao } from "@/lib/sessao";
-import { removerAlbumBibliotecaAction } from "./actions";
 import { favoritarAction } from "@/app/avaliacoes/actions";
 import SeletorStatusBiblioteca from "./seletor-status";
 import AdicionarAlbumBiblioteca from "./adicionar-album";
@@ -119,23 +118,15 @@ export default async function BibliotecaPage({ searchParams }: { searchParams: P
                     <input type="hidden" name="idItem" value={album.idAlbum} />
                     <button
                       type="submit"
-                      aria-label={album.favorito ? `Remover ${album.titulo} dos favoritos` : `Favoritar ${album.titulo}`}
+                      aria-label={album.favorito ? `Desfavoritar ${album.titulo}` : `Favoritar ${album.titulo}`}
                       aria-pressed={album.favorito}
-                      title={album.favorito ? "Remover dos favoritos" : "Adicionar aos favoritos"}
-                      className={`rounded-lg p-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${album.favorito ? "text-amber-300" : "text-amber-300/45 hover:text-amber-200"}`}
+                      title={album.favorito ? "Desfavoritar" : "Adicionar aos favoritos"}
+                      className={`rounded-lg p-1.5 text-2xl leading-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${album.favorito ? "text-amber-300" : "text-white/30 hover:text-amber-200"}`}
                     >
-                      <img
-                        src="/disco-ouro.png"
-                        alt=""
-                        aria-hidden="true"
-                        className={`h-7 w-7 object-contain transition ${album.favorito ? "opacity-100" : "opacity-30 grayscale hover:opacity-70 hover:grayscale-0"}`}
-                      />
+                      <span aria-hidden="true">★</span>
                     </button>
                   </form>
-                  <form action={removerAlbumBibliotecaAction}>
-                    <input type="hidden" name="idAlbum" value={album.idAlbum} />
-                    <button type="submit" className="text-xs text-white/35 transition hover:text-red-300">Remover</button>
-                  </form>
+
                 </div>
 
                 <div className="mt-3 flex gap-1.5">
