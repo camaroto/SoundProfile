@@ -62,6 +62,7 @@ export async function buscarPerfil(username: string): Promise<Perfil | null> {
     bannerPosX: l.bannerposx ?? 50,
     bannerPosY: l.bannerposy ?? 50,
     bannerZoom: l.bannerzoom ?? 100,
+    bibliotecaPublica: l.bibliotecapublica ?? false,
   };
 }
 
