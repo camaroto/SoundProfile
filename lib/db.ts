@@ -219,6 +219,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS notificacao_seguidor_sem_repeticao
   ON Notificacao (idUsuario, tipo, idOrigem) WHERE lida = false AND tipo = 'novo_seguidor';
 CREATE UNIQUE INDEX IF NOT EXISTS notificacao_resposta_sem_repeticao
   ON Notificacao (idUsuario, tipo, idOrigem, idReferencia) WHERE lida = false AND tipo = 'resposta_avaliacao';
+CREATE UNIQUE INDEX IF NOT EXISTS notificacao_avaliacao_perfil_sem_repeticao
+  ON Notificacao (idUsuario, tipo, idOrigem, idReferencia) WHERE lida = false AND tipo = 'avaliacao_perfil';
 CREATE INDEX IF NOT EXISTS notificacao_por_usuario ON Notificacao (idUsuario, lida, criadaEm DESC);
 -- ===== Avaliações de perfis pessoais =====
 -- Cada usuário pode avaliar uma vez o perfil de outra pessoa; uma nova avaliação atualiza a anterior.
