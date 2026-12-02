@@ -29,7 +29,7 @@ public class EstatisticasMusicaisService {
                     COALESCE(SUM(ouvido_ms) FILTER (WHERE precisao_duracao = 'exata'), 0) AS minutos_exatos_ms,
                     COALESCE(SUM(ouvido_ms) FILTER (WHERE precisao_duracao = 'estimada'), 0) AS minutos_estimados_ms,
                     COUNT(*) FILTER (WHERE origem_registro <> 'player') AS reproducoes_registradas,
-                    COUNT(DISTINCT (nomefaixa, nomeartista)) AS faixas_diferentes
+                    COUNT(DISTINCT (lower(trim(nomefaixa)), lower(trim(COALESCE(nomeartista, ''))))) AS faixas_diferentes
                 FROM reproducaomusical
                 WHERE idusuario = :usuario
                 """).param("usuario", idUsuario)
@@ -41,11 +41,11 @@ public class EstatisticasMusicaisService {
                 .single();
 
         List<Map<String, Object>> artistas = jdbc.sql("""
-                SELECT nomeartista AS nome, COUNT(*) FILTER (WHERE origem_registro <> 'player') AS reproducoes,
+                SELECT MIN(nomeartista) AS nome, COUNT(*) FILTER (WHERE origem_registro <> 'player') AS reproducoes,
                        COALESCE(SUM(ouvido_ms), 0) / 60000 AS minutos
                 FROM reproducaomusical
                 WHERE idusuario = :usuario AND nomeartista IS NOT NULL AND nomeartista <> ''
-                GROUP BY nomeartista ORDER BY reproducoes DESC, minutos DESC, nomeartista
+                GROUP BY lower(trim(nomeartista)) ORDER BY reproducoes DESC, minutos DESC, nome
                 LIMIT 1
                 """).param("usuario", idUsuario).query((rs, n) -> Map.<String, Object>of(
                         "nome", rs.getString("nome"),
@@ -53,11 +53,11 @@ public class EstatisticasMusicaisService {
                         "minutos", rs.getLong("minutos"))).list();
 
         List<Map<String, Object>> faixas = jdbc.sql("""
-                SELECT nomefaixa AS nome, COALESCE(nomeartista, '') AS artista,
+                SELECT MIN(nomefaixa) AS nome, COALESCE(MIN(nomeartista), '') AS artista,
                        COUNT(*) FILTER (WHERE origem_registro <> 'player') AS reproducoes, COALESCE(SUM(ouvido_ms), 0) / 60000 AS minutos
                 FROM reproducaomusical
                 WHERE idusuario = :usuario
-                GROUP BY nomefaixa, nomeartista
+                GROUP BY lower(trim(nomefaixa)), lower(trim(COALESCE(nomeartista, '')))
                 ORDER BY reproducoes DESC, minutos DESC, nomefaixa
                 LIMIT 1
                 """).param("usuario", idUsuario).query((rs, n) -> Map.<String, Object>of(
@@ -74,8 +74,8 @@ public class EstatisticasMusicaisService {
 
     public List<Map<String, Object>> arquivo(long idUsuario) {
         return jdbc.sql("""
-                SELECT EXTRACT(YEAR FROM datareproducao)::INTEGER AS ano,
-                       EXTRACT(MONTH FROM datareproducao)::INTEGER AS mes,
+                SELECT EXTRACT(YEAR FROM datareproducao AT TIME ZONE 'America/Campo_Grande')::INTEGER AS ano,
+                       EXTRACT(MONTH FROM datareproducao AT TIME ZONE 'America/Campo_Grande')::INTEGER AS mes,
                        COALESCE(SUM(ouvido_ms) FILTER (WHERE precisao_duracao = 'exata'), 0) / 60000 AS minutos_exatos,
                        COALESCE(SUM(ouvido_ms) FILTER (WHERE precisao_duracao = 'estimada'), 0) / 60000 AS minutos_estimados,
                        COUNT(*) FILTER (WHERE origem_registro <> 'player') AS reproducoes
@@ -100,8 +100,8 @@ public class EstatisticasMusicaisService {
 
     public Map<String, Object> mes(long idUsuario, int ano, int mes) {
         YearMonth periodo = YearMonth.of(ano, mes);
-        var inicio = periodo.atDay(1).atStartOfDay().atZone(java.time.ZoneOffset.UTC).toInstant();
-        var fim = periodo.plusMonths(1).atDay(1).atStartOfDay().atZone(java.time.ZoneOffset.UTC).toInstant();
+        var inicio = periodo.atDay(1).atStartOfDay(java.time.ZoneId.of("America/Campo_Grande")).toInstant();
+        var fim = periodo.plusMonths(1).atDay(1).atStartOfDay(java.time.ZoneId.of("America/Campo_Grande")).toInstant();
 
         Map<String, Object> totais = jdbc.sql("""
                 SELECT COALESCE(SUM(ouvido_ms) FILTER (WHERE precisao_duracao = 'exata'), 0) / 60000 AS minutos_exatos,
