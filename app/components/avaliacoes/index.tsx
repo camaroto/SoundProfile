@@ -71,7 +71,7 @@ export function ResumoNotas({ stats, minhaNota }: { stats: EstatisticasItem; min
 }
 
 export function ColunaAvaliacao({
-  tipo, idItem, nomeItem, stats, minha, favorito, usuarioId,
+  tipo, idItem, nomeItem, stats, minha, favorito, usuarioId, mostrarFavorito = true,
 }: {
   tipo: TipoItem;
   idItem: number;
@@ -90,7 +90,7 @@ export function ColunaAvaliacao({
       <section className={`${card} p-5`}>
         <ResumoNotas stats={stats} minhaNota={minha?.nota ?? null} />
       </section>
-      {usuarioId !== null && <BotaoFavorito tipo={tipo} idItem={idItem} favorito={favorito} />}
+      {mostrarFavorito && usuarioId !== null && <BotaoFavorito tipo={tipo} idItem={idItem} favorito={favorito} />}
     </aside>
   );
 }
