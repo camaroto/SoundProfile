@@ -49,7 +49,7 @@ export default async function AlbumPage({ params }: Props) {
           <a href="#sua-avaliacao" className="rounded-lg bg-violet-600 px-4 py-3 text-sm font-semibold transition hover:bg-violet-500">
             {dados.minha ? "Ver sua avaliação" : "Avaliar este álbum"}
           </a>
-          {usuario && <FormAlbumBiblioteca idAlbum={album.idAlbum} compacto />}
+          {usuario && <FormAlbumBiblioteca idAlbum={album.idAlbum} compacto favorito={dados.favorito} />}
         </div>
       </HeroItem>
 
@@ -72,7 +72,7 @@ export default async function AlbumPage({ params }: Props) {
           </section>
         </div>
 
-        <ColunaAvaliacao tipo="album" idItem={album.idAlbum} nomeItem="este álbum" stats={dados.stats} minha={dados.minha} favorito={dados.favorito} usuarioId={usuario?.idUsuario ?? null} />
+        <ColunaAvaliacao tipo="album" idItem={album.idAlbum} nomeItem="este álbum" stats={dados.stats} minha={dados.minha} favorito={dados.favorito} usuarioId={usuario?.idUsuario ?? null} mostrarFavorito={false} />
       </Container>
     </main>
   );
