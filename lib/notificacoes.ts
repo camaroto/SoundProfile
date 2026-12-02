@@ -3,7 +3,7 @@ import { query } from "./db";
 // Avisos de novos seguidores. Mensagens novas não viram linhas aqui: o contador de
 // não lidas vem do estado de leitura da conversa (veja lib/mensagens.ts), o que
 // evita um aviso para cada mensagem.
-export type TipoNotificacao = "novo_seguidor" | "resposta_avaliacao";
+export type TipoNotificacao = "novo_seguidor" | "resposta_avaliacao" | "avaliacao_perfil";
 
 // O índice parcial (idUsuario, tipo, idOrigem) WHERE lida = false impede repetição.
 export async function criarNotificacao(idUsuario: number, tipo: TipoNotificacao, idOrigem: number, idReferencia: number | null = null): Promise<void> {
