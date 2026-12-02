@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
   try {
     const [catalogo, spotify] = await Promise.all([
       listarAlbuns({ q, limite: 30 }),
-      api<AlbumSpotify[]>(`/api/spotify/albuns/search?q=${encodeURIComponent(q)}`),
+      api<AlbumSpotify[]>(`/api/spotify/albuns/search?q=${encodeURIComponent(q)}`).catch(() => []),
     ]);
 
     const normalizar = (valor: string) => valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
