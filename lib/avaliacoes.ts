@@ -201,6 +201,15 @@ export async function alternarFavorito(idUsuario: number, tipo: TipoItem, idItem
   }
 }
 
+export async function albunsFavoritosPorIds(idUsuario: number, idsAlbuns: number[]): Promise<Set<number>> {
+  if (idsAlbuns.length === 0) return new Set();
+  const linhas = await query<{ idalbum: number }>(
+    "SELECT idAlbum FROM Favorito WHERE idUsuario = $1 AND idAlbum = ANY($2::int[])",
+    [idUsuario, idsAlbuns],
+  );
+  return new Set(linhas.map((linha) => linha.idalbum));
+}
+
 export async function favoritosDoUsuario(idUsuario: number, limite = 60): Promise<ItemRef[]> {
   const l = await query<ItemRef>(
     `SELECT ${ITEM_COLUNAS("f")} FROM Favorito f ${ITEM_JOINS("f")}
