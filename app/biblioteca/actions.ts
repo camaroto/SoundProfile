@@ -9,6 +9,14 @@ import { query } from "@/lib/db";
 const STATUS_VALIDOS = ["QUERO_OUVIR", "OUVINDO", "JA_OUVI", "FAVORITO"] as const;
 type StatusBiblioteca = typeof STATUS_VALIDOS[number];
 
+export async function alterarPrivacidadeBibliotecaAction(formData: FormData): Promise<void> {
+  const usuario = await exigirLogin();
+  const publica = formData.get("publica") === "true";
+  await query("UPDATE Perfil SET bibliotecaPublica = $2 WHERE idUsuario = $1", [usuario.idUsuario, publica]);
+  revalidatePath("/biblioteca");
+  revalidatePath(`/perfil/${usuario.username}`);
+}
+
 async function tokenObrigatorio() {
   const token = await obterTokenSessao();
   if (!token) redirect("/login");
