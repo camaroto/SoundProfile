@@ -36,7 +36,7 @@ export async function marcarTodasLidas(idUsuario: number): Promise<void> {
 
 export async function contarNotificacoesNaoLidas(idUsuario: number): Promise<number> {
   const [l] = await query<{ total: number }>(
-    "SELECT COUNT(*)::int AS total FROM Notificacao WHERE idUsuario = $1 AND lida = false AND tipo IN ('novo_seguidor', 'resposta_avaliacao')",
+    "SELECT COUNT(*)::int AS total FROM Notificacao WHERE idUsuario = $1 AND lida = false AND tipo IN ('novo_seguidor', 'resposta_avaliacao', 'avaliacao_perfil')",
     [idUsuario],
   );
   return l.total;
