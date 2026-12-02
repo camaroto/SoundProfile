@@ -7,6 +7,7 @@ import {
   listarMusicasBibliotecaAction,
   salvarAlbumBibliotecaAction,
   salvarMusicaBibliotecaAction,
+  removerMusicaBibliotecaAction,
   type MusicaDaBiblioteca,
 } from "./actions";
 
@@ -111,12 +112,13 @@ export default function AdicionarAlbumBiblioteca({ statusInicial = "QUERO_OUVIR"
   }
 
   async function alterarFaixa(faixa: MusicaDaBiblioteca, novoStatus: string) {
-    if (novoStatus !== "QUERO_OUVIR" && novoStatus !== "JA_OUVI") return;
+    if (novoStatus !== "" && novoStatus !== "QUERO_OUVIR" && novoStatus !== "JA_OUVI") return;
     setSalvandoFaixa(faixa.idMusica);
     setErro("");
     try {
-      await salvarMusicaBibliotecaAction(faixa.idMusica, novoStatus as StatusFaixa);
-      setFaixas((atuais) => atuais.map((item) => item.idMusica === faixa.idMusica ? { ...item, status: novoStatus as StatusFaixa } : item));
+      if (novoStatus === "") await removerMusicaBibliotecaAction(faixa.idMusica);
+      else await salvarMusicaBibliotecaAction(faixa.idMusica, novoStatus as StatusFaixa);
+      setFaixas((atuais) => atuais.map((item) => item.idMusica === faixa.idMusica ? { ...item, status: novoStatus === "" ? null : novoStatus as StatusFaixa } : item));
       router.refresh();
     } catch {
       setErro("Não foi possível salvar o progresso desta música.");
