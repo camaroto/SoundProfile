@@ -5,6 +5,7 @@ import { ROTA, type TipoItem } from "@/lib/constantes";
 import BotaoPreview from "@/app/components/preview/botao-preview";
 import { formatarDataHora } from "@/lib/formatar-tempo";
 import { favoritarAction } from "@/app/avaliacoes/actions";
+import BotaoCompartilhar from "@/app/components/social/botao-compartilhar";
 
 // Peças visuais compartilhadas pelas páginas de música, gênero, busca e perfil.
 
@@ -106,6 +107,7 @@ export function CartaoAlbum({ album }: { album: { idAlbum?: number; slug: string
         <Link href={`/album/${album.slug}`} className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
           <Capa src={album.capa} nome={album.titulo} alt={`Capa de ${album.titulo}`} className="aspect-square rounded-xl" />
         </Link>
+        {album.idAlbum !== undefined && <div className="absolute bottom-2 left-2 z-10"><BotaoCompartilhar tipo="album" idItem={album.idAlbum} titulo={album.titulo} artista={album.artista} /></div>}
         {album.favorito !== undefined && album.idAlbum !== undefined && (
           <form action={favoritarAction} className="absolute right-2 top-2 z-10">
             <input type="hidden" name="tipo" value="album" />
@@ -151,7 +153,7 @@ export function LinhaMusica({
   mostrarNumero = false,
   avaliar = false,
 }: {
-  musica: { slug: string; titulo: string; faixa: number | null; artista: string; capa: string | null; media: number | null; total: number };
+  musica: { idMusica?: number; slug: string; titulo: string; faixa: number | null; artista: string; capa: string | null; media: number | null; total: number };
   mostrarNumero?: boolean;
   // Mostra o botão "Avaliar" (usado nos resultados da busca).
   avaliar?: boolean;
@@ -178,6 +180,7 @@ export function LinhaMusica({
           <Nota media={musica.media} total={musica.total} />
         </span>
         <BotaoPreview titulo={musica.titulo} artista={musica.artista} />
+        {musica.idMusica !== undefined && <BotaoCompartilhar tipo="musica" idItem={musica.idMusica} titulo={musica.titulo} artista={musica.artista} />}
         {avaliar && (
           <Link href={`/musica/${musica.slug}#sua-avaliacao`} className={botaoPequeno}>
             Avaliar
