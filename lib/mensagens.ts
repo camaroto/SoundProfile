@@ -270,6 +270,54 @@ export async function enviarConteudoCompartilhado(
   return paraDto(nova);
 }
 
+
+export async function enviarMusicaSpotifyCompartilhada(
+  eu: number,
+  idConversa: number,
+  spotifyId: string,
+  tituloBruto: string,
+  artistaBruto: string,
+  capaBruta: string | null,
+): Promise<MensagemDto> {
+  if (!/^[A-Za-z0-9]{22}$/.test(spotifyId)) throw new MensagemInvalidaError("Música do Spotify inválida.");
+  const titulo = normalizarTexto(tituloBruto).slice(0, 150);
+  const artista = normalizarTexto(artistaBruto).slice(0, 100);
+  if (!titulo || !artista) throw new MensagemInvalidaError("Não foi possível identificar essa música.");
+  const conversa = await carregarConversa(eu, idConversa);
+  if (!conversa) throw new MensagemInvalidaError("Conversa não encontrada.");
+  if (!conversa.outro.ativo) throw new MensagemInvalidaError("Este usuário não está mais disponível.");
+
+  const [recentes] = await query<{ total: number }>(
+    "SELECT COUNT(*)::int AS total FROM Mensagem WHERE idAutor = $1 AND enviadaEm > now() - interval '1 minute'",
+    [eu],
+  );
+  if (recentes.total >= LIMITE_POR_MINUTO) throw new MensagemInvalidaError("Você está enviando mensagens rápido demais. Aguarde um instante.");
+
+  let capa: string | null = null;
+  if (capaBruta) {
+    try {
+      const url = new URL(capaBruta);
+      if (url.protocol === "https:" && url.hostname === "i.scdn.co") capa = url.toString().slice(0, 2000);
+    } catch { /* imagem opcional */ }
+  }
+  const url = `https://open.spotify.com/track/${spotifyId}`;
+  const [nova] = await query<{
+    idmensagem: number; idautor: number; texto: string; enviadaem: Date;
+    tipoconteudo: "musica"; tituloconteudo: string; artistaconteudo: string;
+    capaconteudo: string | null; urlconteudo: string;
+  }>(
+    `INSERT INTO Mensagem (idConversa, idAutor, texto, tipoConteudo, tituloConteudo, artistaConteudo, capaConteudo, urlConteudo)
+     VALUES ($1, $2, 'Compartilhou uma música', 'musica', $3, $4, $5, $6)
+     RETURNING idMensagem, idAutor, texto, enviadaEm, tipoConteudo, tituloConteudo, artistaConteudo, capaConteudo, urlConteudo`,
+    [idConversa, eu, titulo, artista, capa, url],
+  );
+  await query(
+    "UPDATE ParticipanteConversa SET lidaAte = GREATEST(lidaAte, $3) WHERE idConversa = $1 AND idUsuario = $2",
+    [idConversa, eu, nova.idmensagem],
+  );
+  return paraDto(nova);
+}
+
 export async function marcarComoLida(eu: number, idConversa: number): Promise<void> {
   await query(
     `UPDATE ParticipanteConversa
