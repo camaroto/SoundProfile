@@ -126,7 +126,13 @@ public class BibliotecaRepository {
                            WHERE m.idalbum = b.idalbum
                              AND COALESCE(bm.status, '') <> 'JA_OUVI'
                        ) THEN 'JA_OUVI'
-                       WHEN b.status = 'QUERO_OUVIR' THEN 'OUVINDO'
+                       WHEN b.status = 'QUERO_OUVIR' AND EXISTS (
+                           SELECT 1 FROM bibliotecamusica bm
+                           JOIN musica ouvida ON ouvida.idmusica = bm.idmusica
+                           WHERE bm.idusuario = b.idusuario
+                             AND bm.idalbum = b.idalbum
+                             AND bm.status = 'JA_OUVI'
+                       ) THEN 'OUVINDO'
                        ELSE b.status
                    END,
                    atualizadoem = now()
