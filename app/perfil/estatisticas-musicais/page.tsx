@@ -11,11 +11,16 @@ type FaixaSpotify = {
   album?: { images?: { url: string }[] };
 };
 type ListaSpotify = { items?: FaixaSpotify[] };
+type ArtistaSpotify = { id: string; name: string; images?: { url: string }[]; genres?: string[] };
+type ListaArtistasSpotify = { items?: ArtistaSpotify[] };
 type RecenteSpotify = { track: FaixaSpotify; played_at: string };
 type EstatisticasSpotify = {
   quatroSemanas: ListaSpotify;
   seisMeses: ListaSpotify;
   umAno: ListaSpotify;
+  artistasQuatroSemanas: ListaArtistasSpotify;
+  artistasSeisMeses: ListaArtistasSpotify;
+  artistasUmAno: ListaArtistasSpotify;
   recentes: { items?: RecenteSpotify[] };
 };
 
@@ -24,6 +29,28 @@ const duracao = (ms: number) => {
   const seg = Math.floor((ms % 60000) / 1000);
   return `${min}:${String(seg).padStart(2, "0")}`;
 };
+
+function ListaArtistas({ titulo, itens }: { titulo: string; itens?: ArtistaSpotify[] }) {
+  return (
+    <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+      <h2 className="mb-4 text-lg font-semibold">{titulo}</h2>
+      {!itens?.length ? <p className="text-sm text-white/45">Ainda não há dados suficientes.</p> : (
+        <ol className="space-y-3">
+          {itens.map((artista, i) => (
+            <li key={artista.id} className="flex items-center gap-3">
+              <span className="w-5 text-sm tabular-nums text-white/35">{i + 1}</span>
+              {artista.images?.[0]?.url ? <img src={artista.images[0].url} alt="" className="h-11 w-11 rounded-full object-cover" /> : <div className="h-11 w-11 rounded-full bg-white/10" />}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{artista.name}</p>
+                <p className="truncate text-xs text-white/45">{artista.genres?.slice(0, 2).join(" · ") || "Artista"}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
 
 function ListaFaixas({ titulo, itens }: { titulo: string; itens?: FaixaSpotify[] }) {
   return (
@@ -80,6 +107,12 @@ export default async function EstatisticasMusicaisPage() {
           <ListaFaixas titulo="Últimas 4 semanas" itens={dados.quatroSemanas?.items} />
           <ListaFaixas titulo="Últimos 6 meses" itens={dados.seisMeses?.items} />
           <ListaFaixas titulo="Último ano" itens={dados.umAno?.items} />
+        </div>
+        <h2 className="mb-3 mt-8 text-xl font-semibold">Artistas mais ouvidos</h2>
+        <div className="grid gap-5 lg:grid-cols-3">
+          <ListaArtistas titulo="Últimas 4 semanas" itens={dados.artistasQuatroSemanas?.items} />
+          <ListaArtistas titulo="Últimos 6 meses" itens={dados.artistasSeisMeses?.items} />
+          <ListaArtistas titulo="Último ano" itens={dados.artistasUmAno?.items} />
         </div>
         <section className="mt-7 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
           <h2 className="text-lg font-semibold">Reproduções recentes</h2>
