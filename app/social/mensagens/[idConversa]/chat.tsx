@@ -274,9 +274,9 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
                       {!meu && (agrupada ? <span className="w-8 shrink-0" /> : <Avatar src={outro.avatar} nome={outro.nome} className="h-8 w-8" />)}
                       <div className={`relative flex max-w-[80%] flex-col sm:max-w-[65%] ${meu ? "items-end" : "items-start"}`}>
                         <div
-                          onPointerDown={(e) => { if (e.pointerType === "touch") inicioArrasteRef.current = e.clientX; }}
+                          onPointerDown={(e) => { inicioArrasteRef.current = e.clientX; e.currentTarget.setPointerCapture(e.pointerId); }}
                           onPointerUp={(e) => {
-                            if (e.pointerType === "touch" && inicioArrasteRef.current !== null && e.clientX - inicioArrasteRef.current > 65) setRespondendo(m);
+                            if (inicioArrasteRef.current !== null && e.clientX - inicioArrasteRef.current > 65) setRespondendo(m);
                             inicioArrasteRef.current = null;
                           }}
                           onPointerCancel={() => { inicioArrasteRef.current = null; }}
