@@ -14,6 +14,7 @@ export async function GET() {
         id: i.idNotificacao,
         tipo: i.tipo,
         slugItem: i.slugItem,
+        tipoItem: i.tipoItem,
         lida: i.lida,
         criadaEm: i.criadaEm.toISOString(),
         username: i.username,
