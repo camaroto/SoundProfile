@@ -70,7 +70,10 @@ export default async function BibliotecaPage({ searchParams }: { searchParams: P
           <span className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white/60">
             <strong className="text-white">{albuns.length}</strong> {albuns.length === 1 ? "álbum" : "álbuns"}
           </span>
+          </div>
         </div>
+
+        <p className="mt-3 text-xs text-white/40">{bibliotecaPublica ? "Outros membros podem acessar sua biblioteca pelo seu perfil." : "Só você pode ver sua biblioteca. Torne-a pública para compartilhar seus álbuns."}</p>
 
         <nav aria-label="Filtrar biblioteca" className="mt-8 flex gap-2 overflow-x-auto border-b border-white/10 pb-4">
           {FILTROS.map((f) => (
