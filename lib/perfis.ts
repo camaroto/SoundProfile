@@ -36,6 +36,7 @@ export async function buscarPerfil(username: string): Promise<Perfil | null> {
     bannerposx: number;
     bannerposy: number;
     bannerzoom: number;
+    bibliotecapublica: boolean;
   }>(
     `SELECT u.idUsuario, u.username, u.dataCadastro, p.nomeExibicao, p.localizacao,
             p.biografia, p.avatar, p.banner, p.moldura, p.balao, p.enfeite, p.bannerPosX, p.bannerPosY, p.bannerZoom
