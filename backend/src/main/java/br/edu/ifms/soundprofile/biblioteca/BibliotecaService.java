@@ -46,6 +46,12 @@ public class BibliotecaService {
     }
 
     @Transactional
+    public void removerMusica(long idUsuario, long idMusica) {
+        if (idMusica <= 0) throw new ErroNegocio(HttpStatus.BAD_REQUEST, "Música inválida.");
+        repository.removerMusica(idUsuario, idMusica);
+    }
+
+    @Transactional
     public void salvarStatus(long idUsuario, long idAlbum, String status) {
         String valor = status == null ? "" : status.trim().toUpperCase();
         if (!STATUS_VALIDOS.contains(valor)) {
