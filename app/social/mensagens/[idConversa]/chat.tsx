@@ -303,7 +303,7 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
                           ) : m.status === "erro" ? (
                             <>
                               <span role="alert" className="text-red-400">{m.erro ?? "Falha ao enviar."}</span>
-                              <button type="button" onClick={() => void enviar(m.texto, m.chave)} className="font-medium text-violet-300 hover:underline">Tentar de novo</button>
+                              <button type="button" onClick={() => void enviar(m.texto, m.chave, m.resposta?.idMensagem ?? null)} className="font-medium text-violet-300 hover:underline">Tentar de novo</button>
                               <button type="button" onClick={() => setMsgs((prev) => prev.filter((x) => x.chave !== m.chave))} className="hover:underline">Descartar</button>
                             </>
                           ) : (
