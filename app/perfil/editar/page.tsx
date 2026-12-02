@@ -23,6 +23,18 @@ export default async function EditarPerfilPage() {
 
         <AbasPerfil ativa="perfil" />
 
+        <section className="mt-6 rounded-2xl border border-[#1ed760]/20 bg-[#1ed760]/[0.06] p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="font-semibold text-white">Estatísticas do Spotify</h2>
+              <p className="mt-1 text-sm text-white/55">Conecte sua conta para consultar seus artistas e músicas mais ouvidos.</p>
+            </div>
+            <Link href="/api/spotify/conectar" className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#1ed760] px-5 py-3 text-sm font-semibold text-black transition hover:bg-[#1fdf64] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              Conectar Spotify
+            </Link>
+          </div>
+        </section>
+
         <p className="mt-6 rounded-xl border border-violet-400/20 bg-violet-500/[0.07] p-4 text-sm leading-6 text-white/70">
           Foto de perfil, banner, moldura e balão de fala ficam na aba{" "}
           <Link href="/perfil/personalizar" className="font-semibold text-violet-300 hover:underline">Personalização</Link>.
