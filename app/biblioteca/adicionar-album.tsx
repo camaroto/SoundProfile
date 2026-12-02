@@ -138,7 +138,6 @@ export default function AdicionarAlbumBiblioteca({ statusInicial = "QUERO_OUVIR"
           <span className="mt-4 text-sm font-semibold text-white/75">Adicionar álbum</span>
           <span className="mt-1 text-xs text-white/35">Pesquisar no catálogo e Spotify</span>
         </button>
-      </li>
       {aberto && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onMouseDown={(e) => { if (e.target === e.currentTarget) setAberto(false); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="titulo-adicionar-album" className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-[#15121d] p-5 shadow-2xl shadow-black/60 sm:p-6">
@@ -220,6 +219,7 @@ export default function AdicionarAlbumBiblioteca({ statusInicial = "QUERO_OUVIR"
           </section>
         </div>
       )}
+      </li>
     </>
   );
 }
