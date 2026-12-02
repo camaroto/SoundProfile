@@ -19,12 +19,13 @@ export function normalizarTexto(bruto: string): string {
   return limpo.trim();
 }
 
-const paraDto = (x: { idmensagem: number; idautor: number; texto: string; enviadaem: Date; respostaid?: number | null; respostaautor?: number | null; respostatexto?: string | null }): MensagemDto => ({
+const paraDto = (x: { idmensagem: number; idautor: number; texto: string; enviadaem: Date; respostaid?: number | null; respostaautor?: number | null; respostatexto?: string | null; tipoconteudo?: "musica" | "album" | null; tituloconteudo?: string | null; artistaconteudo?: string | null; capaconteudo?: string | null; urlconteudo?: string | null }): MensagemDto => ({
   idMensagem: x.idmensagem,
   idAutor: x.idautor,
   texto: x.texto,
   enviadaEm: x.enviadaem.toISOString(),
   resposta: x.respostaid ? { idMensagem: x.respostaid, idAutor: x.respostaautor!, texto: x.respostatexto! } : null,
+  conteudo: x.tipoconteudo && x.tituloconteudo && x.artistaconteudo && x.urlconteudo ? { tipo: x.tipoconteudo, titulo: x.tituloconteudo, artista: x.artistaconteudo, capa: x.capaconteudo ?? null, url: x.urlconteudo } : null,
 });
 
 export type ConversaAberta = {
@@ -144,7 +145,8 @@ export async function listarMensagens(
   if (o.depois !== undefined) {
     const l = await query<Linha>(
       `SELECT m.idMensagem, m.idAutor, m.texto, m.enviadaEm,
-              r.idMensagem AS respostaId, r.idAutor AS respostaAutor, r.texto AS respostaTexto
+              r.idMensagem AS respostaId, r.idAutor AS respostaAutor, r.texto AS respostaTexto,
+              m.tipoConteudo, m.tituloConteudo, m.artistaConteudo, m.capaConteudo, m.urlConteudo
          FROM Mensagem m JOIN ParticipanteConversa pc ON pc.idConversa = m.idConversa AND pc.idUsuario = $1
          LEFT JOIN Mensagem r ON r.idMensagem = m.idMensagemRespondida
         WHERE m.idConversa = $2 AND m.idMensagem > GREATEST(pc.limpaAte, $3::int)
@@ -156,7 +158,8 @@ export async function listarMensagens(
 
   const l = await query<Linha>(
     `SELECT m.idMensagem, m.idAutor, m.texto, m.enviadaEm,
-            r.idMensagem AS respostaId, r.idAutor AS respostaAutor, r.texto AS respostaTexto
+            r.idMensagem AS respostaId, r.idAutor AS respostaAutor, r.texto AS respostaTexto,
+            m.tipoConteudo, m.tituloConteudo, m.artistaConteudo, m.capaConteudo, m.urlConteudo
        FROM Mensagem m JOIN ParticipanteConversa pc ON pc.idConversa = m.idConversa AND pc.idUsuario = $1
        LEFT JOIN Mensagem r ON r.idMensagem = m.idMensagemRespondida
       WHERE m.idConversa = $2 AND m.idMensagem > pc.limpaAte AND ($3::int IS NULL OR m.idMensagem < $3)
@@ -201,6 +204,64 @@ export async function enviarMensagem(eu: number, idConversa: number, textoBruto:
     [idConversa, eu, texto, idMensagemRespondida ?? null],
   );
   // Quem envia já "leu" a própria mensagem.
+  await query(
+    "UPDATE ParticipanteConversa SET lidaAte = GREATEST(lidaAte, $3) WHERE idConversa = $1 AND idUsuario = $2",
+    [idConversa, eu, nova.idmensagem],
+  );
+  return paraDto(nova);
+}
+
+
+export async function enviarConteudoCompartilhado(
+  eu: number,
+  idConversa: number,
+  tipo: "musica" | "album",
+  idItem: number,
+): Promise<MensagemDto> {
+  if (!Number.isInteger(idItem) || idItem <= 0) throw new MensagemInvalidaError("Conteúdo inválido.");
+  const conversa = await carregarConversa(eu, idConversa);
+  if (!conversa) throw new MensagemInvalidaError("Conversa não encontrada.");
+  if (!conversa.outro.ativo) throw new MensagemInvalidaError("Este usuário não está mais disponível.");
+
+  const [recentes] = await query<{ total: number }>(
+    "SELECT COUNT(*)::int AS total FROM Mensagem WHERE idAutor = $1 AND enviadaEm > now() - interval '1 minute'",
+    [eu],
+  );
+  if (recentes.total >= LIMITE_POR_MINUTO) throw new MensagemInvalidaError("Você está enviando mensagens rápido demais. Aguarde um instante.");
+
+  let item: { slug: string; titulo: string; artista: string; capa: string | null } | undefined;
+  if (tipo === "musica") {
+    const l = await query<typeof item extends infer T ? NonNullable<T> : never>(
+      `SELECT mu.slug, mu.titulo, ar.nome AS artista, COALESCE(al.capa, ar.imagem) AS capa
+         FROM Musica mu JOIN Artista ar ON ar.idArtista = mu.idArtista
+         LEFT JOIN Album al ON al.idAlbum = mu.idAlbum
+        WHERE mu.idMusica = $1`,
+      [idItem],
+    );
+    item = l[0];
+  } else {
+    const l = await query<NonNullable<typeof item>>(
+      `SELECT al.slug, al.titulo, ar.nome AS artista, al.capa
+         FROM Album al JOIN Artista ar ON ar.idArtista = al.idArtista
+        WHERE al.idAlbum = $1`,
+      [idItem],
+    );
+    item = l[0];
+  }
+  if (!item) throw new MensagemInvalidaError("Essa música ou álbum não está mais disponível.");
+
+  const url = `/${tipo === "musica" ? "musica" : "album"}/${item.slug}`;
+  const texto = tipo === "musica" ? "Compartilhou uma música" : "Compartilhou um álbum";
+  const [nova] = await query<{
+    idmensagem: number; idautor: number; texto: string; enviadaem: Date;
+    tipoconteudo: "musica" | "album"; tituloconteudo: string; artistaconteudo: string;
+    capaconteudo: string | null; urlconteudo: string;
+  }>(
+    `INSERT INTO Mensagem (idConversa, idAutor, texto, tipoConteudo, tituloConteudo, artistaConteudo, capaConteudo, urlConteudo)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+     RETURNING idMensagem, idAutor, texto, enviadaEm, tipoConteudo, tituloConteudo, artistaConteudo, capaConteudo, urlConteudo`,
+    [idConversa, eu, texto, tipo, item.titulo, item.artista, item.capa, url],
+  );
   await query(
     "UPDATE ParticipanteConversa SET lidaAte = GREATEST(lidaAte, $3) WHERE idConversa = $1 AND idUsuario = $2",
     [idConversa, eu, nova.idmensagem],
