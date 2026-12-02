@@ -9,6 +9,8 @@ type AlbumSpotify = {
   artista: string;
   capa: string | null;
   ano: number | null;
+  idAlbum?: number | null;
+  slug?: string | null;
 };
 
 export async function GET(request: NextRequest) {
@@ -41,8 +43,8 @@ export async function GET(request: NextRequest) {
       if (existentes.has(chave)) continue;
       existentes.add(chave);
       itens.push({
-        idAlbum: null,
-        slug: null,
+        idAlbum: a.idAlbum ?? null,
+        slug: a.slug ?? null,
         titulo: a.titulo,
         artista: a.artista,
         capa: a.capa,
@@ -51,7 +53,7 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    return NextResponse.json({ itens: itens.slice(0, 40) });
+    return NextResponse.json({ itens: itens.slice(0, 100) });
   } catch (erro) {
     console.error("Erro ao pesquisar álbuns no catálogo e Spotify:", erro);
     return NextResponse.json({ erro: "Não foi possível pesquisar agora. Tente novamente." }, { status: 502 });
