@@ -21,7 +21,7 @@ public class EstatisticasMusicaisService {
                 SELECT
                     COALESCE(SUM(ouvido_ms) FILTER (WHERE precisao_duracao = 'exata'), 0) AS minutos_exatos_ms,
                     COALESCE(SUM(ouvido_ms) FILTER (WHERE precisao_duracao = 'estimada'), 0) AS minutos_estimados_ms,
-                    COUNT(*) AS reproducoes_registradas,
+                    COUNT(*) FILTER (WHERE origem_registro <> 'player') AS reproducoes_registradas,
                     COUNT(DISTINCT (nomefaixa, nomeartista)) AS faixas_diferentes
                 FROM reproducaomusical
                 WHERE idusuario = :usuario
@@ -34,7 +34,7 @@ public class EstatisticasMusicaisService {
                 .single();
 
         List<Map<String, Object>> artistas = jdbc.sql("""
-                SELECT nomeartista AS nome, COUNT(*) AS reproducoes,
+                SELECT nomeartista AS nome, COUNT(*) FILTER (WHERE origem_registro <> 'player') AS reproducoes,
                        COALESCE(SUM(ouvido_ms), 0) / 60000 AS minutos
                 FROM reproducaomusical
                 WHERE idusuario = :usuario AND nomeartista IS NOT NULL AND nomeartista <> ''
@@ -102,7 +102,7 @@ public class EstatisticasMusicaisService {
                         "reproducoes", rs.getLong("reproducoes"))).single();
 
         List<Map<String, Object>> topArtistas = jdbc.sql("""
-                SELECT nomeartista AS nome, COUNT(*) AS reproducoes,
+                SELECT nomeartista AS nome, COUNT(*) FILTER (WHERE origem_registro <> 'player') AS reproducoes,
                        COALESCE(SUM(ouvido_ms), 0) / 60000 AS minutos
                 FROM reproducaomusical
                 WHERE idusuario = :usuario AND datareproducao >= :inicio AND datareproducao < :fim
