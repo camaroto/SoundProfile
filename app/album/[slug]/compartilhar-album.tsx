@@ -27,6 +27,7 @@ export default function CompartilharAlbum({ slug, titulo, artista, seguidores }:
       <div className="absolute left-0 top-full z-40 mt-3 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-[#15121e] p-3 shadow-2xl shadow-black/60 sm:left-auto sm:right-0">
         <div className="border-b border-white/10 px-2 pb-3">
           <p className="font-semibold">Compartilhar álbum</p>
+          <p className="mt-1 truncate text-xs text-violet-200/80">{titulo} — {artista}</p>
           <p className="mt-1 text-xs text-white/45">Escolha um seguidor para enviar este álbum na conversa.</p>
         </div>
         {seguidores.length === 0 ? (
