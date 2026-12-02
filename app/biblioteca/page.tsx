@@ -61,6 +61,12 @@ export default async function BibliotecaPage({ searchParams }: { searchParams: P
             <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Minha biblioteca</h1>
             <p className="mt-2 text-sm text-white/45">Organize os álbuns que você quer descobrir, está ouvindo ou já conhece.</p>
           </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <form action={alterarPrivacidadeBibliotecaAction} className="flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
+              <input type="hidden" name="publica" value={bibliotecaPublica ? "false" : "true"} />
+              <span className="text-sm text-white/60">Biblioteca: <strong className={bibliotecaPublica ? "text-emerald-300" : "text-white"}>{bibliotecaPublica ? "Pública" : "Privada"}</strong></span>
+              <button type="submit" className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-violet-500">{bibliotecaPublica ? "Tornar privada" : "Tornar pública"}</button>
+            </form>
           <span className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white/60">
             <strong className="text-white">{albuns.length}</strong> {albuns.length === 1 ? "álbum" : "álbuns"}
           </span>
