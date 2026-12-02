@@ -45,3 +45,5 @@ spotify:
   client-secret: ${SPOTIFY_CLIENT_SECRET}
   token-uri: https://accounts.spotify.com/api/token
   api-base-url: https://api.spotify.com/v1
+  callback-uri: ${SPOTIFY_CALLBACK_URI:https://soundprofile-api.onrender.com/api/spotify/conectar/callback}
+  frontend-url: ${FRONTEND_URL:https://soundprofile-nine.vercel.app}
