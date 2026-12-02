@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { favoritarAction } from "@/app/avaliacoes/actions";
 import SeletorStatusBiblioteca from "./seletor-status";
-import { listarMusicasBibliotecaAction, salvarMusicaBibliotecaAction, type MusicaDaBiblioteca } from "./actions";
+import { listarMusicasBibliotecaAction, salvarMusicaBibliotecaAction, removerMusicaBibliotecaAction, type MusicaDaBiblioteca } from "./actions";
 
 type StatusAlbum = "QUERO_OUVIR" | "OUVINDO" | "JA_OUVI";
 
@@ -49,13 +49,14 @@ export default function AlbumPastaBiblioteca({ album }: Props) {
   }
 
   async function alterar(faixa: MusicaDaBiblioteca, valor: string) {
-    if (valor !== "QUERO_OUVIR" && valor !== "JA_OUVI") return;
+    if (valor !== "" && valor !== "QUERO_OUVIR" && valor !== "JA_OUVI") return;
     setSalvando(faixa.idMusica);
     setErro("");
     try {
-      await salvarMusicaBibliotecaAction(faixa.idMusica, valor);
+      if (valor === "") await removerMusicaBibliotecaAction(faixa.idMusica);
+      else await salvarMusicaBibliotecaAction(faixa.idMusica, valor);
       setFaixas((atuais) => atuais.map((item) =>
-        item.idMusica === faixa.idMusica ? { ...item, status: valor } : item
+        item.idMusica === faixa.idMusica ? { ...item, status: valor === "" ? null : valor } : item
       ));
       router.refresh();
     } catch {
