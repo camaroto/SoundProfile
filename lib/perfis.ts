@@ -39,7 +39,7 @@ export async function buscarPerfil(username: string): Promise<Perfil | null> {
     bibliotecapublica: boolean;
   }>(
     `SELECT u.idUsuario, u.username, u.dataCadastro, p.nomeExibicao, p.localizacao,
-            p.biografia, p.avatar, p.banner, p.moldura, p.balao, p.enfeite, p.bannerPosX, p.bannerPosY, p.bannerZoom
+            p.biografia, p.avatar, p.banner, p.moldura, p.balao, p.enfeite, p.bannerPosX, p.bannerPosY, p.bannerZoom, p.bibliotecaPublica
        FROM Usuario u
        JOIN Perfil p ON p.idUsuario = u.idUsuario
       WHERE LOWER(u.username) = LOWER($1) AND u.status = 'ativa'`,
