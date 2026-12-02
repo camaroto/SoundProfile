@@ -45,9 +45,11 @@ export default async function ResumoMusicalGlobal({ username, mostrarArquivo }: 
           <p className="text-xs font-medium uppercase tracking-[0.16em] text-violet-300/70">Sua jornada musical</p>
           <h2 className="mt-1 text-lg font-semibold">Estatísticas globais</h2>
         </div>
-        <Link href="/perfil/arquivo-musical" className="text-sm text-violet-300 transition hover:text-violet-200">
-          Arquivo Musical →
-        </Link>
+        {mostrarArquivo && (
+          <Link href="/perfil/arquivo-musical" className="text-sm text-violet-300 transition hover:text-violet-200">
+            Arquivo Musical →
+          </Link>
+        )}
       </div>
       {!temDados ? (
         <p className="mt-4 text-sm leading-6 text-white/45">
@@ -92,6 +94,7 @@ export default async function ResumoMusicalGlobal({ username, mostrarArquivo }: 
           <p className="mt-2 text-sm text-white/50">
             {mensal.totais.minutosExatos} minutos confirmados · {mensal.totais.reproducoes} reproduções registradas
           </p>
+          {mensal.totais.minutosEstimados > 0 && <p className="mt-1 text-xs text-amber-200/70">+ {mensal.totais.minutosEstimados} minutos estimados</p>}
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <div>
               <p className="text-xs text-white/40">Top 5 artistas</p>
