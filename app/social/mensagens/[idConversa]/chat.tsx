@@ -352,7 +352,7 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
                 <span className="h-9 w-1 shrink-0 rounded-full bg-violet-400" />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-semibold text-violet-300">Respondendo a {respondendo.idAutor === euId ? "você" : outro.nome}</p>
-                  <p className="truncate text-sm text-white/70">{respondendo.texto}</p>
+                  <p className="truncate text-sm text-white/70">{respondendo.conteudo ? `${respondendo.conteudo.titulo} · ${respondendo.conteudo.artista}` : respondendo.texto}</p>
                 </div>
                 <button type="button" onClick={() => setRespondendo(null)} aria-label="Cancelar resposta" className="rounded-lg p-2 text-white/55 hover:bg-white/10 hover:text-white">
                   <IconeFechar className="h-4 w-4" />
