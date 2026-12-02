@@ -3,9 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { obterUsuarioLogado } from "@/lib/sessao";
-import { deixarDeSeguir, seguir, SeguirInvalidoError } from "@/lib/seguidores";
+import { deixarDeSeguir, seguir, SeguirInvalidoError, listarSeguindo, relacaoCom } from "@/lib/seguidores";
+import { listarMusicas, listarAlbuns } from "@/lib/catalogo";
 import {
-  enviarMensagem, limparConversa, marcarComoLida, MensagemInvalidaError, obterOuCriarConversa,
+  enviarMensagem, enviarConteudoCompartilhado, limparConversa, marcarComoLida, MensagemInvalidaError, obterOuCriarConversa,
 } from "@/lib/mensagens";
 import { marcarTodasLidas } from "@/lib/notificacoes";
 import type { ResultadoEnvio } from "@/lib/mensagens-tipos";
@@ -78,6 +79,72 @@ export async function enviarMensagemAction(idConversa: number, texto: string, id
     if (erro instanceof MensagemInvalidaError) return { ok: false, erro: erro.message };
     console.error("Falha ao enviar mensagem:", erro);
     return { ok: false, erro: "Não foi possível enviar. Tente novamente." };
+  }
+}
+
+
+export async function listarDestinatariosCompartilhamentoAction() {
+  const eu = await exigirUsuario();
+  return (await listarSeguindo(eu.idUsuario)).map((p) => ({
+    idUsuario: p.idUsuario,
+    username: p.username,
+    nome: p.nomeExibicao || p.username,
+    avatar: p.avatar,
+  }));
+}
+
+export async function buscarConteudosCompartilhamentoAction(termo: string) {
+  await exigirUsuario();
+  const q = typeof termo === "string" ? termo.trim().slice(0, 70) : "";
+  if (!q) return { musicas: [], albuns: [] };
+  const [musicas, albuns] = await Promise.all([
+    listarMusicas({ q, limite: 6 }),
+    listarAlbuns({ q, limite: 6 }),
+  ]);
+  return {
+    musicas: musicas.itens.map((m) => ({ id: m.idMusica, titulo: m.titulo, artista: m.artista, capa: m.capa, slug: m.slug })),
+    albuns: albuns.itens.map((a) => ({ id: a.idAlbum, titulo: a.titulo, artista: a.artista, capa: a.capa, slug: a.slug })),
+  };
+}
+
+export async function enviarConteudoConversaAction(
+  idConversa: number,
+  tipo: "musica" | "album",
+  idItem: number,
+): Promise<ResultadoEnvio> {
+  const eu = await exigirUsuario();
+  if (!Number.isInteger(idConversa) || idConversa <= 0 || !["musica", "album"].includes(tipo)) {
+    return { ok: false, erro: "Conteúdo inválido." };
+  }
+  try {
+    const mensagem = await enviarConteudoCompartilhado(eu.idUsuario, idConversa, tipo, idItem);
+    return { ok: true, mensagem };
+  } catch (erro) {
+    if (erro instanceof MensagemInvalidaError) return { ok: false, erro: erro.message };
+    console.error("Falha ao compartilhar conteúdo:", erro);
+    return { ok: false, erro: "Não foi possível compartilhar. Tente novamente." };
+  }
+}
+
+export async function compartilharConteudoAction(
+  tipo: "musica" | "album",
+  idItem: number,
+  idDestinatario: number,
+): Promise<{ ok: true; url: string } | { ok: false; erro: string }> {
+  const eu = await exigirUsuario();
+  if (!["musica", "album"].includes(tipo) || !Number.isInteger(idItem) || idItem <= 0 || !Number.isInteger(idDestinatario) || idDestinatario <= 0) {
+    return { ok: false, erro: "Compartilhamento inválido." };
+  }
+  try {
+    const relacao = await relacaoCom(eu.idUsuario, idDestinatario);
+    if (!relacao.seguindo) return { ok: false, erro: "Você só pode compartilhar com pessoas que segue." };
+    const idConversa = await obterOuCriarConversa(eu.idUsuario, idDestinatario);
+    await enviarConteudoCompartilhado(eu.idUsuario, idConversa, tipo, idItem);
+    return { ok: true, url: `/social/mensagens/${idConversa}` };
+  } catch (erro) {
+    if (erro instanceof MensagemInvalidaError) return { ok: false, erro: erro.message };
+    console.error("Falha ao compartilhar conteúdo:", erro);
+    return { ok: false, erro: "Não foi possível compartilhar. Tente novamente." };
   }
 }
 
