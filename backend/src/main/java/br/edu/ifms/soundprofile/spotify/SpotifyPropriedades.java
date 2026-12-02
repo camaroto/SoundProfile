@@ -7,6 +7,8 @@ public record SpotifyPropriedades(
         String clientId,
         String clientSecret,
         String tokenUri,
-        String apiBaseUrl
+        String apiBaseUrl,
+        String callbackUri,
+        String frontendUrl
 ) {
 }
