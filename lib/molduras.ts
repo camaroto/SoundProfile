@@ -10,6 +10,9 @@ export const MOLDURAS = [
   { id: "estrelas", nome: "Estrelas", descricao: "Uma colagem de estrelas coloridas em estilo adesivo.", cores: "from-blue-950 via-indigo-600 to-yellow-300" },
   { id: "gotica", nome: "Gótica", descricao: "Uma moldura de estética gótica com detalhes escuros.", cores: "from-zinc-950 via-purple-950 to-fuchsia-800" },
   { id: "japao", nome: "Japão", descricao: "Elementos tradicionais japoneses, lanternas, carpas e Monte Fuji.", cores: "from-red-800 via-slate-700 to-amber-300" },
+  { id: "espadas", nome: "Espadas", descricao: "Moldura animada com espadas.", cores: "from-slate-500 via-zinc-800 to-cyan-300" },
+  { id: "lula", nome: "Lula", descricao: "Moldura animada com tema de lula.", cores: "from-blue-950 via-cyan-700 to-violet-400" },
+  { id: "lunar", nome: "Lunar", descricao: "Moldura animada com tema lunar.", cores: "from-indigo-950 via-violet-800 to-slate-300" },
 ] as const;
 
 export type IdMoldura = (typeof MOLDURAS)[number]["id"];
