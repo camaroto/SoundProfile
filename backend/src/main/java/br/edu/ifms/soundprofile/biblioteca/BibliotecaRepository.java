@@ -104,6 +104,13 @@ public class BibliotecaRepository {
             .isPresent();
     }
 
+    public void removerMusica(long idUsuario, long idMusica) {
+        jdbc.sql("DELETE FROM bibliotecamusica WHERE idusuario = :idUsuario AND idmusica = :idMusica")
+            .param("idUsuario", idUsuario)
+            .param("idMusica", idMusica)
+            .update();
+    }
+
     public void atualizarStatusAlbumPeloProgresso(long idUsuario, long idMusica) {
         jdbc.sql("""
                 UPDATE bibliotecaalbum b
