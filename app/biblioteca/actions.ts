@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
-import { obterTokenSessao } from "@/lib/sessao";
+import { obterTokenSessao, exigirLogin } from "@/lib/sessao";
+import { query } from "@/lib/db";
 
 const STATUS_VALIDOS = ["QUERO_OUVIR", "OUVINDO", "JA_OUVI", "FAVORITO"] as const;
 type StatusBiblioteca = typeof STATUS_VALIDOS[number];
