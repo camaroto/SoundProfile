@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import { listarAlbuns, listarArtistas, listarMusicas } from "@/lib/catalogo";
 import { listarMembros } from "@/lib/comunidade";
 import { obterUsuarioLogado } from "@/lib/sessao";
-import { favoritosDoUsuario } from "@/lib/avaliacoes";
+import { albunsFavoritosPorIds } from "@/lib/avaliacoes";
 
 import FormBusca from "@/app/components/form-busca";
 import { card, botaoPequeno, CartaoAlbum, CartaoArtista, Capa, Container, EstadoVazio, LinhaMusica, TituloSecao } from "@/app/components/ui";
@@ -58,7 +58,7 @@ export default async function BuscarPage({ searchParams }: Props) {
   }
 
   const albuns = q ? await listarAlbuns({ q, limite: 8 }) : null;
-  const idsAlbunsFavoritos = new Set(usuario ? (await favoritosDoUsuario(usuario.idUsuario, 200)).filter((item) => item.tipo === "album").map((item) => item.slug) : []);
+  const idsAlbunsFavoritos = usuario && albuns ? await albunsFavoritosPorIds(usuario.idUsuario, albuns.itens.map((album) => album.idAlbum)) : new Set<number>();
   const jaNoCatalogo = new Set((musicas?.itens ?? []).map((m) => chave(m.titulo, m.artista)));
   const spotifyNovas = noSpotify.filter((m) => !jaNoCatalogo.has(chave(m.nome, m.artista)));
   const artistasNovos = artistasSpotify.filter((a) => !(artistas?.itens ?? []).some((local) => chave(local.nome, "") === chave(a.nome, "")));
@@ -123,7 +123,7 @@ export default async function BuscarPage({ searchParams }: Props) {
               <section>
                 <TituloSecao titulo="Álbuns" />
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                  {albuns!.itens.map((a) => <CartaoAlbum key={a.idAlbum} album={{ ...a, favorito: usuario ? idsAlbunsFavoritos.has(a.slug) : undefined }} />)}
+                  {albuns!.itens.map((a) => <CartaoAlbum key={a.idAlbum} album={{ ...a, favorito: usuario ? idsAlbunsFavoritos.has(a.idAlbum) : undefined }} />)}
                 </div>
                 <div className="mt-5 flex flex-wrap gap-3">
                   {artistas!.itens.map((artista) => (
