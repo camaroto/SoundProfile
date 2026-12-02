@@ -91,6 +91,13 @@ public class EstatisticasMusicaisService {
                         "reproducoes", rs.getLong("reproducoes"))).list();
     }
 
+    public Map<String, Object> mesPorUsername(String username, int ano, int mes) {
+        Long idUsuario = jdbc.sql("SELECT idusuario FROM usuario WHERE lower(username) = lower(:username)")
+                .param("username", username).query(Long.class).optional()
+                .orElseThrow(() -> new IllegalArgumentException("Perfil não encontrado."));
+        return mes(idUsuario, ano, mes);
+    }
+
     public Map<String, Object> mes(long idUsuario, int ano, int mes) {
         YearMonth periodo = YearMonth.of(ano, mes);
         var inicio = periodo.atDay(1).atStartOfDay().atZone(java.time.ZoneOffset.UTC).toInstant();
