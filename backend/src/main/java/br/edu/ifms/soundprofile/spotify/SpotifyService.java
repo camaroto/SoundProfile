@@ -15,6 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import br.edu.ifms.soundprofile.spotify.dto.SpotifyImportacaoDTO;
 import br.edu.ifms.soundprofile.spotify.dto.SpotifyMusicaDTO;
 import br.edu.ifms.soundprofile.spotify.dto.SpotifyMusicaImportadaDTO;
+import br.edu.ifms.soundprofile.spotify.dto.SpotifyAlbumDTO;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -331,6 +332,65 @@ public class SpotifyService {
                 album.spotifyId(), album.idArtista(), album.idAlbum());
         ultimasSincronizacoesAlbum.put(album.spotifyId(), agora);
         return total;
+    }
+
+    /** Pesquisa álbuns diretamente no Spotify, sem depender do catálogo local. */
+    public List<SpotifyAlbumDTO> pesquisarAlbuns(String consulta) {
+        if (consulta == null || consulta.isBlank()) return List.of();
+        JsonNode resposta = spotifyRestClient.get()
+                .uri(uriBuilder -> uriBuilder.path("/search")
+                        .queryParam("q", consulta.trim())
+                        .queryParam("type", "album")
+                        .queryParam("market", "BR")
+                        .queryParam("limit", 20)
+                        .build())
+                .headers(headers -> headers.setBearerAuth(tokenService.obterToken()))
+                .retrieve().body(JsonNode.class);
+        if (resposta == null || !resposta.path("albums").path("items").isArray()) return List.of();
+        List<SpotifyAlbumDTO> itens = new ArrayList<>();
+        for (JsonNode a : resposta.path("albums").path("items")) {
+            String id = a.path("id").asText();
+            String titulo = a.path("name").asText();
+            String artista = a.path("artists").path(0).path("name").asText("Artista desconhecido");
+            String capa = a.path("images").path(0).path("url").asText(null);
+            Integer ano = extrairAno(a.path("release_date").asText());
+            if (!id.isBlank() && !titulo.isBlank()) {
+                itens.add(new SpotifyAlbumDTO(id, titulo, artista, capa, ano, null, null));
+            }
+        }
+        return itens;
+    }
+
+    /** Importa o álbum escolhido e suas faixas para o catálogo local. */
+    @Transactional
+    public SpotifyAlbumDTO importarAlbum(String spotifyId) {
+        if (spotifyId == null || !spotifyId.matches("[A-Za-z0-9]{22}")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Álbum inválido.");
+        }
+        JsonNode album = spotifyRestClient.get().uri("/albums/{id}?market=BR", spotifyId)
+                .headers(headers -> headers.setBearerAuth(tokenService.obterToken()))
+                .retrieve().body(JsonNode.class);
+        if (album == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Álbum não encontrado.");
+        String titulo = album.path("name").asText();
+        JsonNode artista = album.path("artists").path(0);
+        String nomeArtista = artista.path("name").asText();
+        String artistaSpotifyId = artista.path("id").asText();
+        if (titulo.isBlank() || nomeArtista.isBlank() || artistaSpotifyId.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "O Spotify retornou dados incompletos do álbum.");
+        }
+        long idArtista = repository.salvarArtista(
+                criarSlug(nomeArtista, artistaSpotifyId, 80), nomeArtista, artistaSpotifyId);
+        String imagemArtista = artista.path("images").path(0).path("url").asText(null);
+        repository.atualizarImagemArtista(idArtista, imagemArtista);
+        long idAlbum = repository.salvarAlbum(
+                criarSlug(titulo, spotifyId, 80), titulo, idArtista,
+                extrairAno(album.path("release_date").asText()),
+                album.path("images").path(0).path("url").asText(null), spotifyId);
+        importarFaixasDoAlbum(spotifyId, idArtista, idAlbum);
+        return new SpotifyAlbumDTO(spotifyId, titulo, nomeArtista,
+                album.path("images").path(0).path("url").asText(null),
+                extrairAno(album.path("release_date").asText()), idAlbum,
+                repository.slugDoAlbum(spotifyId).orElse(null));
     }
 
     /** Busca artistas no Spotify para permitir encontrá-los antes de avaliar uma música. */
