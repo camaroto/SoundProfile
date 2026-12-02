@@ -36,7 +36,7 @@ export default async function ResumoMusicalGlobal({ username, mostrarArquivo }: 
     return null;
   }
 
-  const temDados = dados.totais.reproducoesRegistradas > 0;
+  const temDados = dados.totais.reproducoesRegistradas > 0 || dados.totais.minutosExatos > 0 || dados.totais.minutosEstimados > 0;
 
   return (
     <section className="mt-6 max-w-3xl rounded-2xl border border-violet-400/15 bg-violet-500/[0.045] p-4 sm:p-5">
