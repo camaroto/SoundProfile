@@ -8,6 +8,7 @@ export type MensagemDto = {
   idAutor: number;
   texto: string;
   enviadaEm: string; // ISO 8601
+  resposta?: { idMensagem: number; idAutor: number; texto: string } | null;
 };
 
 export type ResultadoEnvio = { ok: true; mensagem: MensagemDto } | { ok: false; erro: string };
