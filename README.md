@@ -1,66 +1,164 @@
 # SoundProfile
 
-Rede social para avaliar e compartilhar música. Next.js 16, React 19, TypeScript, Tailwind 4 e PostgreSQL.
+<p align="center">
+  <strong>Seu perfil musical. Sua identidade. Sua comunidade.</strong>
+</p>
 
-## Como rodar
+O **SoundProfile** é uma rede social dedicada à música. A proposta é transformar o gosto musical em parte da identidade de cada pessoa: descubra artistas, álbuns e músicas, registre o que você ouve, avalie seus favoritos e compartilhe tudo em um perfil personalizável.
 
-1. Instale o [Node.js](https://nodejs.org) (versão LTS) e o [PostgreSQL](https://www.postgresql.org/download/).
-2. Crie um banco vazio chamado `soundprofile` (pelo pgAdmin ou com `CREATE DATABASE soundprofile;`).
-3. Copie `.env.example` para `.env.local` e ajuste o usuário e a senha em `DATABASE_URL`.
-4. Instale e rode:
+Projeto acadêmico desenvolvido no curso de **Análise e Desenvolvimento de Sistemas (ADS) do IFMS – Campus Naviraí**.
+
+<p align="center">
+  <a href="https://soundprofile-nine.vercel.app/">Acessar o SoundProfile</a>
+</p>
+
+---
+
+## Visão geral
+
+No SoundProfile, cada usuário tem um espaço próprio para organizar sua vida musical e interagir com outras pessoas. A plataforma reúne catálogo musical, avaliações, biblioteca pessoal, estatísticas, personalização de perfil e recursos sociais.
+
+### Música e descoberta
+- Busca de artistas, álbuns e músicas.
+- Catálogo musical com informações de artistas, discografias e faixas.
+- Integração com o catálogo do Spotify para pesquisa e consulta de conteúdo.
+- Pré-visualizações de músicas quando disponíveis, incluindo previews do Deezer.
+- Páginas de artistas, álbuns e músicas com informações e avaliações da comunidade.
+
+### Biblioteca e avaliações
+- Biblioteca pessoal para organizar álbuns e músicas.
+- Marcação de álbuns e faixas como **Quero ouvir** ou **Já ouvi**.
+- Favoritos identificados por estrela.
+- Avaliações de artistas, álbuns e músicas, com notas e comentários.
+- Curtidas nas avaliações e médias da comunidade.
+
+### Perfis e estatísticas
+- Perfil público com foto, banner, biografia e informações do usuário.
+- Estatísticas musicais por período e visão geral do histórico.
+- Destaques de artistas e músicas mais ouvidos, além do total de minutos registrados.
+- Molduras animadas, balões e enfeites para personalizar a aparência do perfil.
+
+### Comunidade
+- Descoberta de membros, seguidores e seguindo.
+- Mensagens privadas entre usuários.
+- Envio e compartilhamento de músicas nas conversas.
+- Indicadores de mensagens não lidas, notificações e atividade de digitação.
+- Listas musicais compartilhadas.
+
+---
+
+## Tecnologias
+
+| Camada | Tecnologias |
+| --- | --- |
+| Frontend | Next.js 16, React 19, TypeScript |
+| Interface | Tailwind CSS 4 |
+| Backend | Java 21, Spring Boot 4 |
+| API | Spring Web MVC |
+| Persistência | PostgreSQL, Spring JDBC |
+| Migrações | Flyway |
+| Segurança | Spring Security, BCrypt e sessões por cookie |
+| Serviços externos | Spotify e Deezer |
+
+## Arquitetura
+
+O projeto é dividido em duas aplicações:
+
+- **Frontend**: aplicação Next.js responsável pelas páginas, componentes e experiência do usuário.
+- **Backend**: API REST em Spring Boot responsável pelas operações de negócio, autenticação, acesso ao banco de dados e integrações.
+
+O banco de dados PostgreSQL é hospedado no Neon. O frontend está publicado na Vercel e a API está hospedada no Render.
+
+## Acessar o projeto
+
+- **Aplicação:** https://soundprofile-nine.vercel.app/
+- **API:** https://soundprofile-api.onrender.com
+
+> A API pode levar alguns instantes para responder após um período sem uso, dependendo do plano de hospedagem.
+
+---
+
+## Executar localmente
+
+### Pré-requisitos
+
+- Node.js compatível com Next.js 16.
+- Java 21.
+- Maven.
+- PostgreSQL acessível.
+- Credenciais necessárias para os serviços externos que forem utilizados.
+
+### 1. Clonar o repositório
+
+```bash
+git clone https://github.com/camaroto/SoundProfile.git
+cd SoundProfile
+```
+
+### 2. Configurar o frontend
+
+Crie um arquivo `.env.local` na raiz do projeto e configure as variáveis de ambiente necessárias para a aplicação, incluindo a URL de conexão com o banco e o endereço da API.
+
+Instale as dependências e inicie o ambiente de desenvolvimento:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Abra http://localhost:3000. As tabelas (`Usuario`, `Perfil`, `Sessao`, `Imagem`) são criadas automaticamente na primeira vez que o banco é usado. Se você já tinha um banco da versão anterior, ele é atualizado sozinho, sem perder dados.
+A aplicação ficará disponível em http://localhost:3000.
 
-## Funcionalidades prontas
+### 3. Configurar o backend
 
-- **Cadastro** (`/cadastro`) e **login** (`/login`, aceita username ou e-mail), com senha em BCrypt e sessão por cookie.
-- **Catálogo**: artistas, álbuns e músicas, com busca (`/buscar`), listagem (`/musica`) e **gêneros** (`/generos`, `/generos/rock`...). Álbuns e músicas herdam os gêneros do artista.
-- **Avaliações** de artistas, álbuns e músicas: nota de 0,5 a 5 e comentário opcional. Uma avaliação por usuário e por item (avaliar de novo edita). A **média da comunidade** só aparece com 3 ou mais avaliações; a nota do próprio usuário é mostrada separada.
-- **Curtidas** em avaliações, **favoritos** e moderação (o administrador remove qualquer avaliação).
-- **Perfil** (`/perfil/username`) com abas: visão geral, avaliações, estatísticas (gráficos por período: 7 dias, 30 dias, histórico) e rankings e favoritos. Edição de foto, banner, nome, localização e biografia em `/perfil/editar`. Foto e banner aceitam JPG, PNG, WebP e **GIF animado** (até 2 MB, no máximo 150 quadros).
-- `/perfil/exemplo`: perfil de demonstração com dados fictícios (marcado como tal).
-- **Moldura do perfil** (em *Editar perfil*): moldura animada Kraken ou Sakura ao redor do banner e da foto (telas a partir de 768 px) e um balão de fala em pixel art no canto da foto. Os ids permitidos ficam em `lib/molduras.ts`; as colunas `Perfil.moldura` e `Perfil.balao` são criadas sozinhas.
-- **Social** (`/social`, só para quem está logado):
-  - **Seguir**: pesquisar membros e seguir ou deixar de seguir, sem precisar de aprovação. O botão aparece em cada perfil (Seguir, Seguir de volta, Seguindo) e há abas Seguindo, Seguidores e Descobrir.
-  - **Mensagens privadas** (`/social/mensagens`): conversas salvas no banco, lista lateral com busca e não lidas, emojis, estado de envio, "carregar anteriores" e "apagar conversa" só da sua lista. Ao abrir o perfil de quem você conversa, o painel mostra bio, favoritos, gêneros e avaliações recentes.
-  - **Notificações** (`/social/notificacoes`): novos seguidores e mensagens não lidas. O menu tem o ícone de chat (mensagens não lidas) e um sino que abre a lista das últimas notificações.
-  - A atualização do chat é por consulta a cada 4 s (funciona na Vercel). Não há WebSocket.
+Configure as variáveis de ambiente do Spring Boot para conexão com o PostgreSQL e para os serviços utilizados pela API.
 
-## Primeiro acesso: criar o administrador
+Entre na pasta do backend:
 
-O catálogo começa vazio. Quem cadastra o conteúdo é o administrador (`/admin`).
+```bash
+cd backend
+```
 
-1. Crie uma conta normalmente em `/cadastro`.
-2. No banco (Editor SQL do Neon, pgAdmin ou extensão do VS Code), rode, trocando pelo seu username:
-   ```sql
-   UPDATE Usuario SET role = 'admin' WHERE username = 'seu_usuario';
-   ```
-3. Entre de novo. O link **Admin** aparece no menu. Cadastre primeiro o artista, depois os álbuns e as músicas.
+Execute a aplicação com Maven:
 
-## Banco de dados
+```bash
+./mvnw spring-boot:run
+```
 
-As tabelas são criadas e atualizadas sozinhas na primeira vez que o banco é usado (`CREATE TABLE IF NOT EXISTS` e `ALTER TABLE ... IF NOT EXISTS` em `lib/db.ts`). Não há migração manual. Novidades desta versão: `Seguidor`, `Conversa`, `ParticipanteConversa`, `Mensagem`, `Notificacao` (todas só acrescentam tabelas; nada existente é alterado) e as anteriores: `Genero`, `Artista`, `Album`, `Musica`, `ArtistaGenero`, `Avaliacao`, `CurtidaAvaliacao` e `Favorito`.
+No Windows, caso o Maven Wrapper esteja disponível, utilize:
 
-As colunas `spotifyId` já existem em `Artista`, `Album` e `Musica` para a futura integração com o Spotify preencher as mesmas tabelas.
+```powershell
+.\mvnw.cmd spring-boot:run
+```
 
-## Ainda não implementado
+A API utiliza a porta **8080** por padrão. As migrações do banco são gerenciadas pelo Flyway durante a inicialização do backend.
 
-- Integração com o Spotify (login, catálogo e "mais ouvidos"). Veja as restrições da API em 2026: app em modo de desenvolvimento exige Premium na conta dona e limita a 5 usuários.
-- Listas musicais, denúncias, temas, loja, SoundCoins e inventário (próximas etapas da expansão).
+> Não compartilhe arquivos `.env`, senhas, tokens ou credenciais. Configure os segredos diretamente no ambiente local ou no painel da plataforma de hospedagem.
 
-## Estrutura
+---
 
-- `app/`: páginas e componentes (Next.js App Router)
-- `lib/db.ts`: conexão com o PostgreSQL e criação das tabelas
-- `lib/usuarios.ts`, `lib/perfis.ts`, `lib/imagens.ts`, `lib/sessao.ts`: acesso aos dados (todo SQL fica em `lib/`)
-- `lib/validacao.ts`: regras de validação dos formulários
+## Estrutura do repositório
 
-## Acesso de outras máquinas
+```
+SoundProfile/
+├── app/          # Páginas e rotas da aplicação Next.js
+├── components/   # Componentes da interface
+├── lib/          # Serviços e utilitários do frontend
+├── public/       # Imagens, molduras e arquivos públicos
+└── backend/      # API Java com Spring Boot
+    └── src/
+        └── main/
+            └── resources/
+                └── db/migration/  # Migrações SQL do Flyway
+```
 
-Os usuários acessam o site, não o banco. Na mesma rede: `npm run dev -- -H 0.0.0.0` e abrir `http://IP-DO-SEU-PC:3000`.
-Não exponha a porta 5432 do PostgreSQL na internet.
+---
+
+## Desenvolvimento
+
+O projeto está em desenvolvimento contínuo. Funcionalidades, correções e melhorias são adicionadas conforme a evolução da plataforma.
+
+Contribuições, sugestões e relatos de problemas são bem-vindos por meio das ferramentas do GitHub.
+
+## Autoria
+
+Desenvolvido por **André Ângelo de Lima Almeida** e **Gustavo Camaroto de Freitas**, como projeto do curso de Análise e Desenvolvimento de Sistemas do **Instituto Federal de Mato Grosso do Sul (IFMS)** – Campus Naviraí.
