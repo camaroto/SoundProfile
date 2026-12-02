@@ -28,6 +28,23 @@ public class BibliotecaService {
         return repository.listar(idUsuario, filtro);
     }
 
+    public List<BibliotecaRepository.MusicaBiblioteca> listarMusicas(long idUsuario, long idAlbum) {
+        if (idAlbum <= 0) throw new ErroNegocio(HttpStatus.BAD_REQUEST, "Álbum inválido.");
+        return repository.listarMusicas(idUsuario, idAlbum);
+    }
+
+    @Transactional
+    public void salvarStatusMusica(long idUsuario, long idMusica, String status) {
+        String valor = status == null ? "" : status.trim().toUpperCase();
+        if (!Set.of("QUERO_OUVIR", "JA_OUVI").contains(valor)) {
+            throw new ErroNegocio(HttpStatus.BAD_REQUEST, "Selecione uma situação válida para a música.");
+        }
+        if (idMusica <= 0 || !repository.salvarStatusMusica(idUsuario, idMusica, valor)) {
+            throw new ErroNegocio(HttpStatus.NOT_FOUND, "Adicione o álbum à biblioteca antes de marcar suas músicas.");
+        }
+        repository.atualizarStatusAlbumPeloProgresso(idUsuario, idMusica);
+    }
+
     @Transactional
     public void salvarStatus(long idUsuario, long idAlbum, String status) {
         String valor = status == null ? "" : status.trim().toUpperCase();
