@@ -99,7 +99,7 @@ public class EstatisticasMusicaisService {
         Map<String, Object> totais = jdbc.sql("""
                 SELECT COALESCE(SUM(ouvido_ms) FILTER (WHERE precisao_duracao = 'exata'), 0) / 60000 AS minutos_exatos,
                        COALESCE(SUM(ouvido_ms) FILTER (WHERE precisao_duracao = 'estimada'), 0) / 60000 AS minutos_estimados,
-                       COUNT(*) AS reproducoes
+                       COUNT(*) FILTER (WHERE origem_registro <> 'player') AS reproducoes
                 FROM reproducaomusical
                 WHERE idusuario = :usuario AND datareproducao >= :inicio AND datareproducao < :fim
                 """).param("usuario", idUsuario).param("inicio", inicio).param("fim", fim)
