@@ -76,7 +76,7 @@ export async function listarNotificacoes(idUsuario: number, limite = 50): Promis
        LEFT JOIN Album al ON al.idAlbum = av.idAlbum
        LEFT JOIN Artista ar ON ar.idArtista = av.idArtista
        LEFT JOIN Musica mu ON mu.idMusica = av.idMusica
-      WHERE n.idUsuario = $1 AND n.tipo IN ('novo_seguidor', 'resposta_avaliacao')
+      WHERE n.idUsuario = $1 AND n.tipo IN ('novo_seguidor', 'resposta_avaliacao', 'avaliacao_perfil')
       ORDER BY n.criadaEm DESC, n.idNotificacao DESC LIMIT $2`,
     [idUsuario, limite],
   );
