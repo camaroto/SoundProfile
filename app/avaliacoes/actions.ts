@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { obterUsuarioLogado } from "@/lib/sessao";
 import { query } from "@/lib/db";
+import { criarNotificacao } from "@/lib/notificacoes";
 import { COLUNA, ehTipo, ROTA, type TipoItem } from "@/lib/constantes";
 import {
   alternarCurtida, alternarFavorito, AvaliacaoInvalidaError, removerAvaliacao, salvarAvaliacao, validarNota,
@@ -73,16 +74,21 @@ export async function responderAvaliacaoAction(formData: FormData): Promise<void
   const resposta = String(formData.get("resposta") ?? "").trim();
   if (!item || !Number.isInteger(idAvaliacao) || idAvaliacao <= 0 || resposta.length < 1 || resposta.length > 1000) return;
 
-  const existe = await query(
-    `SELECT 1 FROM Avaliacao WHERE idAvaliacao = $1 AND ${COLUNA[item.tipo]} = $2`,
+  const avaliacao = await query<{ idusuario: number }>(
+    `SELECT idUsuario FROM Avaliacao WHERE idAvaliacao = $1 AND ${COLUNA[item.tipo]} = $2`,
     [idAvaliacao, item.idItem],
   );
-  if (existe.length === 0) return;
+  if (avaliacao.length === 0) return;
 
   await query(
     "INSERT INTO RespostaAvaliacao (idAvaliacao, idUsuario, resposta) VALUES ($1, $2, $3)",
     [idAvaliacao, usuario.idUsuario, resposta],
   );
+
+  // A pessoa que publicou a avaliação recebe um aviso quando outra pessoa responde.
+  if (avaliacao[0].idusuario !== usuario.idUsuario) {
+    await criarNotificacao(avaliacao[0].idusuario, "resposta_avaliacao", usuario.idUsuario, idAvaliacao);
+  }
   await atualizarPagina(item.tipo, item.idItem);
 }
 
