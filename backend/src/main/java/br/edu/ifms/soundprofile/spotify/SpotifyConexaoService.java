@@ -204,7 +204,7 @@ public class SpotifyConexaoService {
                              nomeartista, datareproducao, duracao_ms, ouvido_ms,
                              precisao_duracao, origem_registro)
                         VALUES (:usuario, 'spotify', :chave, :faixa, :nome, :artista,
-                                :data, :duracao, :ouvido, 'exata', 'player')
+                                :data, :duracao, :ouvido, 'estimada', 'player')
                         ON CONFLICT (idusuario, plataforma, chave_evento) DO NOTHING
                         """)
                         .param("usuario", idUsuario).param("chave", chave)
