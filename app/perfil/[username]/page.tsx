@@ -60,7 +60,8 @@ export default async function PerfilPage({ params, searchParams }: Props) {
         <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:60px_60px] opacity-30" />
       </div>
 
-      {ehDono && <SincronizadorMusical />}\n      <div className="relative mx-auto max-w-[1440px] px-4 pb-20 pt-6 sm:px-6 lg:px-10">
+      {ehDono && <SincronizadorMusical />}
+      <div className="relative mx-auto max-w-[1440px] px-4 pb-20 pt-6 sm:px-6 lg:px-10">
         <section className="relative isolate">
           {/* Com moldura (telas a partir de 768 px): banner e foto ficam dentro do palco da moldura */}
           {perfil.moldura && (
@@ -183,7 +184,8 @@ export default async function PerfilPage({ params, searchParams }: Props) {
                   {perfil.localizacao && <span>{perfil.localizacao}</span>}
                   <span>Membro desde {membroDesde}</span>
                 </div>
-                <ResumoMusicalGlobal username={perfil.username} />\n                {(ehDono || perfil.bibliotecaPublica) && (
+                <ResumoMusicalGlobal username={perfil.username} />
+                {(ehDono || perfil.bibliotecaPublica) && (
                   <Link
                     href={ehDono ? "/biblioteca" : `/perfil/${perfil.username}/biblioteca`}
                     className="mt-4 inline-flex items-center gap-2 rounded-lg border border-violet-400/25 bg-violet-500/10 px-4 py-2.5 text-sm font-medium text-violet-200 transition hover:border-violet-300/50 hover:bg-violet-500/20"
