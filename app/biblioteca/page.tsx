@@ -5,8 +5,7 @@ import { api } from "@/lib/api";
 import { exigirLogin, obterTokenSessao } from "@/lib/sessao";
 import { query as dbQuery } from "@/lib/db";
 import { alterarPrivacidadeBibliotecaAction } from "./actions";
-import { favoritarAction } from "@/app/avaliacoes/actions";
-import SeletorStatusBiblioteca from "./seletor-status";
+import AlbumPastaBiblioteca from "./album-pasta";
 import AdicionarAlbumBiblioteca from "./adicionar-album";
 
 export const metadata: Metadata = { title: "Minha biblioteca | SoundProfile" };
@@ -111,41 +110,7 @@ export default async function BibliotecaPage({ searchParams }: { searchParams: P
         ) : (
           <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {albuns.map((album) => (
-              <li key={album.idAlbum} className="group min-w-0 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-3 transition hover:-translate-y-1 hover:border-violet-400/30 hover:bg-white/[0.045]">
-                <Link href={`/album/${album.slug}`} className="block">
-                  <div className="aspect-square overflow-hidden rounded-xl bg-gradient-to-br from-violet-950 to-neutral-900">
-                    {album.capa ? (
-                      <img src={album.capa} alt={`Capa de ${album.titulo}`} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                    ) : (
-                      <div className="flex h-full items-center justify-center text-4xl text-violet-300/60">♫</div>
-                    )}
-                  </div>
-                  <p className="mt-3 truncate text-sm font-semibold group-hover:text-violet-300">{album.titulo}</p>
-                  <p className="mt-1 truncate text-xs text-white/45">{album.artista}{album.ano ? ` · ${album.ano}` : ""}</p>
-                </Link>
-
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center rounded-full bg-violet-500/10 px-2.5 py-1 text-[11px] text-violet-300">{NOMES[album.status]}</span>
-                  <form action={favoritarAction}>
-                    <input type="hidden" name="tipo" value="album" />
-                    <input type="hidden" name="idItem" value={album.idAlbum} />
-                    <button
-                      type="submit"
-                      aria-label={album.favorito ? `Desfavoritar ${album.titulo}` : `Favoritar ${album.titulo}`}
-                      aria-pressed={album.favorito}
-                      title={album.favorito ? "Desfavoritar" : "Adicionar aos favoritos"}
-                      className={`rounded-lg p-1.5 text-2xl leading-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${album.favorito ? "text-amber-300" : "text-white/30 hover:text-amber-200"}`}
-                    >
-                      <span aria-hidden="true">★</span>
-                    </button>
-                  </form>
-
-                </div>
-
-                <div className="mt-3 flex gap-1.5">
-                  <SeletorStatusBiblioteca idAlbum={album.idAlbum} statusInicial={album.status} titulo={album.titulo} />
-                </div>
-              </li>
+              <AlbumPastaBiblioteca key={album.idAlbum} album={album} />
             ))}
             {filtro !== "FAVORITO" && <AdicionarAlbumBiblioteca statusInicial={statusInicial} />}
           </ul>
