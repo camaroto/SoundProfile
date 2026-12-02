@@ -28,6 +28,11 @@ public class EstatisticasMusicaisController {
         return estatisticas.globalPorUsername(username);
     }
 
+    @GetMapping("/publico/{username}/{ano}/{mes}")
+    public Map<String, Object> mesPublico(@PathVariable String username, @PathVariable int ano, @PathVariable int mes) {
+        return estatisticas.mesPorUsername(username, ano, mes);
+    }
+
     @GetMapping("/global")
     public Map<String, Object> global() {
         return estatisticas.global(UsuarioAtual.exigir().idUsuario());
