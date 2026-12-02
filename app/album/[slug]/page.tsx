@@ -8,7 +8,7 @@ import { obterUsuarioLogado } from "@/lib/sessao";
 import { ColunaAvaliacao, SecaoAvaliacoes } from "@/app/components/avaliacoes";
 import { card, ChipsGenero, Container, EstadoVazio, HeroItem, LinhaMusica, MediaDestaque, TituloSecao } from "@/app/components/ui";
 import FormAlbumBiblioteca from "@/app/biblioteca/form-album";
-import CompartilharAlbum from "./compartilhar-album";
+import CompartilharItem from "@/app/components/social/compartilhar-item";
 import { listarSeguidores } from "@/lib/seguidores";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -55,7 +55,7 @@ export default async function AlbumPage({ params }: Props) {
           {usuario && (
             <>
               <FormAlbumBiblioteca idAlbum={album.idAlbum} compacto favorito={dados.favorito} />
-              <CompartilharAlbum slug={album.slug} titulo={album.titulo} artista={album.artista} seguidores={seguidores} />
+              <CompartilharItem tipo="album" slug={album.slug} titulo={album.titulo} subtitulo={album.artista} seguidores={seguidores} />
             </>
           )}
         </div>
