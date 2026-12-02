@@ -64,6 +64,7 @@ export async function importarAlbumSpotifyAction(spotifyId: string): Promise<{ i
 
 export async function listarMusicasBibliotecaAction(idAlbum: number): Promise<MusicaDaBiblioteca[]> {
   const token = await tokenObrigatorio();
+  await api<number>(`/api/spotify/albuns/${idAlbum}/faixas/sincronizar`, { method: "POST" }).catch(() => 0);
   return api<MusicaDaBiblioteca[]>(`/api/biblioteca/albuns/${idAlbum}/musicas`, {
     headers: { Authorization: `Bearer ${token}` },
   });
