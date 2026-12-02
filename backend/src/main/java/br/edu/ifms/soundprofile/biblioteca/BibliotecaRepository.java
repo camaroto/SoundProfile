@@ -80,9 +80,12 @@ public class BibliotecaRepository {
                 """)
             .param("idUsuario", idUsuario)
             .param("idAlbum", idAlbum)
-            .query((rs, n) -> new MusicaBiblioteca(
-                rs.getLong("idmusica"), rs.getString("slug"), rs.getString("titulo"),
-                (Integer) rs.getObject("faixa"), rs.getString("status")))
+            .query((rs, n) -> {
+                Number faixa = (Number) rs.getObject("faixa");
+                return new MusicaBiblioteca(
+                    rs.getLong("idmusica"), rs.getString("slug"), rs.getString("titulo"),
+                    faixa == null ? null : faixa.intValue(), rs.getString("status"));
+            })
             .list();
     }
 
