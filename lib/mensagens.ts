@@ -19,11 +19,12 @@ export function normalizarTexto(bruto: string): string {
   return limpo.trim();
 }
 
-const paraDto = (x: { idmensagem: number; idautor: number; texto: string; enviadaem: Date }): MensagemDto => ({
+const paraDto = (x: { idmensagem: number; idautor: number; texto: string; enviadaem: Date; respostaid?: number | null; respostaautor?: number | null; respostatexto?: string | null }): MensagemDto => ({
   idMensagem: x.idmensagem,
   idAutor: x.idautor,
   texto: x.texto,
   enviadaEm: x.enviadaem.toISOString(),
+  resposta: x.respostaid ? { idMensagem: x.respostaid, idAutor: x.respostaautor!, texto: x.respostatexto! } : null,
 });
 
 export type ConversaAberta = {
@@ -138,12 +139,14 @@ export async function listarMensagens(
   o: { depois?: number; antes?: number; limite?: number } = {},
 ): Promise<{ mensagens: MensagemDto[]; temMais: boolean }> {
   const limite = Math.min(Math.max(o.limite ?? 50, 1), 100);
-  type Linha = { idmensagem: number; idautor: number; texto: string; enviadaem: Date };
+  type Linha = { idmensagem: number; idautor: number; texto: string; enviadaem: Date; respostaid: number | null; respostaautor: number | null; respostatexto: string | null };
 
   if (o.depois !== undefined) {
     const l = await query<Linha>(
-      `SELECT m.idMensagem, m.idAutor, m.texto, m.enviadaEm
+      `SELECT m.idMensagem, m.idAutor, m.texto, m.enviadaEm,
+              r.idMensagem AS respostaId, r.idAutor AS respostaAutor, r.texto AS respostaTexto
          FROM Mensagem m JOIN ParticipanteConversa pc ON pc.idConversa = m.idConversa AND pc.idUsuario = $1
+         LEFT JOIN Mensagem r ON r.idMensagem = m.idMensagemRespondida
         WHERE m.idConversa = $2 AND m.idMensagem > GREATEST(pc.limpaAte, $3::int)
         ORDER BY m.idMensagem ASC LIMIT $4`,
       [eu, idConversa, o.depois, limite],
@@ -152,8 +155,10 @@ export async function listarMensagens(
   }
 
   const l = await query<Linha>(
-    `SELECT m.idMensagem, m.idAutor, m.texto, m.enviadaEm
+    `SELECT m.idMensagem, m.idAutor, m.texto, m.enviadaEm,
+            r.idMensagem AS respostaId, r.idAutor AS respostaAutor, r.texto AS respostaTexto
        FROM Mensagem m JOIN ParticipanteConversa pc ON pc.idConversa = m.idConversa AND pc.idUsuario = $1
+       LEFT JOIN Mensagem r ON r.idMensagem = m.idMensagemRespondida
       WHERE m.idConversa = $2 AND m.idMensagem > pc.limpaAte AND ($3::int IS NULL OR m.idMensagem < $3)
       ORDER BY m.idMensagem DESC LIMIT $4`,
     [eu, idConversa, o.antes ?? null, limite + 1],
@@ -162,7 +167,7 @@ export async function listarMensagens(
   return { mensagens: l.slice(0, limite).reverse().map(paraDto), temMais };
 }
 
-export async function enviarMensagem(eu: number, idConversa: number, textoBruto: string): Promise<MensagemDto> {
+export async function enviarMensagem(eu: number, idConversa: number, textoBruto: string, idMensagemRespondida?: number | null): Promise<MensagemDto> {
   const texto = normalizarTexto(textoBruto);
   if (!texto) throw new MensagemInvalidaError("Escreva uma mensagem antes de enviar.");
   if (Array.from(texto).length > MAX_TEXTO_MENSAGEM) {
@@ -181,9 +186,19 @@ export async function enviarMensagem(eu: number, idConversa: number, textoBruto:
     throw new MensagemInvalidaError("Você está enviando mensagens rápido demais. Aguarde um instante.");
   }
 
-  const [nova] = await query<{ idmensagem: number; idautor: number; texto: string; enviadaem: Date }>(
-    "INSERT INTO Mensagem (idConversa, idAutor, texto) VALUES ($1, $2, $3) RETURNING idMensagem, idAutor, texto, enviadaEm",
-    [idConversa, eu, texto],
+  if (idMensagemRespondida != null) {
+    const original = await query("SELECT 1 FROM Mensagem WHERE idMensagem = $1 AND idConversa = $2", [idMensagemRespondida, idConversa]);
+    if (original.length === 0) throw new MensagemInvalidaError("A mensagem respondida não existe mais.");
+  }
+
+  const [nova] = await query<{ idmensagem: number; idautor: number; texto: string; enviadaem: Date; respostaid: number | null; respostaautor: number | null; respostatexto: string | null }>(
+    `INSERT INTO Mensagem (idConversa, idAutor, texto, idMensagemRespondida)
+     VALUES ($1, $2, $3, $4)
+     RETURNING idMensagem, idAutor, texto, enviadaEm,
+       (SELECT idMensagem FROM Mensagem WHERE idMensagem = $4) AS respostaId,
+       (SELECT idAutor FROM Mensagem WHERE idMensagem = $4) AS respostaAutor,
+       (SELECT texto FROM Mensagem WHERE idMensagem = $4) AS respostaTexto`,
+    [idConversa, eu, texto, idMensagemRespondida ?? null],
   );
   // Quem envia já "leu" a própria mensagem.
   await query(
