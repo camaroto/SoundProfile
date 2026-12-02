@@ -62,7 +62,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/spotify/conectar/**").authenticated()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/perfis/**",
-                                "/api/imagens/**",
+                                "/api/imagens/**",\n                                "/api/estatisticas-musicais/publico/**",
                                 "/api/spotify/**",
                                 "/api/preview")
                         .permitAll()
