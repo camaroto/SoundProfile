@@ -64,7 +64,7 @@ export default async function NotificacoesPage() {
                       <Avatar src={a.avatar} nome={nome} className="h-11 w-11" />
                       <span className="min-w-0">
                         <span className="block truncate text-xs font-medium text-violet-300">@{a.username}</span>
-                        <span className="block text-sm"><strong className="font-semibold">{nome}</strong> {a.tipo === "resposta_avaliacao" ? "respondeu sua avaliação." : "começou a seguir você."}</span>
+                        <span className="block text-sm"><strong className="font-semibold">{nome}</strong> {a.tipo === "resposta_avaliacao" ? "respondeu sua avaliação." : a.tipo === "avaliacao_perfil" ? "avaliou seu perfil." : "começou a seguir você."}</span>
                         <time dateTime={a.criadaEm.toISOString()} className="text-xs text-white/40">{formatarDataHora(a.criadaEm)}</time>
                       </span>
                     </Link>
