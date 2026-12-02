@@ -65,13 +65,14 @@ export async function iniciarConversaAction(formData: FormData): Promise<void> {
 
 // Chamada pelo chat aberto. Não faz revalidatePath de propósito: a tela de conversa
 // atualiza sozinha e não precisa recarregar a cada mensagem.
-export async function enviarMensagemAction(idConversa: number, texto: string): Promise<ResultadoEnvio> {
+export async function enviarMensagemAction(idConversa: number, texto: string, idMensagemRespondida?: number | null): Promise<ResultadoEnvio> {
   const eu = await exigirUsuario();
   if (!Number.isInteger(idConversa) || idConversa <= 0 || typeof texto !== "string") {
     return { ok: false, erro: "Mensagem inválida." };
   }
   try {
-    const mensagem = await enviarMensagem(eu.idUsuario, idConversa, texto);
+    if (idMensagemRespondida != null && (!Number.isInteger(idMensagemRespondida) || idMensagemRespondida <= 0)) return { ok: false, erro: "Resposta inválida." };
+    const mensagem = await enviarMensagem(eu.idUsuario, idConversa, texto, idMensagemRespondida);
     return { ok: true, mensagem };
   } catch (erro) {
     if (erro instanceof MensagemInvalidaError) return { ok: false, erro: erro.message };
