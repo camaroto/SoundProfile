@@ -431,8 +431,7 @@ public class SpotifyService {
         }
         long idArtista = repository.salvarArtista(
                 criarSlug(nomeArtista, artistaSpotifyId, 80), nomeArtista, artistaSpotifyId);
-        String imagemArtista = artista.path("images").path(0).path("url").asText(null);
-        repository.atualizarImagemArtista(idArtista, imagemArtista);
+        enriquecerArtista(idArtista, artistaSpotifyId, nomeArtista, null);
         long idAlbum = repository.salvarAlbum(
                 criarSlug(titulo, spotifyId, 80), titulo, idArtista,
                 extrairAno(album.path("release_date").asText()),
