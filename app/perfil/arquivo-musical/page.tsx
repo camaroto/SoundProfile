@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
-import { exigirLogin, obterTokenSessao } from "@/lib/sessao";
+import { exigirLogin, obterTokenSessao } from "@/lib/sessao";\nimport ImportarHistoricoYoutube from "./importar-youtube";
 
 type Mes = {
   ano: number;
@@ -40,7 +40,7 @@ export default async function ArquivoMusicalPage() {
           Cada mês guarda um retrato do que você ouviu em todas as plataformas conectadas.
         </p>
 
-        {erro ? (
+        <div className="mt-8"><ImportarHistoricoYoutube /></div>\n        {erro ? (
           <div className="mt-8 rounded-2xl border border-red-400/20 bg-red-400/5 p-5 text-sm text-red-200">
             Não foi possível carregar seu histórico agora. Tente novamente mais tarde.
           </div>
