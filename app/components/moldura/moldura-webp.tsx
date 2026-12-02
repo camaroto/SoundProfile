@@ -1,7 +1,7 @@
 import espadas from "./moldura-espadas-animada.webp";
 import lula from "./moldura-lula-animada.webp";
 import lunar from "./moldura-lunar-animada.webp";
-import type { IdBalao, IdMoldura } from "@/lib/molduras";
+import type { IdMoldura } from "@/lib/molduras";
 
 const W = 2172;
 const H = 724;
