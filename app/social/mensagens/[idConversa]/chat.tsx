@@ -51,6 +51,7 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
   const [erroAnteriores, setErroAnteriores] = useState(false);
   const [semConexao, setSemConexao] = useState(false);
   const [texto, setTexto] = useState("");
+  const [outroDigitando, setOutroDigitando] = useState(false);
   const [emojis, setEmojis] = useState(false);
   const [painelAberto, setPainelAberto] = useState(false);
   const [respondendo, setRespondendo] = useState<MensagemDto | null>(null);
@@ -112,6 +113,61 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
       document.removeEventListener("visibilitychange", aoVoltar);
     };
   }, [idConversa, euId]);
+
+  // Sinaliza quando estou digitando e consulta o estado da outra pessoa.
+  useEffect(() => {
+    let ativo = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const enviarEstado = async () => {
+      try {
+        await fetch("/api/social/digitando", {
+          method: texto.trim() ? "POST" : "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idConversa }),
+          keepalive: true,
+        });
+      } catch { /* O indicador é auxiliar; a conversa continua funcionando. */ }
+    };
+    if (texto.trim()) timer = setTimeout(() => void enviarEstado(), 250);
+    else void enviarEstado();
+    return () => { ativo = false; if (timer) clearTimeout(timer); };
+  }, [texto, idConversa]);
+
+  useEffect(() => {
+    if (!texto.trim()) return;
+    const timer = setInterval(() => {
+      void fetch("/api/social/digitando", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idConversa }),
+      }).catch(() => {});
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [texto, idConversa]);
+
+  useEffect(() => {
+    let ativo = true;
+    const buscarDigitando = async () => {
+      try {
+        const r = await fetch("/api/social/digitando", { cache: "no-store" });
+        if (!r.ok) return;
+        const dados = await r.json() as { conversas: number[] };
+        if (ativo) setOutroDigitando(dados.conversas.includes(idConversa));
+      } catch { /* Mantém o último estado conhecido. */ }
+    };
+    void buscarDigitando();
+    const timer = setInterval(buscarDigitando, 1800);
+    return () => { ativo = false; clearInterval(timer); };
+  }, [idConversa]);
+
+  useEffect(() => () => {
+    void fetch("/api/social/digitando", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idConversa }),
+      keepalive: true,
+    }).catch(() => {});
+  }, [idConversa]);
 
   // Esc fecha o painel de perfil.
   useEffect(() => {
@@ -357,6 +413,16 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
                 <button type="button" onClick={() => setRespondendo(null)} aria-label="Cancelar resposta" className="rounded-lg p-2 text-white/55 hover:bg-white/10 hover:text-white">
                   <IconeFechar className="h-4 w-4" />
                 </button>
+              </div>
+            )}
+            {outroDigitando && (
+              <div role="status" aria-live="polite" className="mb-2 flex items-center gap-2 px-2 text-xs font-medium text-emerald-400">
+                <span className="flex items-center gap-1" aria-hidden="true">
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-emerald-400 [animation-delay:-0.3s]" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-emerald-400 [animation-delay:-0.15s]" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-emerald-400" />
+                </span>
+                {outro.nome} está digitando...
               </div>
             )}
             <div className="flex items-end gap-2">
