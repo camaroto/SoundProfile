@@ -2,15 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { compartilharConteudoAction, listarDestinatariosCompartilhamentoAction } from "@/app/social/actions";
+import { compartilharConteudoAction, compartilharMusicaSpotifyAction, listarDestinatariosCompartilhamentoAction } from "@/app/social/actions";
 
 type Destinatario = { idUsuario: number; username: string; nome: string; avatar: string | null };
 
 export default function BotaoCompartilhar({
-  tipo, idItem, titulo, artista,
+  tipo, idItem, spotifyId, capa, titulo, artista,
 }: {
   tipo: "musica" | "album";
-  idItem: number;
+  idItem?: number;
+  spotifyId?: string;
+  capa?: string | null;
   titulo: string;
   artista: string;
 }) {
@@ -40,7 +42,9 @@ export default function BotaoCompartilhar({
     setEnviando(idUsuario);
     setErro("");
     try {
-      const r = await compartilharConteudoAction(tipo, idItem, idUsuario);
+      const r = spotifyId
+        ? await compartilharMusicaSpotifyAction(spotifyId, titulo, artista, capa ?? null, idUsuario)
+        : idItem ? await compartilharConteudoAction(tipo, idItem, idUsuario) : { ok: false as const, erro: "Conteúdo inválido." };
       if (r.ok) setEnviado(r.url);
       else setErro(r.erro);
     } catch {
