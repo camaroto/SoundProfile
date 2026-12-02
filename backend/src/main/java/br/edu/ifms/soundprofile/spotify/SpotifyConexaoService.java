@@ -338,6 +338,15 @@ public class SpotifyConexaoService {
                 .param("access", proteger(access)).param("refresh", proteger(refresh))
                 .param("expira", Instant.now().plusSeconds(Math.max(60, segundos - 60)))
                 .param("usuario", idUsuario).update();
+        jdbc.sql("""
+                UPDATE conexaoplataforma
+                   SET accesstoken = :access, refreshtoken = :refresh,
+                       expiraem = :expira, atualizadaem = now()
+                 WHERE idusuario = :usuario AND plataforma = 'spotify'
+                """)
+                .param("access", proteger(access)).param("refresh", proteger(refresh))
+                .param("expira", Instant.now().plusSeconds(Math.max(60, segundos - 60)))
+                .param("usuario", idUsuario).update();
         return access;
     }
 
