@@ -116,7 +116,6 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
 
   // Sinaliza quando estou digitando e consulta o estado da outra pessoa.
   useEffect(() => {
-    let ativo = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const enviarEstado = async () => {
       try {
@@ -130,7 +129,7 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
     };
     if (texto.trim()) timer = setTimeout(() => void enviarEstado(), 250);
     else void enviarEstado();
-    return () => { ativo = false; if (timer) clearTimeout(timer); };
+    return () => { if (timer) clearTimeout(timer); };
   }, [texto, idConversa]);
 
   useEffect(() => {
