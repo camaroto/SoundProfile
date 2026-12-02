@@ -391,7 +391,13 @@ public class SpotifyService {
                         if (artistaSpotifyId.isBlank()) continue;
                         long idArtista = repository.salvarArtista(
                                 criarSlug(nome, artistaSpotifyId, 80), nome, artistaSpotifyId);
-                        sincronizarAlbunsDoArtista(artistaSpotifyId, idArtista);
+                        long agora = System.currentTimeMillis();
+                        Long ultimaSincronizacao = ultimasSincronizacoesArtista.get(artistaSpotifyId);
+                        if (ultimaSincronizacao == null
+                                || agora - ultimaSincronizacao >= INTERVALO_SINCRONIZACAO_ALBUM_MS) {
+                            sincronizarAlbunsDoArtista(artistaSpotifyId, idArtista);
+                            ultimasSincronizacoesArtista.put(artistaSpotifyId, agora);
+                        }
                         for (SpotifyAlbumDTO album : repository.listarAlbunsDoArtista(idArtista)) {
                             if (ids.add(album.spotifyId())) itens.add(album);
                         }
