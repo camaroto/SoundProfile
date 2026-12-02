@@ -55,5 +55,6 @@ export async function removerAlbumBibliotecaAction(formData: FormData): Promise<
   });
 
   revalidatePath("/biblioteca");
+  revalidatePath("/perfil/[username]/biblioteca", "page");
   revalidatePath("/album/[slug]", "page");
 }
