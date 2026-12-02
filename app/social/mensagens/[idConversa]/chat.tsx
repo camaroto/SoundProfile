@@ -52,6 +52,8 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
   const [texto, setTexto] = useState("");
   const [emojis, setEmojis] = useState(false);
   const [painelAberto, setPainelAberto] = useState(false);
+  const [respondendo, setRespondendo] = useState<MensagemDto | null>(null);
+  const inicioArrasteRef = useRef<number | null>(null);
 
   const rolagemRef = useRef<HTMLDivElement>(null);
   const campoRef = useRef<HTMLTextAreaElement>(null);
@@ -118,7 +120,7 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
     return () => document.removeEventListener("keydown", aoTeclar);
   }, [painelAberto]);
 
-  async function enviar(conteudo: string, chaveExistente?: string) {
+  async function enviar(conteudo: string, chaveExistente?: string, respostaId?: number | null) {
     const limpo = conteudo.trim();
     if (!limpo) return;
     if (!chaveExistente) contadorRef.current += 1;
@@ -132,7 +134,7 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
     ]);
 
     try {
-      const r = await enviarMensagemAction(idConversa, limpo);
+      const r = await enviarMensagemAction(idConversa, limpo, respostaId ?? null);
       if (r.ok) setMsgs((prev) => confirmar(prev, chave, r.mensagem));
       else setMsgs((prev) => prev.map((m) => (m.chave === chave ? { ...m, status: "erro", erro: r.erro } : m)));
     } catch {
@@ -143,10 +145,12 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
   function aoEnviar() {
     if (!texto.trim()) return;
     const conteudo = texto;
+    const respostaId = respondendo?.idMensagem ?? null;
     setTexto("");
+    setRespondendo(null);
     setEmojis(false);
     if (campoRef.current) campoRef.current.style.height = "auto";
-    void enviar(conteudo);
+    void enviar(conteudo, undefined, respostaId);
     campoRef.current?.focus();
   }
 
@@ -266,18 +270,33 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
                         <span className="h-px flex-1 bg-white/10" />
                       </div>
                     )}
-                    <div className={`flex items-end gap-2 ${meu ? "flex-row-reverse" : ""} ${agrupada ? "mt-0.5" : "mt-3"}`}>
+                    <div className={`group flex items-end gap-2 ${meu ? "flex-row-reverse" : ""} ${agrupada ? "mt-0.5" : "mt-3"}`}>
                       {!meu && (agrupada ? <span className="w-8 shrink-0" /> : <Avatar src={outro.avatar} nome={outro.nome} className="h-8 w-8" />)}
-                      <div className={`flex max-w-[80%] flex-col sm:max-w-[65%] ${meu ? "items-end" : "items-start"}`}>
+                      <div className={`relative flex max-w-[80%] flex-col sm:max-w-[65%] ${meu ? "items-end" : "items-start"}`}>
                         <div
+                          onPointerDown={(e) => { if (e.pointerType === "touch") inicioArrasteRef.current = e.clientX; }}
+                          onPointerUp={(e) => {
+                            if (e.pointerType === "touch" && inicioArrasteRef.current !== null && e.clientX - inicioArrasteRef.current > 65) setRespondendo(m);
+                            inicioArrasteRef.current = null;
+                          }}
+                          onPointerCancel={() => { inicioArrasteRef.current = null; }}
                           className={`whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-[15px] leading-6 ${
                             meu
                               ? `rounded-br-md bg-violet-600 text-white ${m.status === "erro" ? "opacity-60 ring-1 ring-red-400" : ""} ${m.status === "enviando" ? "opacity-70" : ""}`
                               : "rounded-bl-md border border-[#2e1065] bg-white/[0.06] text-white/90"
                           }`}
                         >
+                          {m.resposta && (
+                            <div className={`mb-2 rounded-lg border-l-[3px] px-2.5 py-1.5 text-xs ${meu ? "border-violet-200/70 bg-black/15 text-violet-50/90" : "border-violet-400 bg-violet-500/10 text-white/70"}`}>
+                              <p className="font-semibold">{m.resposta.idAutor === euId ? "Você" : outro.nome}</p>
+                              <p className="line-clamp-2 whitespace-pre-wrap break-words opacity-80">{m.resposta.texto}</p>
+                            </div>
+                          )}
                           {m.texto}
                         </div>
+                        <button type="button" onClick={() => { setRespondendo(m); campoRef.current?.focus(); }} aria-label="Responder mensagem" title="Responder" className={`absolute top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/10 bg-[#201b2b] p-2 text-white/70 shadow-lg transition hover:bg-violet-600 hover:text-white focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${meu ? "-left-11" : "-right-11"} opacity-0 group-hover:opacity-100 group-focus-within:opacity-100`}>
+                          <span aria-hidden="true" className="block text-base leading-none">↩</span>
+                        </button>
                         <div className="mt-0.5 flex items-center gap-2 px-1 text-[11px] text-white/35">
                           {m.status === "enviando" ? (
                             <span>Enviando…</span>
@@ -314,6 +333,18 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
                 {EMOJIS.map((e) => (
                   <button key={e} type="button" onClick={() => inserirEmoji(e)} aria-label={`Inserir ${e}`} className="rounded-md p-1 text-xl transition hover:bg-white/10">{e}</button>
                 ))}
+              </div>
+            )}
+            {respondendo && (
+              <div className="mb-3 flex items-center gap-3 rounded-xl border border-violet-500/30 bg-violet-500/10 px-3 py-2">
+                <span className="h-9 w-1 shrink-0 rounded-full bg-violet-400" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold text-violet-300">Respondendo a {respondendo.idAutor === euId ? "você" : outro.nome}</p>
+                  <p className="truncate text-sm text-white/70">{respondendo.texto}</p>
+                </div>
+                <button type="button" onClick={() => setRespondendo(null)} aria-label="Cancelar resposta" className="rounded-lg p-2 text-white/55 hover:bg-white/10 hover:text-white">
+                  <IconeFechar className="h-4 w-4" />
+                </button>
               </div>
             )}
             <div className="flex items-end gap-2">
