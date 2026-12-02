@@ -72,6 +72,7 @@ public class BibliotecaRepository {
         return jdbc.sql("""
                 SELECT m.idmusica, m.slug, m.titulo, m.faixa, bm.status
                   FROM musica m
+                  JOIN bibliotecaalbum b ON b.idalbum = m.idalbum AND b.idusuario = :idUsuario
                   LEFT JOIN bibliotecamusica bm
                     ON bm.idmusica = m.idmusica AND bm.idusuario = :idUsuario
                  WHERE m.idalbum = :idAlbum
