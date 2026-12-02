@@ -391,6 +391,7 @@ public class SpotifyService {
                         if (artistaSpotifyId.isBlank()) continue;
                         long idArtista = repository.salvarArtista(
                                 criarSlug(nome, artistaSpotifyId, 80), nome, artistaSpotifyId);
+                        enriquecerArtista(idArtista, artistaSpotifyId, nome, null);
                         long agora = System.currentTimeMillis();
                         Long ultimaSincronizacao = ultimasSincronizacoesArtista.get(artistaSpotifyId);
                         if (ultimaSincronizacao == null
