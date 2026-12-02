@@ -10,7 +10,8 @@ export const metadata: Metadata = {
   title: "Editar perfil | SoundProfile",
 };
 
-export default async function EditarPerfilPage() {
+export default async function EditarPerfilPage({ searchParams }: { searchParams: Promise<{ spotify?: string }> }) {
+  const parametros = await searchParams;
   const usuario = await exigirLogin(); // RN01
   const perfil = await buscarPerfil(usuario.username);
   if (!perfil) notFound();
@@ -22,6 +23,8 @@ export default async function EditarPerfilPage() {
         <p className="mt-2 text-sm text-white/50">Seus dados pessoais: como o seu nome, a sua localização e a sua bio aparecem.</p>
 
         <AbasPerfil ativa="perfil" />
+        {parametros.spotify === "spotify_conectado" && <p role="status" className="mt-5 rounded-xl border border-[#1ed760]/25 bg-[#1ed760]/10 p-3 text-sm text-[#8cf0ad]">Spotify conectado com sucesso! Suas estatísticas já estão disponíveis.</p>}
+        {parametros.spotify && parametros.spotify !== "spotify_conectado" && <p role="alert" className="mt-5 rounded-xl border border-red-400/20 bg-red-500/10 p-3 text-sm text-red-200">Não foi possível conectar o Spotify. Tente novamente.</p>}
 
         <section className="mt-6 rounded-2xl border border-[#1ed760]/20 bg-[#1ed760]/[0.06] p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
