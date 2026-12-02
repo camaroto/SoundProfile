@@ -32,8 +32,8 @@ export default function BotaoCompartilhar({
     setCarregando(true);
     try {
       const destinos = await listarDestinatariosCompartilhamentoAction();
+      setPessoas(destinos ?? []);
       if (!destinos) setErro("Entre na sua conta para compartilhar.");
-      else setPessoas(destinos);
     } catch {
       setErro("Entre na sua conta para compartilhar.");
     } finally {
@@ -91,7 +91,7 @@ export default function BotaoCompartilhar({
                       <span className="text-xs text-violet-300">{enviando === p.idUsuario ? "Enviando..." : "Enviar"}</span>
                     </button>
                   ))}
-                  {!carregando && pessoas.length === 0 && <p className="py-6 text-center text-sm text-white/45">Você ainda não segue ninguém para compartilhar.</p>}
+                  {!carregando && !erro && pessoas.length === 0 && <p className="py-6 text-center text-sm text-white/45">Você ainda não segue ninguém para compartilhar.</p>}
                   {!carregando && pessoas.length > 0 && filtradas.length === 0 && <p className="py-6 text-center text-sm text-white/45">Ninguém encontrado.</p>}
                 </div>
               </>
