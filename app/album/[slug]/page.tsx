@@ -8,6 +8,7 @@ import { obterUsuarioLogado } from "@/lib/sessao";
 import { ColunaAvaliacao, SecaoAvaliacoes } from "@/app/components/avaliacoes";
 import { card, ChipsGenero, Container, EstadoVazio, HeroItem, LinhaMusica, MediaDestaque, TituloSecao } from "@/app/components/ui";
 import FormAlbumBiblioteca from "@/app/biblioteca/form-album";
+import BotaoCompartilhar from "@/app/components/social/botao-compartilhar";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -50,6 +51,7 @@ export default async function AlbumPage({ params }: Props) {
             {dados.minha ? "Ver sua avaliação" : "Avaliar este álbum"}
           </a>
           {usuario && <FormAlbumBiblioteca idAlbum={album.idAlbum} compacto favorito={dados.favorito} />}
+          <BotaoCompartilhar tipo="album" idItem={album.idAlbum} titulo={album.titulo} artista={album.artista} />
         </div>
       </HeroItem>
 
