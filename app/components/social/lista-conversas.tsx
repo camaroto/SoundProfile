@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Avatar from "./avatar";
 import { IconeBusca, IconeMais } from "./icones";
@@ -6,6 +9,22 @@ import type { ResumoConversa } from "@/lib/mensagens";
 
 // Lista lateral de conversas anteriores, com busca e indicador de não lidas.
 export default function ListaConversas({ conversas, ativa, q }: { conversas: ResumoConversa[]; ativa?: number; q?: string }) {
+  const [digitando, setDigitando] = useState<number[]>([]);
+
+  useEffect(() => {
+    let ativo = true;
+    const buscar = async () => {
+      try {
+        const r = await fetch("/api/social/digitando", { cache: "no-store" });
+        if (!r.ok) return;
+        const dados = await r.json() as { conversas: number[] };
+        if (ativo) setDigitando(dados.conversas);
+      } catch { /* A lista de conversas continua disponível sem o indicador. */ }
+    };
+    void buscar();
+    const timer = setInterval(buscar, 2200);
+    return () => { ativo = false; clearInterval(timer); };
+  }, []);
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center justify-between px-4 pb-2 pt-4">
@@ -43,6 +62,7 @@ export default function ListaConversas({ conversas, ativa, q }: { conversas: Res
           {conversas.map((c) => {
             const nome = c.outro.nomeExibicao || c.outro.username;
             const naoLida = c.naoLidas > 0;
+            const estaDigitando = digitando.includes(c.idConversa);
             return (
               <li key={c.idConversa}>
                 <Link
@@ -59,7 +79,7 @@ export default function ListaConversas({ conversas, ativa, q }: { conversas: Res
                       <time dateTime={c.ultimaEm.toISOString()} className="shrink-0 text-[11px] text-white/35">{formatarCurto(c.ultimaEm)}</time>
                     </span>
                     <span className={`block truncate text-xs ${naoLida ? "text-white/80" : "text-white/40"}`}>
-                      {c.ultimaPropria ? "Você: " : ""}{c.ultimaTexto}
+                      {estaDigitando ? <span className="font-semibold text-emerald-400">Digitando...</span> : <>{c.ultimaPropria ? "Você: " : ""}{c.ultimaTexto}</>}
                     </span>
                   </span>
                   {naoLida && (
