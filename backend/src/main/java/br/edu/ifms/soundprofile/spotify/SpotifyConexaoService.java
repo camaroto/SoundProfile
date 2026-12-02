@@ -122,7 +122,7 @@ public class SpotifyConexaoService {
 
     public ObjectNode estatisticas(long idUsuario) {
         String token = obterAccessToken(idUsuario);
-        ObjectNode resultado = com.fasterxml.jackson.databind.json.JsonMapper.builder().build().createObjectNode();
+        ObjectNode resultado = tools.jackson.databind.node.JsonNodeFactory.instance.objectNode();
         resultado.set("quatroSemanas", buscar(token, "/me/top/tracks?time_range=short_term&limit=10"));
         resultado.set("seisMeses", buscar(token, "/me/top/tracks?time_range=medium_term&limit=10"));
         resultado.set("umAno", buscar(token, "/me/top/tracks?time_range=long_term&limit=10"));
@@ -210,7 +210,7 @@ public class SpotifyConexaoService {
         return new SecretKeySpec(hash, "AES");
     }
 
-    private String redirecionar(String resultado) {
+    public String frontendResultado(String resultado) {
         return propriedades.frontendUrl().replaceAll("/+$", "") + "/perfil/editar?spotify=" + resultado;
     }
 }
