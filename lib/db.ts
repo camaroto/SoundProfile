@@ -198,8 +198,10 @@ CREATE TABLE IF NOT EXISTS Mensagem (
   idConversa INTEGER     NOT NULL REFERENCES Conversa(idConversa) ON DELETE CASCADE,
   idAutor    INTEGER     NOT NULL REFERENCES Usuario(idUsuario)   ON DELETE CASCADE,
   texto      TEXT        NOT NULL CHECK (char_length(texto) BETWEEN 1 AND 2000),
-  enviadaEm  TIMESTAMPTZ NOT NULL DEFAULT now()
+  enviadaEm  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  idMensagemRespondida INTEGER REFERENCES Mensagem(idMensagem) ON DELETE SET NULL
 );
+ALTER TABLE Mensagem ADD COLUMN IF NOT EXISTS idMensagemRespondida INTEGER REFERENCES Mensagem(idMensagem) ON DELETE SET NULL;
 CREATE INDEX IF NOT EXISTS mensagem_por_conversa   ON Mensagem (idConversa, idMensagem);
 CREATE INDEX IF NOT EXISTS mensagem_por_autor_data ON Mensagem (idAutor, enviadaEm);
 
