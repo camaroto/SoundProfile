@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { obterUsuarioLogado } from "@/lib/sessao";
 import { query } from "@/lib/db";
+import { criarNotificacao } from "@/lib/notificacoes";
 
 export type EstadoAvaliacaoPerfil = { erro?: string; ok?: boolean };
 
