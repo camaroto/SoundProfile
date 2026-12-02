@@ -5,6 +5,8 @@ import { albunsDoArtista, buscarArtista, musicasDoArtista } from "@/lib/catalogo
 import { api } from "@/lib/api";
 import { carregarDadosItem } from "@/lib/pagina-item";
 import { obterUsuarioLogado } from "@/lib/sessao";
+import { listarSeguidores } from "@/lib/seguidores";
+import CompartilharItem from "@/app/components/social/compartilhar-item";
 import { ColunaAvaliacao, SecaoAvaliacoes } from "@/app/components/avaliacoes";
 import { card, CartaoAlbum, ChipsGenero, Container, EstadoVazio, HeroItem, LinhaMusica, MediaDestaque, TituloSecao } from "@/app/components/ui";
 
@@ -22,10 +24,11 @@ export default async function ArtistaPage({ params }: Props) {
   const usuario = await obterUsuarioLogado();
   await api<number>(`/api/spotify/artistas/${artista.idArtista}/albuns/sincronizar`, { method: "POST" }).catch(() => 0);
 
-  const [albuns, musicas, dados] = await Promise.all([
+  const [albuns, musicas, dados, seguidores] = await Promise.all([
     albunsDoArtista(artista.idArtista),
     musicasDoArtista(artista.idArtista),
     carregarDadosItem("artista", artista.idArtista, usuario?.idUsuario ?? null),
+    usuario ? listarSeguidores(usuario.idUsuario) : Promise.resolve([]),
   ]);
 
   return (
@@ -38,6 +41,7 @@ export default async function ArtistaPage({ params }: Props) {
           <a href="#sua-avaliacao" className="rounded-lg bg-violet-600 px-4 py-3 text-sm font-semibold transition hover:bg-violet-500">
             {dados.minha ? "Ver sua avaliação" : "Avaliar este artista"}
           </a>
+          {usuario && <CompartilharItem tipo="artista" slug={artista.slug} titulo={artista.nome} seguidores={seguidores} />}
         </div>
       </HeroItem>
 
