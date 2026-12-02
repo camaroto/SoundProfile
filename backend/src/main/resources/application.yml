@@ -1,4 +1,4 @@
-
+ 
 spring:
   config:
     import: "optional:file:../.env.local[.properties]"
@@ -45,3 +45,8 @@ spotify:
   client-secret: ${SPOTIFY_CLIENT_SECRET}
   token-uri: https://accounts.spotify.com/api/token
   api-base-url: https://api.spotify.com/v1
+  # Cadastre esta URL também na lista de Redirect URIs do Spotify Developer Dashboard.
+  redirect-uri: ${SPOTIFY_REDIRECT_URI:https://soundprofile-api.onrender.com/api/spotify/conectar/callback}
+  frontend-url: ${SPOTIFY_FRONTEND_URL:https://soundprofile-nine.vercel.app}
+  # Pode usar o próprio client secret como chave inicial; defina uma chave separada em produção se preferir.
+  token-encryption-key: ${SPOTIFY_TOKEN_ENCRYPTION_KEY:${SPOTIFY_CLIENT_SECRET}}
