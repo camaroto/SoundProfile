@@ -33,6 +33,12 @@ public class BibliotecaController {
         return service.listarMusicas(UsuarioAtual.exigir().idUsuario(), idAlbum);
     }
 
+    @DeleteMapping("/musicas/{idMusica}")
+    public ResponseEntity<Void> removerMusica(@PathVariable long idMusica) {
+        service.removerMusica(UsuarioAtual.exigir().idUsuario(), idMusica);
+        return ResponseEntity.noContent().build();
+    }
+
     @PutMapping("/musicas/{idMusica}")
     public ResponseEntity<Void> salvarStatusMusica(
             @PathVariable long idMusica,
