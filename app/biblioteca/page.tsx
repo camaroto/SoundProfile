@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
 import { exigirLogin, obterTokenSessao } from "@/lib/sessao";
+import { query } from "@/lib/db";
+import { alterarPrivacidadeBibliotecaAction } from "./actions";
 import { favoritarAction } from "@/app/avaliacoes/actions";
 import SeletorStatusBiblioteca from "./seletor-status";
 import AdicionarAlbumBiblioteca from "./adicionar-album";
