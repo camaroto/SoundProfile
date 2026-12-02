@@ -218,9 +218,11 @@ export function HeroItem({
   children: React.ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-white/10">
-      {imagem && <img src={imagem} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-25 blur-3xl" />}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#09090b]/40 via-[#09090b]/70 to-[#09090b]" />
+    <section className="relative z-20 border-b border-white/10">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {imagem && <img src={imagem} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-25 blur-3xl" />}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#09090b]/40 via-[#09090b]/70 to-[#09090b]" />
+      </div>
       <Container className="relative flex flex-col gap-6 py-10 sm:flex-row sm:items-end sm:gap-8">
         <Capa
           src={imagem}
