@@ -116,12 +116,12 @@ public class EstatisticasMusicaisService {
                         "reproducoes", rs.getLong("reproducoes"))).single();
 
         List<Map<String, Object>> topArtistas = jdbc.sql("""
-                SELECT nomeartista AS nome, COUNT(*) FILTER (WHERE origem_registro <> 'player') AS reproducoes,
+                SELECT MIN(nomeartista) AS nome, COUNT(*) FILTER (WHERE origem_registro <> 'player') AS reproducoes,
                        COALESCE(SUM(ouvido_ms), 0) / 60000 AS minutos
                 FROM reproducaomusical
                 WHERE idusuario = :usuario AND datareproducao >= :inicio AND datareproducao < :fim
                   AND nomeartista IS NOT NULL AND nomeartista <> ''
-                GROUP BY nomeartista ORDER BY reproducoes DESC, minutos DESC, nomeartista LIMIT 5
+                GROUP BY lower(trim(nomeartista)) ORDER BY reproducoes DESC, minutos DESC, nome LIMIT 5
                 """).param("usuario", idUsuario).param("inicio", inicio).param("fim", fim)
                 .query((rs, n) -> Map.<String, Object>of(
                         "nome", rs.getString("nome"),
@@ -129,12 +129,12 @@ public class EstatisticasMusicaisService {
                         "minutos", rs.getLong("minutos"))).list();
 
         List<Map<String, Object>> topMusicas = jdbc.sql("""
-                SELECT nomefaixa AS nome, COALESCE(nomeartista, '') AS artista,
+                SELECT MIN(nomefaixa) AS nome, COALESCE(MIN(nomeartista), '') AS artista,
                        COUNT(*) FILTER (WHERE origem_registro <> 'player') AS reproducoes, COALESCE(SUM(ouvido_ms), 0) / 60000 AS minutos
                 FROM reproducaomusical
                 WHERE idusuario = :usuario AND datareproducao >= :inicio AND datareproducao < :fim
-                GROUP BY nomefaixa, nomeartista
-                ORDER BY reproducoes DESC, minutos DESC, nomefaixa LIMIT 5
+                GROUP BY lower(trim(nomefaixa)), lower(trim(COALESCE(nomeartista, '')))
+                ORDER BY reproducoes DESC, minutos DESC, nome LIMIT 5
                 """).param("usuario", idUsuario).param("inicio", inicio).param("fim", fim)
                 .query((rs, n) -> Map.<String, Object>of(
                         "nome", rs.getString("nome"),
