@@ -16,7 +16,14 @@ public class EstatisticasMusicaisService {
         this.jdbc = jdbc;
     }
 
-    public Map<String, Object> globalPorUsername(String username) {\n        Long idUsuario = jdbc.sql("SELECT idusuario FROM usuario WHERE lower(username) = lower(:username)")\n                .param("username", username).query(Long.class).optional()\n                .orElseThrow(() -> new IllegalArgumentException("Perfil não encontrado."));\n        return global(idUsuario);\n    }\n\n    public Map<String, Object> global(long idUsuario) {
+    public Map<String, Object> globalPorUsername(String username) {
+        Long idUsuario = jdbc.sql("SELECT idusuario FROM usuario WHERE lower(username) = lower(:username)")
+                .param("username", username).query(Long.class).optional()
+                .orElseThrow(() -> new IllegalArgumentException("Perfil não encontrado."));
+        return global(idUsuario);
+    }
+
+    public Map<String, Object> global(long idUsuario) {
         Map<String, Object> totais = jdbc.sql("""
                 SELECT
                     COALESCE(SUM(ouvido_ms) FILTER (WHERE precisao_duracao = 'exata'), 0) AS minutos_exatos_ms,
@@ -47,7 +54,7 @@ public class EstatisticasMusicaisService {
 
         List<Map<String, Object>> faixas = jdbc.sql("""
                 SELECT nomefaixa AS nome, COALESCE(nomeartista, '') AS artista,
-                       COUNT(*) AS reproducoes, COALESCE(SUM(ouvido_ms), 0) / 60000 AS minutos
+                       COUNT(*) FILTER (WHERE origem_registro <> 'player') AS reproducoes, COALESCE(SUM(ouvido_ms), 0) / 60000 AS minutos
                 FROM reproducaomusical
                 WHERE idusuario = :usuario
                 GROUP BY nomefaixa, nomeartista
@@ -71,7 +78,7 @@ public class EstatisticasMusicaisService {
                        EXTRACT(MONTH FROM datareproducao)::INTEGER AS mes,
                        COALESCE(SUM(ouvido_ms) FILTER (WHERE precisao_duracao = 'exata'), 0) / 60000 AS minutos_exatos,
                        COALESCE(SUM(ouvido_ms) FILTER (WHERE precisao_duracao = 'estimada'), 0) / 60000 AS minutos_estimados,
-                       COUNT(*) AS reproducoes
+                       COUNT(*) FILTER (WHERE origem_registro <> 'player') AS reproducoes
                 FROM reproducaomusical
                 WHERE idusuario = :usuario
                 GROUP BY ano, mes
@@ -116,7 +123,7 @@ public class EstatisticasMusicaisService {
 
         List<Map<String, Object>> topMusicas = jdbc.sql("""
                 SELECT nomefaixa AS nome, COALESCE(nomeartista, '') AS artista,
-                       COUNT(*) AS reproducoes, COALESCE(SUM(ouvido_ms), 0) / 60000 AS minutos
+                       COUNT(*) FILTER (WHERE origem_registro <> 'player') AS reproducoes, COALESCE(SUM(ouvido_ms), 0) / 60000 AS minutos
                 FROM reproducaomusical
                 WHERE idusuario = :usuario AND datareproducao >= :inicio AND datareproducao < :fim
                 GROUP BY nomefaixa, nomeartista
