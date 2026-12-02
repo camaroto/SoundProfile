@@ -18,7 +18,7 @@ function minutos(valor: number) {
   return horas > 0 ? `${horas}h ${resto}min` : `${resto} min`;
 }
 
-export default async function ResumoMusicalGlobal({ username }: { username: string }) {
+export default async function ResumoMusicalGlobal({ username, mostrarArquivo }: { username: string; mostrarArquivo: boolean }) {
   let dados: Resumo;
   try {
     dados = await api<Resumo>(`/api/estatisticas-musicais/publico/${encodeURIComponent(username)}`);
