@@ -43,6 +43,43 @@ export async function salvarAlbumBibliotecaAction(formData: FormData): Promise<v
   revalidatePath("/album/[slug]", "page");
 }
 
+export type MusicaDaBiblioteca = {
+  idMusica: number;
+  slug: string;
+  titulo: string;
+  faixa: number | null;
+  status: "QUERO_OUVIR" | "JA_OUVI" | null;
+};
+
+export async function importarAlbumSpotifyAction(spotifyId: string): Promise<{ idAlbum: number; slug: string | null }> {
+  const token = await tokenObrigatorio();
+  if (!/^[A-Za-z0-9]{22}$/.test(spotifyId)) throw new Error("Álbum inválido.");
+  const album = await api<{ idAlbum: number; slug: string | null }>(`/api/spotify/albuns/${spotifyId}/importar`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!album.idAlbum) throw new Error("Não foi possível importar o álbum.");
+  return album;
+}
+
+export async function listarMusicasBibliotecaAction(idAlbum: number): Promise<MusicaDaBiblioteca[]> {
+  const token = await tokenObrigatorio();
+  return api<MusicaDaBiblioteca[]>(`/api/biblioteca/albuns/${idAlbum}/musicas`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export async function salvarMusicaBibliotecaAction(idMusica: number, status: "QUERO_OUVIR" | "JA_OUVI"): Promise<void> {
+  const token = await tokenObrigatorio();
+  await api<void>(`/api/biblioteca/albuns/musicas/${idMusica}`, {
+    method: "PUT",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ status }),
+  });
+  revalidatePath("/biblioteca");
+  revalidatePath("/perfil/[username]/biblioteca", "page");
+}
+
 export async function removerAlbumBibliotecaAction(formData: FormData): Promise<void> {
   const token = await tokenObrigatorio();
   const idAlbum = Number(formData.get("idAlbum"));
