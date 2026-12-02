@@ -80,6 +80,7 @@ export function ColunaAvaliacao({
   minha: { idAvaliacao: number; nota: number; comentario: string } | null;
   favorito: boolean;
   usuarioId: number | null;
+  mostrarFavorito?: boolean;
 }) {
   return (
     <aside className="space-y-5">
