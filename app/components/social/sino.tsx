@@ -7,7 +7,7 @@ import { IconeSino } from "./icones";
 import { formatarDataHora } from "@/lib/formatar-tempo";
 import { marcarNotificacoesLidasAction } from "@/app/social/actions";
 
-type Item = { id: number; tipo: "novo_seguidor" | "resposta_avaliacao"; slugItem: string | null; tipoItem: "album" | "artista" | "musica" | null; lida: boolean; criadaEm: string; username: string; nome: string; avatar: string | null };
+type Item = { id: number; tipo: "novo_seguidor" | "resposta_avaliacao" | "avaliacao_perfil"; slugItem: string | null; tipoItem: "album" | "artista" | "musica" | null; lida: boolean; criadaEm: string; username: string; nome: string; avatar: string | null };
 
 // Sino do menu: mostra o total de não lidas e abre a lista das últimas notificações.
 // Abrir a lista não marca os avisos como lidos: o usuário precisa conseguir vê-los primeiro.
