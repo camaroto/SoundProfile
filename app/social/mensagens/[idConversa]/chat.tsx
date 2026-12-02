@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Avatar from "@/app/components/social/avatar";
+import SeletorConteudoChat from "@/app/components/social/seletor-conteudo-chat";
 import { IconeEnviar, IconeFechar, IconeMais3, IconeSorriso, IconeVoltar } from "@/app/components/social/icones";
 import { enviarMensagemAction, limparConversaAction, marcarLidaAction } from "@/app/social/actions";
 import { MAX_TEXTO_MENSAGEM, type MensagemDto } from "@/lib/mensagens-tipos";
@@ -291,6 +292,17 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
                               <p className="font-semibold">{m.resposta.idAutor === euId ? "Você" : outro.nome}</p>
                               <p className="line-clamp-2 whitespace-pre-wrap break-words opacity-80">{m.resposta.texto}</p>
                             </div>
+                          )}
+                          {m.conteudo && (
+                            <Link href={m.conteudo.url} className={`mb-2 flex min-w-[220px] max-w-[300px] items-center gap-3 rounded-xl border p-2 transition ${meu ? "border-white/20 bg-black/15 hover:bg-black/25" : "border-white/10 bg-white/[0.05] hover:bg-white/[0.09]"}`}>
+                              {m.conteudo.capa ? <img src={m.conteudo.capa} alt="" className="h-14 w-14 shrink-0 rounded-lg object-cover" /> : <div className="h-14 w-14 shrink-0 rounded-lg bg-violet-500/20" />}
+                              <span className="min-w-0">
+                                <span className="block text-[10px] font-semibold uppercase tracking-wider opacity-60">{m.conteudo.tipo === "musica" ? "Música compartilhada" : "Álbum compartilhado"}</span>
+                                <span className="mt-0.5 block truncate text-sm font-semibold">{m.conteudo.titulo}</span>
+                                <span className="block truncate text-xs opacity-65">{m.conteudo.artista}</span>
+                              </span>
+                              <span aria-hidden="true" className="ml-auto text-sm opacity-60">↗</span>
+                            </Link>
                           )}
                           {m.texto}
                         </div>
