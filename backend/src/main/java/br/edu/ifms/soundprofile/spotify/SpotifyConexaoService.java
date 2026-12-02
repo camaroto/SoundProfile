@@ -126,6 +126,9 @@ public class SpotifyConexaoService {
         resultado.set("quatroSemanas", buscar(token, "/me/top/tracks?time_range=short_term&limit=10"));
         resultado.set("seisMeses", buscar(token, "/me/top/tracks?time_range=medium_term&limit=10"));
         resultado.set("umAno", buscar(token, "/me/top/tracks?time_range=long_term&limit=10"));
+        resultado.set("artistasQuatroSemanas", buscar(token, "/me/top/artists?time_range=short_term&limit=10"));
+        resultado.set("artistasSeisMeses", buscar(token, "/me/top/artists?time_range=medium_term&limit=10"));
+        resultado.set("artistasUmAno", buscar(token, "/me/top/artists?time_range=long_term&limit=10"));
         resultado.set("recentes", buscar(token, "/me/player/recently-played?limit=50"));
         return resultado;
     }
