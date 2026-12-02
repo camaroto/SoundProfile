@@ -9,6 +9,7 @@ import br.edu.ifms.soundprofile.spotify.dto.SpotifyImportacaoDTO;
 import br.edu.ifms.soundprofile.spotify.dto.SpotifyMusicaDTO;
 import br.edu.ifms.soundprofile.spotify.dto.SpotifyArtistaDTO;
 import br.edu.ifms.soundprofile.spotify.dto.SpotifyMusicaImportadaDTO;
+import br.edu.ifms.soundprofile.spotify.dto.SpotifyAlbumDTO;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,6 +33,17 @@ public class SpotifyController {
             @RequestParam String q
     ) {
         return spotifyService.pesquisarMusicas(q);
+    }
+
+    @GetMapping("/albuns/search")
+    public List<SpotifyAlbumDTO> pesquisarAlbuns(@RequestParam String q) {
+        return spotifyService.pesquisarAlbuns(q);
+    }
+
+    @PostMapping("/albuns/{spotifyId}/importar")
+    public SpotifyAlbumDTO importarAlbum(@PathVariable String spotifyId) {
+        UsuarioAtual.exigir();
+        return spotifyService.importarAlbum(spotifyId);
     }
 
     @GetMapping("/artistas/search")
