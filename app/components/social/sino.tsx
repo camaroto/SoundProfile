@@ -90,7 +90,7 @@ export default function SinoNotificacoes({ naoLidas, aoAbrir }: { naoLidas: numb
               {itens.map((i) => (
                 <li key={i.id} className="border-b border-[#2e1065]/60 last:border-0">
                   <Link
-                    href={`/perfil/${i.username}`}
+                    href={i.tipo === "resposta_avaliacao" && i.slugItem && i.tipoItem ? `/${i.tipoItem}/${i.slugItem}` : `/perfil/${i.username}`}
                     onClick={() => setAberto(false)}
                     className={`flex items-center gap-3 px-4 py-3 transition hover:bg-white/[0.05] ${i.lida ? "" : "bg-violet-500/[0.08]"}`}
                   >
