@@ -236,7 +236,24 @@ export default async function PerfilPage({ params, searchParams }: Props) {
           {(() => {
             const base = { idUsuario: perfil.idUsuario, username: perfil.username, nome, ehDono };
             if (aba === "avaliacoes") return <SecaoAvaliacoesDoPerfil {...base} periodo={periodo} />;
-            if (aba === "estatisticas") return <SecaoEstatisticas {...base} periodo={periodo} />;
+            if (aba === "estatisticas") return (
+              <>
+                <SecaoEstatisticas {...base} periodo={periodo} />
+                {ehDono && (
+                  <div className="mt-6 rounded-2xl border border-[#1ed760]/20 bg-[#1ed760]/[0.04] p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <h2 className="font-semibold text-white">Estatísticas do Spotify</h2>
+                        <p className="mt-1 text-sm text-white/45">Veja suas músicas e artistas mais ouvidos e sua atividade recente.</p>
+                      </div>
+                      <Link href="/spotify/estatisticas" className="rounded-lg bg-[#1ed760] px-4 py-2.5 text-sm font-bold text-black transition hover:bg-[#3be477]">
+                        Ver estatísticas
+                      </Link>
+                    </div>
+                  </div>
+                )}
+              </>
+            );
             if (aba === "rankings") return <SecaoRankings {...base} />;
             return <VisaoGeral {...base} />;
           })()}
