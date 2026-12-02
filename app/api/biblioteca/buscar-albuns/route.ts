@@ -27,7 +27,15 @@ export async function GET(request: NextRequest) {
     ]);
 
     const normalizar = (valor: string) => valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-    const itens = catalogo.itens.map((a) => ({
+    const itens: {
+      idAlbum: number | null;
+      slug: string | null;
+      titulo: string;
+      artista: string;
+      capa: string | null;
+      ano: number | null;
+      spotifyId: string | null;
+    }[] = catalogo.itens.map((a) => ({
       idAlbum: a.idAlbum,
       slug: a.slug,
       titulo: a.titulo,
