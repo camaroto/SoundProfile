@@ -97,7 +97,7 @@ export default function SinoNotificacoes({ naoLidas, aoAbrir }: { naoLidas: numb
                     <Avatar src={i.avatar} nome={i.nome} className="h-10 w-10" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-xs font-medium text-violet-300">@{i.username}</span>
-                      <span className="block text-sm leading-5"><strong className="font-semibold">{i.nome}</strong> {i.tipo === "resposta_avaliacao" ? "respondeu sua avaliação." : "começou a seguir você."}</span>
+                      <span className="block text-sm leading-5"><strong className="font-semibold">{i.nome}</strong> {i.tipo === "resposta_avaliacao" ? "respondeu sua avaliação." : i.tipo === "avaliacao_perfil" ? "avaliou seu perfil." : "começou a seguir você."}</span>
                       <time dateTime={i.criadaEm} suppressHydrationWarning className="text-xs text-white/40">{formatarDataHora(new Date(i.criadaEm))}</time>
                     </span>
                     {!i.lida && <span aria-label="Nova" className="h-2 w-2 shrink-0 rounded-full bg-violet-400" />}
