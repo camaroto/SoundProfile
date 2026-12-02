@@ -1,10 +1,14 @@
 package br.edu.ifms.soundprofile.musica;
 
 import java.util.List;
-import java.util.Map;\nimport java.io.IOException;
+import java.util.Map;
+import java.io.IOException;
 
 import br.edu.ifms.soundprofile.security.UsuarioAtual;
-import org.springframework.web.bind.annotation.GetMapping;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestPart;\nimport org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,7 +25,6 @@ public class EstatisticasMusicaisController {
 
     @GetMapping("/publico/{username}")
     public Map<String, Object> globalPublico(@PathVariable String username) {
-        Long idUsuario = org.springframework.jdbc.core.JdbcTemplate.class == null ? null : null;
         return estatisticas.globalPorUsername(username);
     }
 
@@ -30,7 +33,16 @@ public class EstatisticasMusicaisController {
         return estatisticas.global(UsuarioAtual.exigir().idUsuario());
     }
 
-    @PostMapping("/importar/youtube-music")\n    public Map<String, Object> importarYoutube(@RequestPart("arquivo") MultipartFile arquivo) throws IOException {\n        if (arquivo.isEmpty() || arquivo.getSize() > 5 * 1024 * 1024) {\n            throw new IllegalArgumentException("Envie um JSON de até 5 MB.");\n        }\n        var json = tools.jackson.databind.json.JsonMapper.builder().build().readTree(arquivo.getBytes());\n        return estatisticas.importarHistoricoYoutube(UsuarioAtual.exigir().idUsuario(), json);\n    }\n\n    @GetMapping("/arquivo")
+    @PostMapping("/importar/youtube-music")
+    public Map<String, Object> importarYoutube(@RequestPart("arquivo") MultipartFile arquivo) throws IOException {
+        if (arquivo.isEmpty() || arquivo.getSize() > 5 * 1024 * 1024) {
+            throw new IllegalArgumentException("Envie um JSON de até 5 MB.");
+        }
+        var json = tools.jackson.databind.json.JsonMapper.builder().build().readTree(arquivo.getBytes());
+        return estatisticas.importarHistoricoYoutube(UsuarioAtual.exigir().idUsuario(), json);
+    }
+
+    @GetMapping("/arquivo")
     public List<Map<String, Object>> arquivo() {
         return estatisticas.arquivo(UsuarioAtual.exigir().idUsuario());
     }
