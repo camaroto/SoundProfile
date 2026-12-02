@@ -105,6 +105,26 @@ public class SpotifyConexaoService {
                 .param("spotifyId", perfil == null ? null : perfil.path("id").asText(null))
                 .param("nome", perfil == null ? null : perfil.path("display_name").asText(null))
                 .update();
+
+        jdbc.sql("""
+                INSERT INTO conexaoplataforma
+                    (idusuario, plataforma, accesstoken, refreshtoken, expiraem,
+                     idusuarioexterno, nomeusuarioexterno, conectadaem, atualizadaem)
+                VALUES (:usuario, 'spotify', :access, :refresh, :expira, :spotifyId, :nome, now(), now())
+                ON CONFLICT (idusuario, plataforma) DO UPDATE SET
+                    accesstoken = EXCLUDED.accesstoken,
+                    refreshtoken = EXCLUDED.refreshtoken,
+                    expiraem = EXCLUDED.expiraem,
+                    idusuarioexterno = EXCLUDED.idusuarioexterno,
+                    nomeusuarioexterno = EXCLUDED.nomeusuarioexterno,
+                    atualizadaem = now()
+                """)
+                .param("usuario", idUsuario).param("access", proteger(access))
+                .param("refresh", proteger(refresh))
+                .param("expira", Instant.now().plusSeconds(Math.max(60, segundos - 60)))
+                .param("spotifyId", perfil == null ? null : perfil.path("id").asText(null))
+                .param("nome", perfil == null ? null : perfil.path("display_name").asText(null))
+                .update();
         return frontendResultado("spotify_conectado");
     }
 
@@ -276,6 +296,8 @@ public class SpotifyConexaoService {
 
     public void desconectar(long idUsuario) {
         jdbc.sql("DELETE FROM spotifyconexao WHERE idusuario = :usuario").param("usuario", idUsuario).update();
+        jdbc.sql("DELETE FROM conexaoplataforma WHERE idusuario = :usuario AND plataforma = 'spotify'")
+                .param("usuario", idUsuario).update();
         jdbc.sql("DELETE FROM spotifyconexaoestado WHERE idusuario = :usuario").param("usuario", idUsuario).update();
     }
 
