@@ -6,6 +6,7 @@ import { carregarDadosItem } from "@/lib/pagina-item";
 import { obterUsuarioLogado } from "@/lib/sessao";
 import { ColunaAvaliacao, SecaoAvaliacoes } from "@/app/components/avaliacoes";
 import BotaoPreview from "@/app/components/preview/botao-preview";
+import BotaoCompartilhar from "@/app/components/social/botao-compartilhar";
 import { botaoPrimario, ChipsGenero, Container, HeroItem, MediaDestaque, TituloSecao } from "@/app/components/ui";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -42,6 +43,7 @@ export default async function MusicaPage({ params }: Props) {
           </a>
           <span className="flex items-center gap-3 text-sm text-white/55">
             <BotaoPreview titulo={musica.titulo} artista={musica.artista} />
+          <BotaoCompartilhar tipo="musica" idItem={musica.idMusica} titulo={musica.titulo} artista={musica.artista} />
             Prévia de 30 segundos
           </span>
         </div>
