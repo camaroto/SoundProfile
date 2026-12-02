@@ -1,6 +1,7 @@
 import type { IdBalao, IdEnfeite, IdMoldura } from "@/lib/molduras";
 import BalaoPerfil, { EnfeiteFoto } from "./balao";
 import MolduraCanvas from "./moldura-canvas";
+import MolduraWebp from "./moldura-webp";
 import PalcoCbjr from "./moldura-cbjr";
 import PalcoDragao from "./moldura-dragao";
 import PalcoEstrelas from "./moldura-estrelas";
@@ -40,7 +41,7 @@ export default function PalcoPerfil({
 
   switch (moldura) {
     case "chorao":
-      return <div className="relative">{<PalcoCbjr {...props} />}{elementoEnfeite}</div>;
+      return <div className="relative"><PalcoCbjr {...props} />{elementoEnfeite}</div>;
     case "dragao":
       return <div className="relative"><PalcoDragao {...props} />{elementoEnfeite}</div>;
     case "estrelas":
@@ -51,6 +52,10 @@ export default function PalcoPerfil({
       return <div className="relative"><PalcoJapao {...props} />{elementoEnfeite}</div>;
     case "sakura":
       return <div className="relative"><PalcoSakura {...props} />{elementoEnfeite}</div>;
+    case "espadas":
+    case "lula":
+    case "lunar":
+      return <div className="relative"><MolduraWebp {...props} moldura={moldura} />{elementoEnfeite}</div>;
     case "kraken":
       return (
         <div className="relative w-full" style={{ aspectRatio: "2172 / 724", containerType: "inline-size" }}>
