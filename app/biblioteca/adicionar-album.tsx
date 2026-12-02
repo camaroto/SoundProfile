@@ -4,6 +4,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   importarAlbumSpotifyAction,
+  garantirAlbumNaBibliotecaAction,
   listarMusicasBibliotecaAction,
   salvarAlbumBibliotecaAction,
   salvarMusicaBibliotecaAction,
@@ -96,10 +97,7 @@ export default function AdicionarAlbumBiblioteca({ statusInicial = "QUERO_OUVIR"
     setCarregandoFaixas(true);
     try {
       const idAlbum = await garantirAlbum(album);
-      const dados = new FormData();
-      dados.set("idAlbum", String(idAlbum));
-      dados.set("status", status);
-      await salvarAlbumBibliotecaAction(dados);
+      await garantirAlbumNaBibliotecaAction(idAlbum, status);
       const lista = await listarMusicasBibliotecaAction(idAlbum);
       setAlbumFaixas(album);
       setFaixas(lista);
@@ -214,7 +212,7 @@ export default function AdicionarAlbumBiblioteca({ statusInicial = "QUERO_OUVIR"
                   ))}
                 </ul>
                 {faixas.length === 0 && <p className="py-8 text-center text-sm text-white/45">Nenhuma faixa encontrada para este álbum.</p>}
-                <p className="mt-3 text-xs text-white/35">As alterações são salvas automaticamente. Ao marcar uma faixa como já ouvida, o álbum passa de Quero ouvir para Ouvindo.</p>
+                <p className="mt-3 text-xs text-white/35">As alterações são salvas automaticamente. Ao marcar uma faixa como já ouvida, o álbum passa de Quero ouvir para Ouvindo. Quando todas forem concluídas, ele passa para Já ouvi.</p>
                 <button type="button" onClick={() => { setAberto(false); setAlbumFaixas(null); router.refresh(); }} className="mt-4 w-full rounded-lg bg-violet-600 px-4 py-3 text-sm font-semibold text-white hover:bg-violet-500">Concluir</button>
               </>
             )}
