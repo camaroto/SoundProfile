@@ -83,7 +83,7 @@ export default function SinoNotificacoes({ naoLidas, aoAbrir }: { naoLidas: numb
           ) : itens.length === 0 ? (
             <div className="px-4 py-10 text-center">
               <p className="text-sm font-medium">Nenhuma notificação</p>
-              <p className="mt-1 text-xs text-white/40">Quando alguém seguir você ou responder sua avaliação, o aviso aparece aqui.</p>
+              <p className="mt-1 text-xs text-white/40">Quando alguém seguir você, responder sua avaliação ou avaliar seu perfil, o aviso aparece aqui.</p>
             </div>
           ) : (
             <ul>
