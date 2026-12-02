@@ -8,6 +8,7 @@ import { lerPeriodo } from "@/lib/constantes";
 import { contagens, relacaoCom } from "@/lib/seguidores";
 import PalcoPerfil from "@/app/components/moldura/palco-perfil";
 import ResumoMusicalGlobal from "./resumo-musical";
+import SincronizadorMusical from "./sincronizador-musical";
 import BalaoPerfil, { EnfeiteFoto } from "@/app/components/moldura/balao";
 import { AcoesSeguir, BotaoMensagem } from "@/app/components/social/acoes-seguir";
 import { formatarNota } from "@/app/components/disco-rating/formatar";
@@ -59,7 +60,7 @@ export default async function PerfilPage({ params, searchParams }: Props) {
         <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:60px_60px] opacity-30" />
       </div>
 
-      <div className="relative mx-auto max-w-[1440px] px-4 pb-20 pt-6 sm:px-6 lg:px-10">
+      {ehDono && <SincronizadorMusical />}\n      <div className="relative mx-auto max-w-[1440px] px-4 pb-20 pt-6 sm:px-6 lg:px-10">
         <section className="relative isolate">
           {/* Com moldura (telas a partir de 768 px): banner e foto ficam dentro do palco da moldura */}
           {perfil.moldura && (
