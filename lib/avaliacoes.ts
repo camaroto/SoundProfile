@@ -196,6 +196,17 @@ export async function alternarFavorito(idUsuario: number, tipo: TipoItem, idItem
        ON CONFLICT (idUsuario, ${col}) WHERE ${col} IS NOT NULL DO NOTHING`,
       [idUsuario, idItem],
     );
+
+    // Todo álbum favoritado também precisa existir na biblioteca para aparecer
+    // na aba "Favoritos". Não sobrescreve a categoria se já estiver salvo.
+    if (tipo === "album") {
+      await query(
+        `INSERT INTO bibliotecaalbum (idusuario, idalbum, status)
+         VALUES ($1, $2, 'QUERO_OUVIR')
+         ON CONFLICT (idusuario, idalbum) DO NOTHING`,
+        [idUsuario, idItem],
+      );
+    }
   } catch (erro) {
     if ((erro as { code?: string }).code !== "23503") throw erro;
   }
