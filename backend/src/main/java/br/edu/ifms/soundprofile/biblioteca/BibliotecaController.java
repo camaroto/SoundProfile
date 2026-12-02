@@ -28,6 +28,19 @@ public class BibliotecaController {
         return service.listar(UsuarioAtual.exigir().idUsuario(), status);
     }
 
+    @GetMapping("/{idAlbum}/musicas")
+    public List<BibliotecaRepository.MusicaBiblioteca> listarMusicas(@PathVariable long idAlbum) {
+        return service.listarMusicas(UsuarioAtual.exigir().idUsuario(), idAlbum);
+    }
+
+    @PutMapping("/musicas/{idMusica}")
+    public ResponseEntity<Void> salvarStatusMusica(
+            @PathVariable long idMusica,
+            @RequestBody StatusRequest request) {
+        service.salvarStatusMusica(UsuarioAtual.exigir().idUsuario(), idMusica, request.status());
+        return ResponseEntity.noContent().build();
+    }
+
     @PutMapping("/{idAlbum}")
     public ResponseEntity<Void> salvar(
             @PathVariable long idAlbum,
