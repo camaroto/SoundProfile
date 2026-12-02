@@ -85,7 +85,8 @@ export async function enviarMensagemAction(idConversa: number, texto: string, id
 
 
 export async function listarDestinatariosCompartilhamentoAction() {
-  const eu = await exigirUsuario();
+  const eu = await obterUsuarioLogado();
+  if (!eu) return null;
   return (await listarSeguindo(eu.idUsuario)).map((p) => ({
     idUsuario: p.idUsuario,
     username: p.username,
