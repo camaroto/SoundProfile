@@ -43,6 +43,21 @@ export async function salvarAlbumBibliotecaAction(formData: FormData): Promise<v
   revalidatePath("/album/[slug]", "page");
 }
 
+export async function garantirAlbumNaBibliotecaAction(idAlbum: number, status: "QUERO_OUVIR" | "OUVINDO" | "JA_OUVI"): Promise<void> {
+  const usuario = await exigirLogin();
+  const token = await tokenObrigatorio();
+  const existente = await query("SELECT 1 FROM BibliotecaAlbum WHERE idUsuario = $1 AND idAlbum = $2", [usuario.idUsuario, idAlbum]);
+  if (existente.length === 0) {
+    await api<void>(`/api/biblioteca/albuns/${idAlbum}`, {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ status }),
+    });
+  }
+  revalidatePath("/biblioteca");
+  revalidatePath("/perfil/[username]/biblioteca", "page");
+}
+
 export type MusicaDaBiblioteca = {
   idMusica: number;
   slug: string;
