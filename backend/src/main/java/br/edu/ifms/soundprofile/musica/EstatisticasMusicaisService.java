@@ -1,8 +1,15 @@
 package br.edu.ifms.soundprofile.musica;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.Instant;
 import java.time.YearMonth;
+import java.time.format.DateTimeParseException;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+
+import tools.jackson.databind.JsonNode;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -14,6 +21,113 @@ public class EstatisticasMusicaisService {
 
     public EstatisticasMusicaisService(JdbcClient jdbc) {
         this.jdbc = jdbc;
+    }
+
+
+    /**
+     * Importa somente itens identificados pelo Google Takeout como histórico do YouTube Music.
+     * O Takeout não informa a duração efetivamente ouvida; os registros ficam com duração desconhecida.
+     */
+    public Map<String, Object> importarHistoricoYoutube(long idUsuario, JsonNode historico) {
+        if (historico == null || !historico.isArray()) {
+            throw new IllegalArgumentException("O arquivo precisa conter uma lista JSON do Google Takeout.");
+        }
+
+        int novas = 0;
+        int ignoradas = 0;
+        int analisadas = 0;
+
+        for (JsonNode item : historico) {
+            analisadas++;
+            String cabecalho = item.path("header").asText("");
+            boolean produtoYoutubeMusic = false;
+            JsonNode produtos = item.path("products");
+            if (produtos.isArray()) {
+                for (JsonNode produto : produtos) {
+                    if ("YouTube Music".equalsIgnoreCase(produto.asText())) {
+                        produtoYoutubeMusic = true;
+                        break;
+                    }
+                }
+            }
+            if (!"YouTube Music".equalsIgnoreCase(cabecalho) && !produtoYoutubeMusic) {
+                ignoradas++;
+                continue;
+            }
+
+            String tituloOriginal = item.path("title").asText("").trim();
+            String url = item.path("titleUrl").asText("").trim();
+            String dataTexto = item.path("time").asText("").trim();
+            if (tituloOriginal.isBlank() || url.isBlank()
+                    || !(url.contains("youtube.com/watch") || url.contains("youtu.be/"))) {
+                ignoradas++;
+                continue;
+            }
+
+            String nomeFaixa = tituloOriginal.replaceFirst("^(Watched|Assistiu)\\s+", "").trim();
+            if (nomeFaixa.isBlank()) {
+                ignoradas++;
+                continue;
+            }
+
+            Instant data;
+            try {
+                data = Instant.parse(dataTexto);
+            } catch (DateTimeParseException e) {
+                ignoradas++;
+                continue;
+            }
+
+            String artista = "";
+            JsonNode subtitulos = item.path("subtitles");
+            if (subtitulos.isArray() && !subtitulos.isEmpty()) {
+                artista = subtitulos.get(0).path("name").asText("").trim();
+            }
+
+            String identificador = url + "|" + dataTexto + "|" + nomeFaixa;
+            String chave;
+            try {
+                byte[] hash = MessageDigest.getInstance("SHA-256")
+                        .digest(identificador.getBytes(StandardCharsets.UTF_8));
+                chave = "takeout:" + HexFormat.of().formatHex(hash);
+            } catch (Exception e) {
+                throw new IllegalStateException("Não foi possível identificar as reproduções importadas.", e);
+            }
+
+            int inserida = jdbc.sql("""
+                    INSERT INTO reproducaomusical
+                        (idusuario, plataforma, chave_evento, idfaixaexterna, nomefaixa,
+                         nomeartista, urlfaixa, datareproducao, duracao_ms, ouvido_ms,
+                         precisao_duracao, origem_registro)
+                    VALUES
+                        (:usuario, 'youtube_music', :chave, :idFaixa, :nome,
+                         :artista, :url, :data, NULL, NULL, 'desconhecida', 'importacao')
+                    ON CONFLICT (idusuario, plataforma, chave_evento) DO NOTHING
+                    """)
+                    .param("usuario", idUsuario)
+                    .param("chave", chave)
+                    .param("idFaixa", url)
+                    .param("nome", nomeFaixa)
+                    .param("artista", artista.isBlank() ? null : artista)
+                    .param("url", url)
+                    .param("data", data)
+                    .update();
+            novas += inserida;
+            if (inserida == 0) ignoradas++;
+        }
+
+        jdbc.sql("""
+                UPDATE conexaoplataforma
+                   SET ultima_sincronizacao = now(), status_sincronizacao = 'concluida',
+                       erro_sincronizacao = NULL, atualizadaem = now()
+                 WHERE idusuario = :usuario AND plataforma = 'youtube_music'
+                """).param("usuario", idUsuario).update();
+
+        return Map.of(
+                "novas", novas,
+                "ignoradas", ignoradas,
+                "analisadas", analisadas,
+                "observacao", "O Google Takeout não informa o tempo efetivamente ouvido. As reproduções foram importadas sem inventar minutos.");
     }
 
     public Map<String, Object> globalPorUsername(String username) {
