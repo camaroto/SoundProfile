@@ -1,0 +1,216 @@
+package br.edu.ifms.soundprofile.spotify;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.util.Base64;
+import java.util.HexFormat;
+import java.util.Map;
+
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
+
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
+
+/** OAuth individual do Spotify e leitura dos dados privados autorizados pelo próprio usuário. */
+@Service
+public class SpotifyConexaoService {
+    private static final String ESCOPO = "user-top-read user-read-recently-played user-read-private";
+    private final SpotifyPropriedades propriedades;
+    private final JdbcClient jdbc;
+    private final RestClient http = RestClient.create();
+    private final SecureRandom aleatorio = new SecureRandom();
+
+    public SpotifyConexaoService(SpotifyPropriedades propriedades, JdbcClient jdbc) {
+        this.propriedades = propriedades;
+        this.jdbc = jdbc;
+    }
+
+    public String criarUrlAutorizacao(long idUsuario) {
+        byte[] bytes = new byte[32];
+        aleatorio.nextBytes(bytes);
+        String estado = HexFormat.of().formatHex(bytes);
+        jdbc.sql("DELETE FROM spotifyconexaoestado WHERE criadaem < now() - interval '15 minutes'").update();
+        jdbc.sql("INSERT INTO spotifyconexaoestado (estado, idusuario) VALUES (:estado, :usuario)")
+                .param("estado", estado).param("usuario", idUsuario).update();
+
+        return UriComponentsBuilder.fromUriString("https://accounts.spotify.com/authorize")
+                .queryParam("client_id", propriedades.clientId())
+                .queryParam("response_type", "code")
+                .queryParam("redirect_uri", propriedades.callbackUri())
+                .queryParam("scope", ESCOPO)
+                .queryParam("state", estado)
+                .build().encode().toUriString();
+    }
+
+    public String concluirAutorizacao(String codigo, String estado) {
+        if (codigo == null || codigo.isBlank() || codigo.length() > 2000
+                || estado == null || !estado.matches("[a-f0-9]{64}")) {
+            return redirecionar("spotify_erro");
+        }
+
+        Long idUsuario = jdbc.sql("""
+                DELETE FROM spotifyconexaoestado
+                 WHERE estado = :estado AND criadaem > now() - interval '15 minutes'
+                RETURNING idusuario
+                """).param("estado", estado).query(Long.class).optional().orElse(null);
+        if (idUsuario == null) return redirecionar("spotify_estado_invalido");
+
+        LinkedMultiValueMap<String, String> formulario = new LinkedMultiValueMap<>();
+        formulario.add("grant_type", "authorization_code");
+        formulario.add("code", codigo);
+        formulario.add("redirect_uri", propriedades.callbackUri());
+
+        JsonNode resposta = http.post().uri(propriedades.tokenUri())
+                .headers(h -> h.setBasicAuth(propriedades.clientId(), propriedades.clientSecret()))
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED).body(formulario)
+                .retrieve().body(JsonNode.class);
+        if (resposta == null || resposta.path("access_token").asText("").isBlank()
+                || resposta.path("refresh_token").asText("").isBlank()) {
+            return redirecionar("spotify_erro");
+        }
+
+        String access = resposta.path("access_token").asText();
+        String refresh = resposta.path("refresh_token").asText();
+        long segundos = resposta.path("expires_in").asLong(3600);
+        JsonNode perfil = http.get().uri("https://api.spotify.com/v1/me")
+                .headers(h -> h.setBearerAuth(access)).retrieve().body(JsonNode.class);
+
+        jdbc.sql("""
+                INSERT INTO spotifyconexao
+                    (idusuario, accesstoken, refreshtoken, expiraem, spotifyuserid, nomespotify)
+                VALUES (:usuario, :access, :refresh, :expira, :spotifyId, :nome)
+                ON CONFLICT (idusuario) DO UPDATE SET
+                    accesstoken = EXCLUDED.accesstoken,
+                    refreshtoken = EXCLUDED.refreshtoken,
+                    expiraem = EXCLUDED.expiraem,
+                    spotifyuserid = EXCLUDED.spotifyuserid,
+                    nomespotify = EXCLUDED.nomespotify,
+                    atualizadaem = now()
+                """)
+                .param("usuario", idUsuario)
+                .param("access", proteger(access))
+                .param("refresh", proteger(refresh))
+                .param("expira", Instant.now().plusSeconds(Math.max(60, segundos - 60)))
+                .param("spotifyId", perfil == null ? null : perfil.path("id").asText(null))
+                .param("nome", perfil == null ? null : perfil.path("display_name").asText(null))
+                .update();
+        return redirecionar("spotify_conectado");
+    }
+
+    public Map<String, Object> status(long idUsuario) {
+        return jdbc.sql("""
+                SELECT nomespotify, conectadaem
+                  FROM spotifyconexao WHERE idusuario = :usuario
+                """).param("usuario", idUsuario)
+                .query((rs, n) -> Map.<String, Object>of(
+                        "conectado", true,
+                        "nome", rs.getString("nomespotify") == null ? "" : rs.getString("nomespotify"),
+                        "conectadoEm", rs.getTimestamp("conectadaem").toInstant().toString()))
+                .optional().orElse(Map.of("conectado", false));
+    }
+
+    public ObjectNode estatisticas(long idUsuario) {
+        String token = obterAccessToken(idUsuario);
+        ObjectNode resultado = com.fasterxml.jackson.databind.json.JsonMapper.builder().build().createObjectNode();
+        resultado.set("quatroSemanas", buscar(token, "/me/top/tracks?time_range=short_term&limit=10"));
+        resultado.set("seisMeses", buscar(token, "/me/top/tracks?time_range=medium_term&limit=10"));
+        resultado.set("umAno", buscar(token, "/me/top/tracks?time_range=long_term&limit=10"));
+        resultado.set("recentes", buscar(token, "/me/player/recently-played?limit=50"));
+        return resultado;
+    }
+
+    public void desconectar(long idUsuario) {
+        jdbc.sql("DELETE FROM spotifyconexao WHERE idusuario = :usuario").param("usuario", idUsuario).update();
+        jdbc.sql("DELETE FROM spotifyconexaoestado WHERE idusuario = :usuario").param("usuario", idUsuario).update();
+    }
+
+    private JsonNode buscar(String token, String caminho) {
+        return http.get().uri("https://api.spotify.com/v1" + caminho)
+                .headers(h -> h.setBearerAuth(token)).retrieve().body(JsonNode.class);
+    }
+
+    private String obterAccessToken(long idUsuario) {
+        record Credenciais(String access, String refresh, Instant expira) {}
+        Credenciais c = jdbc.sql("""
+                SELECT accesstoken, refreshtoken, expiraem FROM spotifyconexao WHERE idusuario = :usuario
+                """).param("usuario", idUsuario)
+                .query((rs, n) -> new Credenciais(
+                        desproteger(rs.getString("accesstoken")),
+                        desproteger(rs.getString("refreshtoken")),
+                        rs.getTimestamp("expiraem").toInstant()))
+                .optional().orElseThrow(() -> new IllegalStateException("Conecte sua conta Spotify primeiro."));
+        if (Instant.now().isBefore(c.expira())) return c.access();
+
+        LinkedMultiValueMap<String, String> formulario = new LinkedMultiValueMap<>();
+        formulario.add("grant_type", "refresh_token");
+        formulario.add("refresh_token", c.refresh());
+        JsonNode resposta = http.post().uri(propriedades.tokenUri())
+                .headers(h -> h.setBasicAuth(propriedades.clientId(), propriedades.clientSecret()))
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED).body(formulario)
+                .retrieve().body(JsonNode.class);
+        if (resposta == null || resposta.path("access_token").asText("").isBlank())
+            throw new IllegalStateException("Não foi possível renovar a conexão com o Spotify.");
+
+        String access = resposta.path("access_token").asText();
+        String refresh = resposta.path("refresh_token").asText(c.refresh());
+        long segundos = resposta.path("expires_in").asLong(3600);
+        jdbc.sql("""
+                UPDATE spotifyconexao SET accesstoken = :access, refreshtoken = :refresh,
+                    expiraem = :expira, atualizadaem = now() WHERE idusuario = :usuario
+                """)
+                .param("access", proteger(access)).param("refresh", proteger(refresh))
+                .param("expira", Instant.now().plusSeconds(Math.max(60, segundos - 60)))
+                .param("usuario", idUsuario).update();
+        return access;
+    }
+
+    private String proteger(String valor) {
+        try {
+            byte[] iv = new byte[12];
+            aleatorio.nextBytes(iv);
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.ENCRYPT_MODE, chave(), new GCMParameterSpec(128, iv));
+            byte[] criptografado = cipher.doFinal(valor.getBytes(StandardCharsets.UTF_8));
+            byte[] combinado = new byte[iv.length + criptografado.length];
+            System.arraycopy(iv, 0, combinado, 0, iv.length);
+            System.arraycopy(criptografado, 0, combinado, iv.length, criptografado.length);
+            return Base64.getEncoder().encodeToString(combinado);
+        } catch (Exception e) {
+            throw new IllegalStateException("Não foi possível proteger o token do Spotify.", e);
+        }
+    }
+
+    private String desproteger(String valor) {
+        try {
+            byte[] combinado = Base64.getDecoder().decode(valor);
+            byte[] iv = java.util.Arrays.copyOfRange(combinado, 0, 12);
+            byte[] dados = java.util.Arrays.copyOfRange(combinado, 12, combinado.length);
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE, chave(), new GCMParameterSpec(128, iv));
+            return new String(cipher.doFinal(dados), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            throw new IllegalStateException("Não foi possível ler a conexão salva do Spotify.", e);
+        }
+    }
+
+    private SecretKeySpec chave() throws Exception {
+        byte[] hash = MessageDigest.getInstance("SHA-256")
+                .digest(propriedades.clientSecret().getBytes(StandardCharsets.UTF_8));
+        return new SecretKeySpec(hash, "AES");
+    }
+
+    private String redirecionar(String resultado) {
+        return propriedades.frontendUrl().replaceAll("/+$", "") + "/perfil/editar?spotify=" + resultado;
+    }
+}
