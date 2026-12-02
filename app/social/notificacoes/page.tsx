@@ -53,7 +53,7 @@ export default async function NotificacoesPage() {
         <section className="mt-8" aria-labelledby="t-avisos">
           <h2 id="t-avisos" className="mb-3 text-sm font-semibold uppercase tracking-wider text-white/45">Atividade</h2>
           {avisos.length === 0 ? (
-            <EstadoVazio titulo="Nenhuma notificação" texto="Quando alguém seguir você ou responder sua avaliação, o aviso aparece aqui." />
+            <EstadoVazio titulo="Nenhuma notificação" texto="Quando alguém seguir você, responder sua avaliação ou avaliar seu perfil, o aviso aparece aqui." />
           ) : (
             <ul className="space-y-2">
               {avisos.map((a) => {
