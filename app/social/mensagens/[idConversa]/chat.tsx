@@ -360,6 +360,7 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
               </div>
             )}
             <div className="flex items-end gap-2">
+              <SeletorConteudoChat idConversa={idConversa} onEnviado={(mensagem) => { seguirFimRef.current = true; setMsgs((prev) => mesclar(prev, [mensagem])); }} />
               <button type="button" onClick={() => setEmojis((v) => !v)} aria-expanded={emojis} aria-label="Emojis" className="rounded-lg p-2.5 text-white/60 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
                 <IconeSorriso className="h-5 w-5" />
               </button>
