@@ -65,6 +65,73 @@ public class BibliotecaRepository {
             .list();
     }
 
+    public record MusicaBiblioteca(long idMusica, String slug, String titulo, Integer faixa, String status) {
+    }
+
+    public List<MusicaBiblioteca> listarMusicas(long idUsuario, long idAlbum) {
+        return jdbc.sql("""
+                SELECT m.idmusica, m.slug, m.titulo, m.faixa, bm.status
+                  FROM musica m
+                  LEFT JOIN bibliotecamusica bm
+                    ON bm.idmusica = m.idmusica AND bm.idusuario = :idUsuario
+                 WHERE m.idalbum = :idAlbum
+                 ORDER BY m.faixa NULLS LAST, m.titulo
+                """)
+            .param("idUsuario", idUsuario)
+            .param("idAlbum", idAlbum)
+            .query((rs, n) -> new MusicaBiblioteca(
+                rs.getLong("idmusica"), rs.getString("slug"), rs.getString("titulo"),
+                (Integer) rs.getObject("faixa"), rs.getString("status")))
+            .list();
+    }
+
+    public boolean salvarStatusMusica(long idUsuario, long idMusica, String status) {
+        return jdbc.sql("""
+                INSERT INTO bibliotecamusica (idusuario, idalbum, idmusica, status)
+                SELECT :idUsuario, m.idalbum, m.idmusica, :status
+                  FROM musica m
+                  JOIN bibliotecaalbum b ON b.idalbum = m.idalbum AND b.idusuario = :idUsuario
+                 WHERE m.idmusica = :idMusica AND m.idalbum IS NOT NULL
+                ON CONFLICT (idusuario, idmusica)
+                DO UPDATE SET status = EXCLUDED.status, atualizadoem = now()
+                RETURNING idbibliotecamusica
+                """)
+            .param("idUsuario", idUsuario)
+            .param("idMusica", idMusica)
+            .param("status", status)
+            .query(Long.class)
+            .optional()
+            .isPresent();
+    }
+
+    public void atualizarStatusAlbumPeloProgresso(long idUsuario, long idMusica) {
+        jdbc.sql("""
+                UPDATE bibliotecaalbum b
+                   SET status = CASE
+                       WHEN EXISTS (
+                           SELECT 1 FROM musica m
+                           WHERE m.idalbum = b.idalbum
+                       ) AND NOT EXISTS (
+                           SELECT 1 FROM musica m
+                           LEFT JOIN bibliotecamusica bm
+                             ON bm.idmusica = m.idmusica AND bm.idusuario = b.idusuario
+                           WHERE m.idalbum = b.idalbum
+                             AND COALESCE(bm.status, '') <> 'JA_OUVI'
+                       ) THEN 'JA_OUVI'
+                       WHEN b.status = 'QUERO_OUVIR' THEN 'OUVINDO'
+                       ELSE b.status
+                   END,
+                   atualizadoem = now()
+                  FROM musica m
+                 WHERE m.idmusica = :idMusica
+                   AND b.idalbum = m.idalbum
+                   AND b.idusuario = :idUsuario
+                """)
+            .param("idUsuario", idUsuario)
+            .param("idMusica", idMusica)
+            .update();
+    }
+
     public boolean salvarStatus(long idUsuario, long idAlbum, String status) {
         return jdbc.sql("""
                 INSERT INTO bibliotecaalbum (idusuario, idalbum, status)
