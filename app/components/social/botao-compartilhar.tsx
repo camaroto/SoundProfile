@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 import { compartilharConteudoAction, compartilharMusicaSpotifyAction, listarDestinatariosCompartilhamentoAction } from "@/app/social/actions";
 
@@ -16,6 +16,7 @@ export default function BotaoCompartilhar({
   titulo: string;
   artista: string;
 }) {
+  const dialogId = useId();
   const [aberto, setAberto] = useState(false);
   const [carregando, setCarregando] = useState(false);
   const [enviando, setEnviando] = useState<number | null>(null);
@@ -30,7 +31,9 @@ export default function BotaoCompartilhar({
     setEnviado(null);
     setCarregando(true);
     try {
-      setPessoas(await listarDestinatariosCompartilhamentoAction());
+      const destinos = await listarDestinatariosCompartilhamentoAction();
+      if (!destinos) setErro("Entre na sua conta para compartilhar.");
+      else setPessoas(destinos);
     } catch {
       setErro("Entre na sua conta para compartilhar.");
     } finally {
@@ -63,10 +66,10 @@ export default function BotaoCompartilhar({
       </button>
       {aberto && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onMouseDown={(e) => { if (e.target === e.currentTarget) setAberto(false); }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="titulo-compartilhar" className="w-full max-w-md rounded-2xl border border-white/10 bg-[#15121d] p-5 shadow-2xl">
+          <section role="dialog" aria-modal="true" aria-labelledby={dialogId} className="w-full max-w-md rounded-2xl border border-white/10 bg-[#15121d] p-5 shadow-2xl">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h2 id="titulo-compartilhar" className="text-lg font-semibold text-white">Compartilhar no Direct</h2>
+                <h2 id={dialogId} className="text-lg font-semibold text-white">Compartilhar no Direct</h2>
                 <p className="mt-1 truncate text-sm text-white/55">{titulo} · {artista}</p>
               </div>
               <button type="button" onClick={() => setAberto(false)} aria-label="Fechar" className="rounded-lg px-2 py-1 text-white/50 hover:bg-white/10 hover:text-white">✕</button>
