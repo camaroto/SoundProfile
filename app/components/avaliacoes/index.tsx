@@ -15,19 +15,20 @@ export function BotaoFavorito({ tipo, idItem, favorito }: { tipo: TipoItem; idIt
       <input type="hidden" name="idItem" value={idItem} />
       <button
         type="submit"
+        aria-label={favorito ? "Desfavoritar" : "Adicionar aos favoritos"}
         aria-pressed={favorito}
-        className={`rounded-lg border px-4 py-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
+        title={favorito ? "Desfavoritar" : "Adicionar aos favoritos"}
+        className={`inline-flex h-10 w-10 items-center justify-center rounded-full border text-2xl leading-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
           favorito
-            ? "border-violet-400/40 bg-violet-500/15 text-violet-200"
-            : "border-white/10 bg-white/5 text-white/80 hover:border-violet-500/50 hover:bg-white/10"
+            ? "border-amber-300/30 bg-amber-300/10 text-amber-300"
+            : "border-white/10 bg-white/5 text-white/35 hover:border-amber-300/30 hover:text-amber-200"
         }`}
       >
-        {favorito ? "♥ Nos favoritos" : "♡ Favoritar"}
+        <span aria-hidden="true">★</span>
       </button>
     </form>
   );
 }
-
 // Resumo: média da comunidade (só com avaliações suficientes), a nota do usuário e a distribuição.
 export function ResumoNotas({ stats, minhaNota }: { stats: EstatisticasItem; minhaNota: number | null }) {
   const maior = Math.max(1, ...stats.distribuicao.map((d) => d.qtd));
