@@ -44,6 +44,11 @@ public class SpotifyConexaoController {
         return conexao.status(UsuarioAtual.exigir().idUsuario());
     }
 
+    @GetMapping("/sincronizar")
+    public Map<String, Object> sincronizar() {
+        return conexao.sincronizarRecentes(UsuarioAtual.exigir().idUsuario());
+    }
+
     @GetMapping("/estatisticas")
     public Object estatisticas() {
         return conexao.estatisticas(UsuarioAtual.exigir().idUsuario());
