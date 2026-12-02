@@ -151,6 +151,13 @@ public class SpotifyRepository {
             .single();
     }
 
+    public Optional<String> slugDoAlbum(String spotifyId) {
+        return jdbc.sql("SELECT slug FROM album WHERE spotifyid = :spotifyId")
+            .param("spotifyId", spotifyId)
+            .query(String.class)
+            .optional();
+    }
+
     public Optional<String> slugDaMusica(String spotifyId) {
         return jdbc.sql("SELECT slug FROM musica WHERE spotifyid = :spotifyId")
             .param("spotifyId", spotifyId)
