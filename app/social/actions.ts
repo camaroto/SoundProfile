@@ -6,7 +6,7 @@ import { obterUsuarioLogado } from "@/lib/sessao";
 import { deixarDeSeguir, seguir, SeguirInvalidoError, listarSeguindo, relacaoCom } from "@/lib/seguidores";
 import { listarMusicas, listarAlbuns } from "@/lib/catalogo";
 import {
-  enviarMensagem, enviarConteudoCompartilhado, limparConversa, marcarComoLida, MensagemInvalidaError, obterOuCriarConversa,
+  enviarMensagem, enviarConteudoCompartilhado, enviarMusicaSpotifyCompartilhada, limparConversa, marcarComoLida, MensagemInvalidaError, obterOuCriarConversa,
 } from "@/lib/mensagens";
 import { marcarTodasLidas } from "@/lib/notificacoes";
 import type { ResultadoEnvio } from "@/lib/mensagens-tipos";
@@ -144,6 +144,31 @@ export async function compartilharConteudoAction(
   } catch (erro) {
     if (erro instanceof MensagemInvalidaError) return { ok: false, erro: erro.message };
     console.error("Falha ao compartilhar conteúdo:", erro);
+    return { ok: false, erro: "Não foi possível compartilhar. Tente novamente." };
+  }
+}
+
+
+export async function compartilharMusicaSpotifyAction(
+  spotifyId: string,
+  titulo: string,
+  artista: string,
+  capa: string | null,
+  idDestinatario: number,
+): Promise<{ ok: true; url: string } | { ok: false; erro: string }> {
+  const eu = await exigirUsuario();
+  if (typeof spotifyId !== "string" || !/^[A-Za-z0-9]{22}$/.test(spotifyId) || !Number.isInteger(idDestinatario) || idDestinatario <= 0) {
+    return { ok: false, erro: "Compartilhamento inválido." };
+  }
+  try {
+    const relacao = await relacaoCom(eu.idUsuario, idDestinatario);
+    if (!relacao.seguindo) return { ok: false, erro: "Você só pode compartilhar com pessoas que segue." };
+    const idConversa = await obterOuCriarConversa(eu.idUsuario, idDestinatario);
+    await enviarMusicaSpotifyCompartilhada(eu.idUsuario, idConversa, spotifyId, titulo, artista, capa);
+    return { ok: true, url: `/social/mensagens/${idConversa}` };
+  } catch (erro) {
+    if (erro instanceof MensagemInvalidaError) return { ok: false, erro: erro.message };
+    console.error("Falha ao compartilhar música do Spotify:", erro);
     return { ok: false, erro: "Não foi possível compartilhar. Tente novamente." };
   }
 }
