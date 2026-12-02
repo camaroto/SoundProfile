@@ -51,24 +51,24 @@ export default async function NotificacoesPage() {
         )}
 
         <section className="mt-8" aria-labelledby="t-avisos">
-          <h2 id="t-avisos" className="mb-3 text-sm font-semibold uppercase tracking-wider text-white/45">Novos seguidores</h2>
+          <h2 id="t-avisos" className="mb-3 text-sm font-semibold uppercase tracking-wider text-white/45">Atividade</h2>
           {avisos.length === 0 ? (
-            <EstadoVazio titulo="Nenhuma notificação" texto="Quando alguém começar a seguir você, o aviso aparece aqui." />
+            <EstadoVazio titulo="Nenhuma notificação" texto="Quando alguém seguir você ou responder sua avaliação, o aviso aparece aqui." />
           ) : (
             <ul className="space-y-2">
               {avisos.map((a) => {
                 const nome = a.nomeExibicao || a.username;
                 return (
                   <li key={a.idNotificacao} className={`flex flex-wrap items-center gap-3 rounded-xl border p-3 ${a.lida ? "border-[#2e1065]/70 bg-white/[0.02]" : "border-[#2e1065] bg-violet-500/[0.07]"}`}>
-                    <Link href={`/perfil/${a.username}`} className="flex min-w-0 flex-1 items-center gap-3">
+                    <Link href={a.tipo === "resposta_avaliacao" && a.slugItem && a.tipoItem ? `/${a.tipoItem}/${a.slugItem}` : `/perfil/${a.username}`} className="flex min-w-0 flex-1 items-center gap-3">
                       <Avatar src={a.avatar} nome={nome} className="h-11 w-11" />
                       <span className="min-w-0">
                         <span className="block truncate text-xs font-medium text-violet-300">@{a.username}</span>
-                        <span className="block text-sm"><strong className="font-semibold">{nome}</strong> começou a seguir você.</span>
+                        <span className="block text-sm"><strong className="font-semibold">{nome}</strong> {a.tipo === "resposta_avaliacao" ? "respondeu sua avaliação." : "começou a seguir você."}</span>
                         <time dateTime={a.criadaEm.toISOString()} className="text-xs text-white/40">{formatarDataHora(a.criadaEm)}</time>
                       </span>
                     </Link>
-                    <AcoesSeguir seguindo={a.jaSigo} meSegue idUsuario={a.idOrigem} nome={nome} />
+                    {a.tipo === "novo_seguidor" && <AcoesSeguir seguindo={a.jaSigo} meSegue idUsuario={a.idOrigem} nome={nome} />}
                   </li>
                 );
               })}
