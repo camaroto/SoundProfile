@@ -72,6 +72,7 @@ export async function listarNotificacoes(idUsuario: number, limite = 50): Promis
        JOIN Usuario u ON u.idUsuario = n.idOrigem AND u.status = 'ativa'
        LEFT JOIN Perfil p ON p.idUsuario = u.idUsuario
        LEFT JOIN Avaliacao av ON n.tipo = 'resposta_avaliacao' AND av.idAvaliacao = n.idReferencia
+       LEFT JOIN AvaliacaoPerfil ap ON n.tipo = 'avaliacao_perfil' AND ap.idAvaliacaoPerfil = n.idReferencia
        LEFT JOIN Album al ON al.idAlbum = av.idAlbum
        LEFT JOIN Artista ar ON ar.idArtista = av.idArtista
        LEFT JOIN Musica mu ON mu.idMusica = av.idMusica
