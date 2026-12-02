@@ -39,6 +39,7 @@ export async function salvarAvaliacaoPerfilAction(
       [idAvaliado],
     );
     if (!perfil[0]) return { erro: "Esse perfil não está mais disponível." };
+    await criarNotificacao(idAvaliado, "avaliacao_perfil", usuario.idUsuario, avaliacao[0].idavaliacaoperfil);
     revalidatePath(`/perfil/${perfil[0].username}`);
     revalidatePath("/membros");
     return { ok: true };
