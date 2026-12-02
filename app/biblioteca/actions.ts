@@ -69,6 +69,16 @@ export async function listarMusicasBibliotecaAction(idAlbum: number): Promise<Mu
   });
 }
 
+export async function removerMusicaBibliotecaAction(idMusica: number): Promise<void> {
+  const token = await tokenObrigatorio();
+  await api<void>(`/api/biblioteca/albuns/musicas/${idMusica}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  revalidatePath("/biblioteca");
+  revalidatePath("/perfil/[username]/biblioteca", "page");
+}
+
 export async function salvarMusicaBibliotecaAction(idMusica: number, status: "QUERO_OUVIR" | "JA_OUVI"): Promise<void> {
   const token = await tokenObrigatorio();
   await api<void>(`/api/biblioteca/albuns/musicas/${idMusica}`, {
