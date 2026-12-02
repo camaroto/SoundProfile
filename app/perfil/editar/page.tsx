@@ -32,6 +32,7 @@ export default async function EditarPerfilPage() {
             <Link href="/api/spotify/conectar" className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#1ed760] px-5 py-3 text-sm font-semibold text-black transition hover:bg-[#1fdf64] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
               Conectar Spotify
             </Link>
+            <Link href="/perfil/estatisticas-musicais" className="text-center text-sm font-medium text-[#1ed760] hover:underline">Ver estatísticas</Link>
           </div>
         </section>
 
