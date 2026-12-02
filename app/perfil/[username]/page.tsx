@@ -184,7 +184,7 @@ export default async function PerfilPage({ params, searchParams }: Props) {
                   {perfil.localizacao && <span>{perfil.localizacao}</span>}
                   <span>Membro desde {membroDesde}</span>
                 </div>
-                <ResumoMusicalGlobal username={perfil.username} />
+                <ResumoMusicalGlobal username={perfil.username} mostrarArquivo={ehDono} />
                 {(ehDono || perfil.bibliotecaPublica) && (
                   <Link
                     href={ehDono ? "/biblioteca" : `/perfil/${perfil.username}/biblioteca`}
