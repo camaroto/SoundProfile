@@ -140,7 +140,7 @@ export async function listarMensagens(
   o: { depois?: number; antes?: number; limite?: number } = {},
 ): Promise<{ mensagens: MensagemDto[]; temMais: boolean }> {
   const limite = Math.min(Math.max(o.limite ?? 50, 1), 100);
-  type Linha = { idmensagem: number; idautor: number; texto: string; enviadaem: Date; respostaid: number | null; respostaautor: number | null; respostatexto: string | null };
+  type Linha = { idmensagem: number; idautor: number; texto: string; enviadaem: Date; respostaid: number | null; respostaautor: number | null; respostatexto: string | null; tipoconteudo: "musica" | "album" | null; tituloconteudo: string | null; artistaconteudo: string | null; capaconteudo: string | null; urlconteudo: string | null };
 
   if (o.depois !== undefined) {
     const l = await query<Linha>(
@@ -229,9 +229,9 @@ export async function enviarConteudoCompartilhado(
   );
   if (recentes.total >= LIMITE_POR_MINUTO) throw new MensagemInvalidaError("Você está enviando mensagens rápido demais. Aguarde um instante.");
 
-  let item: { slug: string; titulo: string; artista: string; capa: string | null } | undefined;
+  type ItemConteudo = { slug: string; titulo: string; artista: string; capa: string | null };\n  let item: ItemConteudo | undefined;
   if (tipo === "musica") {
-    const l = await query<typeof item extends infer T ? NonNullable<T> : never>(
+    const l = await query<ItemConteudo>(
       `SELECT mu.slug, mu.titulo, ar.nome AS artista, COALESCE(al.capa, ar.imagem) AS capa
          FROM Musica mu JOIN Artista ar ON ar.idArtista = mu.idArtista
          LEFT JOIN Album al ON al.idAlbum = mu.idAlbum
@@ -240,7 +240,7 @@ export async function enviarConteudoCompartilhado(
     );
     item = l[0];
   } else {
-    const l = await query<NonNullable<typeof item>>(
+    const l = await query<ItemConteudo>(
       `SELECT al.slug, al.titulo, ar.nome AS artista, al.capa
          FROM Album al JOIN Artista ar ON ar.idArtista = al.idArtista
         WHERE al.idAlbum = $1`,
