@@ -56,7 +56,7 @@ public class SpotifyConexaoService {
     public String concluirAutorizacao(String codigo, String estado) {
         if (codigo == null || codigo.isBlank() || codigo.length() > 2000
                 || estado == null || !estado.matches("[a-f0-9]{64}")) {
-            return redirecionar("spotify_erro");
+            return frontendResultado("spotify_erro");
         }
 
         Long idUsuario = jdbc.sql("""
@@ -64,7 +64,7 @@ public class SpotifyConexaoService {
                  WHERE estado = :estado AND criadaem > now() - interval '15 minutes'
                 RETURNING idusuario
                 """).param("estado", estado).query(Long.class).optional().orElse(null);
-        if (idUsuario == null) return redirecionar("spotify_estado_invalido");
+        if (idUsuario == null) return frontendResultado("spotify_estado_invalido");
 
         LinkedMultiValueMap<String, String> formulario = new LinkedMultiValueMap<>();
         formulario.add("grant_type", "authorization_code");
@@ -77,7 +77,7 @@ public class SpotifyConexaoService {
                 .retrieve().body(JsonNode.class);
         if (resposta == null || resposta.path("access_token").asText("").isBlank()
                 || resposta.path("refresh_token").asText("").isBlank()) {
-            return redirecionar("spotify_erro");
+            return frontendResultado("spotify_erro");
         }
 
         String access = resposta.path("access_token").asText();
@@ -105,7 +105,7 @@ public class SpotifyConexaoService {
                 .param("spotifyId", perfil == null ? null : perfil.path("id").asText(null))
                 .param("nome", perfil == null ? null : perfil.path("display_name").asText(null))
                 .update();
-        return redirecionar("spotify_conectado");
+        return frontendResultado("spotify_conectado");
     }
 
     public Map<String, Object> status(long idUsuario) {
