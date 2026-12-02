@@ -11,6 +11,8 @@ type Resumo = {
   artistaMaisOuvido: { nome?: string; reproducoes?: number };
   musicaMaisOuvida: { nome?: string; artista?: string; reproducoes?: number };
 };
+type ItemMensal = { nome: string; artista?: string; reproducoes: number };
+type MesAtual = { totais: { minutosExatos: number; minutosEstimados: number; reproducoes: number }; topArtistas: ItemMensal[]; topMusicas: ItemMensal[] };
 
 function minutos(valor: number) {
   const horas = Math.floor(valor / 60);
@@ -20,8 +22,16 @@ function minutos(valor: number) {
 
 export default async function ResumoMusicalGlobal({ username, mostrarArquivo }: { username: string; mostrarArquivo: boolean }) {
   let dados: Resumo;
+  let mensal: MesAtual | null = null;
+  const agora = new Date();
+  const partes = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Campo_Grande", year: "numeric", month: "2-digit" }).formatToParts(agora);
+  const ano = Number(partes.find((p) => p.type === "year")?.value);
+  const mes = Number(partes.find((p) => p.type === "month")?.value);
   try {
-    dados = await api<Resumo>(`/api/estatisticas-musicais/publico/${encodeURIComponent(username)}`);
+    [dados, mensal] = await Promise.all([
+      api<Resumo>(`/api/estatisticas-musicais/publico/${encodeURIComponent(username)}`),
+      api<MesAtual>(`/api/estatisticas-musicais/publico/${encodeURIComponent(username)}/${ano}/${mes}`).catch(() => null),
+    ]);
   } catch {
     return null;
   }
@@ -72,6 +82,27 @@ export default async function ResumoMusicalGlobal({ username, mostrarArquivo }: 
             </div>
           </div>
         </>
+      )}
+      {mensal && (
+        <div className="mt-5 border-t border-white/10 pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-semibold">Este mês</h3>
+            <span className="text-xs text-violet-300/70">{new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "America/Campo_Grande" }).format(agora)}</span>
+          </div>
+          <p className="mt-2 text-sm text-white/50">
+            {mensal.totais.minutosExatos} minutos confirmados · {mensal.totais.reproducoes} reproduções registradas
+          </p>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <div>
+              <p className="text-xs text-white/40">Top 5 artistas</p>
+              {mensal.topArtistas.length ? <ol className="mt-2 space-y-1">{mensal.topArtistas.map((item, i) => <li key={item.nome} className="truncate text-sm"><span className="mr-2 text-white/35">{i + 1}.</span>{item.nome}</li>)}</ol> : <p className="mt-2 text-xs text-white/35">Ainda sem dados.</p>}
+            </div>
+            <div>
+              <p className="text-xs text-white/40">Top 5 músicas</p>
+              {mensal.topMusicas.length ? <ol className="mt-2 space-y-1">{mensal.topMusicas.map((item, i) => <li key={item.nome + (item.artista || "")} className="truncate text-sm"><span className="mr-2 text-white/35">{i + 1}.</span>{item.nome}</li>)}</ol> : <p className="mt-2 text-xs text-white/35">Ainda sem dados.</p>}
+            </div>
+          </div>
+        </div>
       )}
     </section>
   );
