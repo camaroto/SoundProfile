@@ -19,7 +19,7 @@ export function normalizarTexto(bruto: string): string {
   return limpo.trim();
 }
 
-const paraDto = (x: { idmensagem: number; idautor: number; texto: string; enviadaem: Date; respostaid?: number | null; respostaautor?: number | null; respostatexto?: string | null; tipoconteudo?: "musica" | "album" | null; tituloconteudo?: string | null; artistaconteudo?: string | null; capaconteudo?: string | null; urlconteudo?: string | null }): MensagemDto => ({
+const paraDto = (x: { idmensagem: number; idautor: number; texto: string; enviadaem: Date; respostaid?: number | null; respostaautor?: number | null; respostatexto?: string | null; tipoconteudo?: "musica" | "album" | "artista" | null; tituloconteudo?: string | null; artistaconteudo?: string | null; capaconteudo?: string | null; urlconteudo?: string | null }): MensagemDto => ({
   idMensagem: x.idmensagem,
   idAutor: x.idautor,
   texto: x.texto,
@@ -140,7 +140,7 @@ export async function listarMensagens(
   o: { depois?: number; antes?: number; limite?: number } = {},
 ): Promise<{ mensagens: MensagemDto[]; temMais: boolean }> {
   const limite = Math.min(Math.max(o.limite ?? 50, 1), 100);
-  type Linha = { idmensagem: number; idautor: number; texto: string; enviadaem: Date; respostaid: number | null; respostaautor: number | null; respostatexto: string | null; tipoconteudo: "musica" | "album" | null; tituloconteudo: string | null; artistaconteudo: string | null; capaconteudo: string | null; urlconteudo: string | null };
+  type Linha = { idmensagem: number; idautor: number; texto: string; enviadaem: Date; respostaid: number | null; respostaautor: number | null; respostatexto: string | null; tipoconteudo: "musica" | "album" | "artista" | null; tituloconteudo: string | null; artistaconteudo: string | null; capaconteudo: string | null; urlconteudo: string | null };
 
   if (o.depois !== undefined) {
     const l = await query<Linha>(
@@ -215,7 +215,7 @@ export async function enviarMensagem(eu: number, idConversa: number, textoBruto:
 export async function enviarConteudoCompartilhado(
   eu: number,
   idConversa: number,
-  tipo: "musica" | "album",
+  tipo: "musica" | "album" | "artista",
   idItem: number,
 ): Promise<MensagemDto> {
   if (!Number.isInteger(idItem) || idItem <= 0) throw new MensagemInvalidaError("Conteúdo inválido.");
@@ -240,7 +240,7 @@ export async function enviarConteudoCompartilhado(
       [idItem],
     );
     item = l[0];
-  } else {
+  } else if (tipo === "album") {
     const l = await query<ItemConteudo>(
       `SELECT al.slug, al.titulo, ar.nome AS artista, al.capa
          FROM Album al JOIN Artista ar ON ar.idArtista = al.idArtista
@@ -248,14 +248,21 @@ export async function enviarConteudoCompartilhado(
       [idItem],
     );
     item = l[0];
+  } else {
+    const l = await query<ItemConteudo>(
+      `SELECT slug, nome AS titulo, nome AS artista, imagem AS capa
+         FROM Artista WHERE idArtista = $1`,
+      [idItem],
+    );
+    item = l[0];
   }
-  if (!item) throw new MensagemInvalidaError("Essa música ou álbum não está mais disponível.");
+  if (!item) throw new MensagemInvalidaError("Esse conteúdo não está mais disponível.");
 
-  const url = `/${tipo === "musica" ? "musica" : "album"}/${item.slug}`;
-  const texto = tipo === "musica" ? "Compartilhou uma música" : "Compartilhou um álbum";
+  const url = `/${tipo === "musica" ? "musica" : tipo === "album" ? "album" : "artista"}/${item.slug}`;
+  const texto = tipo === "musica" ? "Compartilhou uma música" : tipo === "album" ? "Compartilhou um álbum" : "Compartilhou um artista";
   const [nova] = await query<{
     idmensagem: number; idautor: number; texto: string; enviadaem: Date;
-    tipoconteudo: "musica" | "album"; tituloconteudo: string; artistaconteudo: string;
+    tipoconteudo: "musica" | "album" | "artista"; tituloconteudo: string; artistaconteudo: string;
     capaconteudo: string | null; urlconteudo: string;
   }>(
     `INSERT INTO Mensagem (idConversa, idAutor, texto, tipoConteudo, tituloConteudo, artistaConteudo, capaConteudo, urlConteudo)
