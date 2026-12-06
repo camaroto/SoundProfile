@@ -172,12 +172,12 @@ export async function enviarMusicaSpotifyConversaAction(
 }
 
 export async function compartilharConteudoAction(
-  tipo: "musica" | "album",
+  tipo: "musica" | "album" | "artista",
   idItem: number,
   idDestinatario: number,
 ): Promise<{ ok: true; url: string } | { ok: false; erro: string }> {
   const eu = await exigirUsuario();
-  if (!["musica", "album"].includes(tipo) || !Number.isInteger(idItem) || idItem <= 0 || !Number.isInteger(idDestinatario) || idDestinatario <= 0) {
+  if (!["musica", "album", "artista"].includes(tipo) || !Number.isInteger(idItem) || idItem <= 0 || !Number.isInteger(idDestinatario) || idDestinatario <= 0) {
     return { ok: false, erro: "Compartilhamento inválido." };
   }
   try {
