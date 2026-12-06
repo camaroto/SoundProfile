@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { obterUsuarioLogado } from "@/lib/sessao";
+import { obterUsuarioLogado, obterTokenSessao } from "@/lib/sessao";
 import { api } from "@/lib/api";
 import { query } from "@/lib/db";
 import { deixarDeSeguir, seguir, SeguirInvalidoError, listarSeguindo, relacaoCom } from "@/lib/seguidores";
@@ -98,6 +98,12 @@ export async function listarDestinatariosCompartilhamentoAction() {
 
 export async function listarMusicasRecentesChatAction() {
   const eu = await exigirUsuario();
+  const token = await obterTokenSessao();
+  if (token) {
+    await api("/api/spotify/conectar/sincronizar", {
+      headers: { Authorization: `Bearer ${token}` },
+    }).catch(() => null);
+  }
   return query<{ spotifyId: string; titulo: string; artista: string; album: string; capa: string | null }>(
     "SELECT \"spotifyId\", titulo, artista, album, capa FROM (SELECT DISTINCT ON (idfaixaexterna) idfaixaexterna AS \"spotifyId\", nomefaixa AS titulo, COALESCE(nomeartista, 'Artista desconhecido') AS artista, COALESCE(nomealbum, '') AS album, imagemcapa AS capa, datareproducao FROM reproducaomusical WHERE idusuario = $1 AND plataforma = 'spotify' AND idfaixaexterna ~ '^[A-Za-z0-9]{22}$' ORDER BY idfaixaexterna, datareproducao DESC) recentes ORDER BY datareproducao DESC LIMIT 12",
     [eu.idUsuario],
