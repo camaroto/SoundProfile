@@ -3,7 +3,7 @@
 
 export const MAX_TEXTO_MENSAGEM = 2000;
 
-export type ConteudoCompartilhado = { tipo: "musica" | "album"; titulo: string; artista: string; capa: string | null; url: string };
+export type ConteudoCompartilhado = { tipo: "musica" | "album" | "artista"; titulo: string; artista: string; capa: string | null; url: string };
 
 export type MensagemDto = {
   idMensagem: number;
