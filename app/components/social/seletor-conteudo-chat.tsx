@@ -88,19 +88,19 @@ export default function SeletorConteudoChat({ idConversa, onEnviado }: { idConve
 
   return (
     <>
-      <button type="button" onClick={() => setAberto(true)} aria-label="Enviar música ou álbum" title="Enviar música ou álbum" className="rounded-lg p-2.5 text-white/60 transition hover:bg-white/10 hover:text-violet-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
-        <span aria-hidden="true" className="text-xl leading-none">♫</span>
+      <button type="button" onClick={() => setAberto(true)} aria-label="Adicionar música ou álbum" title="Adicionar música ou álbum" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[.04] text-white/75 transition hover:border-violet-400/40 hover:bg-violet-500/15 hover:text-violet-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
+        <span aria-hidden="true" className="text-2xl font-light leading-none">+</span>
       </button>
       {aberto && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onMouseDown={(e) => { if (e.target === e.currentTarget) setAberto(false); }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="titulo-seletor-musica" className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#15121d] p-5 shadow-2xl">
+          <section role="dialog" aria-modal="true" aria-labelledby="titulo-seletor-musica" className="w-full max-w-xl rounded-3xl border border-white/10 bg-[#12101a] p-5 shadow-[0_24px_100px_rgba(0,0,0,.65)] sm:p-6">
             <div className="flex items-center justify-between gap-3">
-              <div><h2 id="titulo-seletor-musica" className="text-lg font-semibold text-white">Enviar música ou álbum</h2><p className="mt-1 text-sm text-white/45">Escolha algo do catálogo do SoundProfile.</p></div>
+              <div><h2 id="titulo-seletor-musica" className="text-lg font-semibold text-white">Adicionar à conversa</h2><p className="mt-1 text-sm text-white/45">Pesquise e envie uma música ou álbum para esta conversa.</p></div>
               <button type="button" onClick={() => setAberto(false)} aria-label="Fechar" className="rounded-lg px-2 py-1 text-white/50 hover:bg-white/10 hover:text-white">✕</button>
             </div>
             <form className="mt-5 flex gap-2" onSubmit={(e) => { e.preventDefault(); void buscar(); }}>
               <input value={termo} onChange={(e) => setTermo(e.target.value)} autoFocus placeholder="Buscar música, álbum ou artista..." className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/35 focus:border-violet-500" />
-              <button type="submit" disabled={buscando || !termo.trim()} className="rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white hover:bg-violet-500 disabled:opacity-50">{buscando ? "..." : "Buscar"}</button>
+              <button type="submit" disabled={buscando || !termo.trim()} className="rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50">{buscando ? "..." : "Buscar"}</button>
             </form>
             <div className="mt-3 max-h-[55vh] overflow-y-auto">
               {lista("musica", resultados.musicas)}
