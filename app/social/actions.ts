@@ -99,7 +99,7 @@ export async function listarDestinatariosCompartilhamentoAction() {
 export async function listarMusicasRecentesChatAction() {
   const eu = await exigirUsuario();
   return query<{ spotifyId: string; titulo: string; artista: string; album: string; capa: string | null }>(
-    "SELECT DISTINCT ON (idfaixaexterna) idfaixaexterna AS \"spotifyId\", nomefaixa AS titulo, COALESCE(nomeartista, 'Artista desconhecido') AS artista, COALESCE(nomealbum, '') AS album, imagemcapa AS capa FROM reproducaomusical WHERE idusuario = $1 AND plataforma = 'spotify' AND idfaixaexterna ~ '^[A-Za-z0-9]{22}$' ORDER BY idfaixaexterna, datareproducao DESC LIMIT 12",
+    "SELECT \"spotifyId\", titulo, artista, album, capa FROM (SELECT DISTINCT ON (idfaixaexterna) idfaixaexterna AS \"spotifyId\", nomefaixa AS titulo, COALESCE(nomeartista, 'Artista desconhecido') AS artista, COALESCE(nomealbum, '') AS album, imagemcapa AS capa, datareproducao FROM reproducaomusical WHERE idusuario = $1 AND plataforma = 'spotify' AND idfaixaexterna ~ '^[A-Za-z0-9]{22}$' ORDER BY idfaixaexterna, datareproducao DESC) recentes ORDER BY datareproducao DESC LIMIT 12",
     [eu.idUsuario],
   );
 }
