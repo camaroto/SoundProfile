@@ -104,6 +104,7 @@ export default function SeletorConteudoChat({ idConversa, onEnviado }: { idConve
     { id: "recentes", nome: "Recentes" },
     { id: "musicas", nome: "Músicas" },
     { id: "albuns", nome: "Álbuns" },
+    { id: "artistas", nome: "Artistas" },
   ];
 
   return (
