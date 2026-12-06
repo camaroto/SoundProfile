@@ -9,7 +9,7 @@ type Destinatario = { idUsuario: number; username: string; nome: string; avatar:
 export default function BotaoCompartilhar({
   tipo, idItem, spotifyId, capa, titulo, artista,
 }: {
-  tipo: "musica" | "album";
+  tipo: "musica" | "album" | "artista";
   idItem?: number;
   spotifyId?: string;
   capa?: string | null;
@@ -61,12 +61,12 @@ export default function BotaoCompartilhar({
 
   return (
     <>
-      <button type="button" onClick={() => void abrir()} aria-label={`Compartilhar ${titulo}`} title="Compartilhar no Direct" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/60 text-lg text-white/70 transition hover:border-violet-400/50 hover:bg-violet-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
-        <span aria-hidden="true">↗</span>
+      <button type="button" onClick={() => void abrir()} aria-label={`Compartilhar ${titulo}`} title="Compartilhar no Direct" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/60 text-lg text-white/70 shadow-sm transition duration-200 hover:scale-105 hover:border-violet-400/50 hover:bg-violet-600 hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-5 w-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg>
       </button>
       {aberto && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onMouseDown={(e) => { if (e.target === e.currentTarget) setAberto(false); }}>
-          <section role="dialog" aria-modal="true" aria-labelledby={dialogId} className="w-full max-w-md rounded-2xl border border-white/10 bg-[#15121d] p-5 shadow-2xl">
+          <section role="dialog" aria-modal="true" aria-labelledby={dialogId} className="w-full max-w-md rounded-2xl border border-white/10 bg-[#12101a] p-5 shadow-[0_24px_100px_rgba(0,0,0,.65)]">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 id={dialogId} className="text-lg font-semibold text-white">Compartilhar no Direct</h2>
