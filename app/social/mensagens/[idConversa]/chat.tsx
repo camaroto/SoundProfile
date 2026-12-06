@@ -176,7 +176,7 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
     return () => document.removeEventListener("keydown", aoTeclar);
   }, [painelAberto]);
 
-  async function enviar(conteudo: string, chaveExistente?: string, respostaId?: number | null) {
+  async function enviar(conteudo: string, chaveExistente?: string, respostaId?: number | null, respostaAlvo?: MensagemDto | null) {
     const limpo = conteudo.trim();
     if (!limpo) return;
     if (!chaveExistente) contadorRef.current += 1;
@@ -186,7 +186,7 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
     seguirFimRef.current = true;
     setMsgs((prev) => [
       ...prev.filter((m) => m.chave !== chave),
-      { idMensagem: idTemp, idAutor: euId, texto: limpo, enviadaEm: new Date().toISOString(), chave, status: "enviando" },
+      { idMensagem: idTemp, idAutor: euId, texto: limpo, enviadaEm: new Date().toISOString(), chave, status: "enviando", resposta: respostaAlvo ? { idMensagem: respostaAlvo.idMensagem, idAutor: respostaAlvo.idAutor, texto: respostaAlvo.texto } : null },
     ]);
 
     try {
@@ -206,7 +206,7 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
     setRespondendo(null);
     setEmojis(false);
     if (campoRef.current) campoRef.current.style.height = "auto";
-    void enviar(conteudo, undefined, respostaId);
+    void enviar(conteudo, undefined, respostaId, respondendo);
     campoRef.current?.focus();
   }
 
@@ -352,7 +352,7 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
                             <Link href={m.conteudo.url} className={`mb-2 flex min-w-[220px] max-w-[300px] items-center gap-3 rounded-xl border p-2 transition ${meu ? "border-white/20 bg-black/15 hover:bg-black/25" : "border-white/10 bg-white/[0.05] hover:bg-white/[0.09]"}`}>
                               {m.conteudo.capa ? <img src={m.conteudo.capa} alt="" className="h-14 w-14 shrink-0 rounded-lg object-cover" /> : <div className="h-14 w-14 shrink-0 rounded-lg bg-violet-500/20" />}
                               <span className="min-w-0">
-                                <span className="block text-[10px] font-semibold uppercase tracking-wider opacity-60">{m.conteudo.tipo === "musica" ? "Música compartilhada" : "Álbum compartilhado"}</span>
+                                <span className="block text-[10px] font-semibold uppercase tracking-wider opacity-60">{m.conteudo.tipo === "musica" ? "Música compartilhada" : m.conteudo.tipo === "album" ? "Álbum compartilhado" : "Artista compartilhado"}</span>
                                 <span className="mt-0.5 block truncate text-sm font-semibold">{m.conteudo.titulo}</span>
                                 <span className="block truncate text-xs opacity-65">{m.conteudo.artista}</span>
                               </span>
@@ -370,7 +370,7 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
                           ) : m.status === "erro" ? (
                             <>
                               <span role="alert" className="text-red-400">{m.erro ?? "Falha ao enviar."}</span>
-                              <button type="button" onClick={() => void enviar(m.texto, m.chave, m.resposta?.idMensagem ?? null)} className="font-medium text-violet-300 hover:underline">Tentar de novo</button>
+                              <button type="button" onClick={() => void enviar(m.texto, m.chave, m.resposta?.idMensagem ?? null, m.resposta ? { idMensagem: m.resposta.idMensagem, idAutor: m.resposta.idAutor, texto: m.resposta.texto, enviadaEm: m.enviadaEm } : null)} className="font-medium text-violet-300 hover:underline">Tentar de novo</button>
                               <button type="button" onClick={() => setMsgs((prev) => prev.filter((x) => x.chave !== m.chave))} className="hover:underline">Descartar</button>
                             </>
                           ) : (
