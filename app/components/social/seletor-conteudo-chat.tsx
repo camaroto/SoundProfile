@@ -9,14 +9,14 @@ import type { MensagemDto } from "@/lib/mensagens-tipos";
 
 type Item = { id: number; titulo: string; artista: string; capa: string | null; slug: string };
 type SpotifyItem = { spotifyId: string; titulo: string; artista: string; album: string; capa: string | null };
-type Resultados = { musicas: Item[]; albuns: Item[]; spotify: SpotifyItem[] };
-type Aba = "recentes" | "musicas" | "albuns";
+type Resultados = { musicas: Item[]; albuns: Item[]; artistas: Item[]; spotify: SpotifyItem[] };
+type Aba = "recentes" | "musicas" | "albuns" | "artistas";
 
 export default function SeletorConteudoChat({ idConversa, onEnviado }: { idConversa: number; onEnviado: (mensagem: MensagemDto) => void }) {
   const [aberto, setAberto] = useState(false);
   const [aba, setAba] = useState<Aba>("recentes");
   const [termo, setTermo] = useState("");
-  const [resultados, setResultados] = useState<Resultados>({ musicas: [], albuns: [], spotify: [] });
+  const [resultados, setResultados] = useState<Resultados>({ musicas: [], albuns: [], artistas: [], spotify: [] });
   const [recentes, setRecentes] = useState<SpotifyItem[]>([]);
   const [carregandoRecentes, setCarregandoRecentes] = useState(false);
   const [buscando, setBuscando] = useState(false);
@@ -57,7 +57,7 @@ export default function SeletorConteudoChat({ idConversa, onEnviado }: { idConve
     onEnviado(mensagem);
     setAberto(false);
     setTermo("");
-    setResultados({ musicas: [], albuns: [], spotify: [] });
+    setResultados({ musicas: [], albuns: [], artistas: [], spotify: [] });
   }
 
   async function enviar(tipo: "musica" | "album", item: Item) {
@@ -149,6 +149,13 @@ export default function SeletorConteudoChat({ idConversa, onEnviado }: { idConve
                   <h3 className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-white/40">Álbuns do catálogo</h3>
                   {resultados.albuns.map((a) => linha({ key: String(a.id), titulo: a.titulo, subtitulo: a.artista, capa: a.capa, chave: `album-${a.id}`, enviar: () => void enviar("album", a) }))}
                   {!resultados.albuns.length && <p className="py-8 text-center text-sm text-white/40">Pesquise para encontrar álbuns.</p>}
+                </section>
+              )}
+              {!buscando && aba === "artistas" && (
+                <section>
+                  <h3 className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-white/40">Artistas do catálogo</h3>
+                  {resultados.artistas.map((a) => linha({ key: String(a.id), titulo: a.titulo, subtitulo: "Artista", capa: a.capa, chave: `artista-${a.id}`, enviar: () => void enviar("artista", a) }))}
+                  {!resultados.artistas.length && <p className="py-8 text-center text-sm text-white/40">Pesquise para encontrar artistas.</p>}
                 </section>
               )}
               {erro && <p role="alert" className="mt-3 rounded-xl border border-red-400/20 bg-red-500/10 p-3 text-sm text-red-200">{erro}</p>}
