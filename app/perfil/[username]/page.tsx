@@ -15,6 +15,7 @@ import { formatarNota } from "@/app/components/disco-rating/formatar";
 import SecaoAvaliacaoPerfil from "@/app/components/avaliacoes-perfil";
 import { formatarDataCompleta } from "@/lib/formatar-tempo";
 import { SecaoAvaliacoesDoPerfil, SecaoEstatisticas, SecaoRankings, VisaoGeral } from "./secoes";
+import AbasPerfil from "./abas-perfil";
 
 type Props = {
   params: Promise<{ username: string }>;
@@ -214,21 +215,6 @@ export default async function PerfilPage({ params, searchParams }: Props) {
           ))}
         </section>
 
-        <nav aria-label="Seções do perfil" className="mt-10 flex gap-2 overflow-x-auto border-b border-white/10 pb-3">
-          {ABAS.map((a) => (
-            <Link
-              key={a.id}
-              href={`/perfil/${perfil.username}?aba=${a.id}`}
-              aria-current={aba === a.id ? "page" : undefined}
-              className={`shrink-0 rounded-lg px-4 py-2 text-sm font-medium transition ${
-                aba === a.id ? "bg-violet-500/20 text-white" : "text-white/50 hover:bg-white/5 hover:text-white"
-              }`}
-            >
-              {a.rotulo}
-            </Link>
-          ))}
-        </nav>
-
         <SecaoAvaliacaoPerfil
           idUsuario={perfil.idUsuario}
           idUsuarioAtual={logado?.idUsuario ?? null}
@@ -236,15 +222,13 @@ export default async function PerfilPage({ params, searchParams }: Props) {
           ehDono={ehDono}
         />
 
-        <div className="mt-8">
-          {(() => {
-            const base = { idUsuario: perfil.idUsuario, username: perfil.username, nome, ehDono };
-            if (aba === "avaliacoes") return <SecaoAvaliacoesDoPerfil {...base} periodo={periodo} />;
-            if (aba === "estatisticas") return <SecaoEstatisticas {...base} periodo={periodo} />;
-            if (aba === "rankings") return <SecaoRankings {...base} />;
-            return <VisaoGeral {...base} />;
-          })()}
-        </div>
+        <AbasPerfil
+          abaInicial={aba}
+          visao={<VisaoGeral idUsuario={perfil.idUsuario} username={perfil.username} nome={nome} ehDono={ehDono} />}
+          avaliacoes={<SecaoAvaliacoesDoPerfil idUsuario={perfil.idUsuario} username={perfil.username} nome={nome} ehDono={ehDono} periodo={periodo} />}
+          estatisticas={<SecaoEstatisticas idUsuario={perfil.idUsuario} username={perfil.username} nome={nome} ehDono={ehDono} periodo={periodo} />}
+          rankings={<SecaoRankings idUsuario={perfil.idUsuario} username={perfil.username} nome={nome} ehDono={ehDono} />}
+        />
       </div>
     </main>
   );
