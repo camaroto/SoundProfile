@@ -118,25 +118,27 @@ export async function listarMusicasRecentesChatAction() {
   await exigirUsuario();
   const q = typeof termo === "string" ? termo.trim().slice(0, 70) : "";
   if (!q) return { musicas: [], albuns: [], spotify: [] };
-  const [musicas, albuns, spotify] = await Promise.all([
+  const [musicas, albuns, spotify, artistas] = await Promise.all([
     listarMusicas({ q, limite: 6 }),
     listarAlbuns({ q, limite: 6 }),
     api<Array<{ spotifyId: string; nome: string; artista: string; album: string; imagem: string }>>(`/api/spotify/search?q=${encodeURIComponent(q)}`).catch(() => []),
+    query<{ id: number; titulo: string; artista: string; capa: string | null; slug: string }>(`SELECT idartista AS id, nome AS titulo, nome AS artista, imagem AS capa, slug FROM artista WHERE nome ILIKE $1 ORDER BY nome LIMIT 6`, [`%${q}%`]),
   ]);
   return {
     musicas: musicas.itens.map((m) => ({ id: m.idMusica, titulo: m.titulo, artista: m.artista, capa: m.capa, slug: m.slug })),
     albuns: albuns.itens.map((a) => ({ id: a.idAlbum, titulo: a.titulo, artista: a.artista, capa: a.capa, slug: a.slug })),
     spotify: spotify.map((m) => ({ spotifyId: m.spotifyId, titulo: m.nome, artista: m.artista, album: m.album, capa: m.imagem })),
+    artistas,
   };
 }
 
 export async function enviarConteudoConversaAction(
   idConversa: number,
-  tipo: "musica" | "album",
+  tipo: "musica" | "album" | "artista",
   idItem: number,
 ): Promise<ResultadoEnvio> {
   const eu = await exigirUsuario();
-  if (!Number.isInteger(idConversa) || idConversa <= 0 || !["musica", "album"].includes(tipo)) {
+  if (!Number.isInteger(idConversa) || idConversa <= 0 || !["musica", "album", "artista"].includes(tipo)) {
     return { ok: false, erro: "Conteúdo inválido." };
   }
   try {
