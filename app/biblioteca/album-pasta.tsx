@@ -1,25 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { favoritarAction } from "@/app/avaliacoes/actions";
+import { BotaoFavorito } from "@/app/components/avaliacoes";
 import BotaoCompartilhar from "@/app/components/social/botao-compartilhar";
 import SeletorStatusBiblioteca from "./seletor-status";
-import { listarMusicasBibliotecaAction, salvarMusicaBibliotecaAction, removerMusicaBibliotecaAction, type MusicaDaBiblioteca } from "./actions";
+import { listarMusicasBibliotecaAction, salvarMusicaBibliotecaAction, type MusicaDaBiblioteca } from "./actions";
 
 type StatusAlbum = "QUERO_OUVIR" | "OUVINDO" | "JA_OUVI";
-
 type Props = {
   album: {
-    idAlbum: number;
-    slug: string;
-    titulo: string;
-    artista: string;
-    capa: string | null;
-    ano: number | null;
-    status: StatusAlbum;
-    favorito: boolean;
+    idAlbum: number; slug: string; titulo: string; artista: string; capa: string | null;
+    ano: number | null; status: StatusAlbum; favorito: boolean;
   };
 };
 
@@ -31,13 +24,21 @@ export default function AlbumPastaBiblioteca({ album }: Props) {
   const [salvando, setSalvando] = useState<number | null>(null);
   const [erro, setErro] = useState("");
 
-  async function alternar() {
-    if (aberto) {
-      setAberto(false);
-      return;
-    }
+  useEffect(() => {
+    if (!aberto) return;
+    const overflowAnterior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const fecharEsc = (e: KeyboardEvent) => { if (e.key === "Escape") setAberto(false); };
+    document.addEventListener("keydown", fecharEsc);
+    return () => {
+      document.body.style.overflow = overflowAnterior;
+      document.removeEventListener("keydown", fecharEsc);
+    };
+  }, [aberto]);
+
+  async function abrir() {
     setAberto(true);
-    if (faixas.length > 0) return;
+    if (faixas.length || carregando) return;
     setCarregando(true);
     setErro("");
     try {
@@ -49,16 +50,13 @@ export default function AlbumPastaBiblioteca({ album }: Props) {
     }
   }
 
-  async function alterar(faixa: MusicaDaBiblioteca, valor: string) {
-    if (valor !== "" && valor !== "QUERO_OUVIR" && valor !== "JA_OUVI") return;
+  async function alterar(faixa: MusicaDaBiblioteca, marcado: boolean) {
     setSalvando(faixa.idMusica);
     setErro("");
     try {
-      if (valor === "") await removerMusicaBibliotecaAction(faixa.idMusica);
-      else await salvarMusicaBibliotecaAction(faixa.idMusica, valor);
-      setFaixas((atuais) => atuais.map((item) =>
-        item.idMusica === faixa.idMusica ? { ...item, status: valor === "" ? null : valor } : item
-      ));
+      const status = marcado ? "JA_OUVI" : "QUERO_OUVIR";
+      await salvarMusicaBibliotecaAction(faixa.idMusica, status);
+      setFaixas((atuais) => atuais.map((item) => item.idMusica === faixa.idMusica ? { ...item, status } : item));
       router.refresh();
     } catch {
       setErro("Não foi possível salvar o progresso desta música.");
@@ -66,6 +64,29 @@ export default function AlbumPastaBiblioteca({ album }: Props) {
       setSalvando(null);
     }
   }
+
+  async function marcarTodas(marcado: boolean) {
+    const pendentes = faixas.filter((f) => (f.status === "JA_OUVI") !== marcado);
+    if (!pendentes.length) return;
+    setSalvando(-1);
+    setErro("");
+    try {
+      await Promise.all(pendentes.map((faixa) =>
+        salvarMusicaBibliotecaAction(faixa.idMusica, marcado ? "JA_OUVI" : "QUERO_OUVIR")
+      ));
+      setFaixas((atuais) => atuais.map((faixa) => ({ ...faixa, status: marcado ? "JA_OUVI" : "QUERO_OUVIR" })));
+      router.refresh();
+    } catch {
+      setErro("Não foi possível atualizar todas as faixas. Tente novamente.");
+      try { setFaixas(await listarMusicasBibliotecaAction(album.idAlbum)); } catch { /* preserva a lista atual */ }
+    } finally {
+      setSalvando(null);
+    }
+  }
+
+  const concluidas = faixas.filter((f) => f.status === "JA_OUVI").length;
+  const todasConcluidas = faixas.length > 0 && concluidas === faixas.length;
+  const progresso = faixas.length ? Math.round((concluidas / faixas.length) * 100) : 0;
 
   return (
     <li className="group min-w-0 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-3 transition hover:border-violet-400/30 hover:bg-white/[0.045]">
@@ -82,51 +103,63 @@ export default function AlbumPastaBiblioteca({ album }: Props) {
         <span className="inline-flex items-center rounded-full bg-violet-500/10 px-2.5 py-1 text-[11px] text-violet-300">
           {album.status === "QUERO_OUVIR" ? "Quero ouvir" : album.status === "OUVINDO" ? "Ouvindo" : "Já ouvi"}
         </span>
-        <form action={favoritarAction}>
-          <input type="hidden" name="tipo" value="album" />
-          <input type="hidden" name="idItem" value={album.idAlbum} />
-          <button type="submit" aria-label={album.favorito ? `Desfavoritar ${album.titulo}` : `Favoritar ${album.titulo}`} aria-pressed={album.favorito} title={album.favorito ? "Desfavoritar" : "Adicionar aos favoritos"} className={`rounded-lg p-1.5 text-2xl leading-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${album.favorito ? "text-amber-300" : "text-white/30 hover:text-amber-200"}`}>
-            <span aria-hidden="true">★</span>
-          </button>
-        </form>
+        <BotaoFavorito tipo="album" idItem={album.idAlbum} favorito={album.favorito} />
       </div>
 
       <div className="mt-3">
         <SeletorStatusBiblioteca key={`${album.idAlbum}-${album.status}`} idAlbum={album.idAlbum} statusInicial={album.status} titulo={album.titulo} />
       </div>
 
-      <button type="button" onClick={alternar} aria-expanded={aberto} className="mt-3 flex w-full items-center justify-between rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-violet-200 transition hover:border-violet-400/30 hover:bg-violet-500/[0.07]">
-        <span>{aberto ? "Ocultar músicas" : "Ver músicas do álbum"}</span>
-        <span aria-hidden="true">{aberto ? "−" : "+"}</span>
+      <button type="button" onClick={() => void abrir()} aria-haspopup="dialog" className="mt-3 flex w-full items-center justify-between rounded-lg border border-white/10 px-3 py-2.5 text-xs font-semibold text-violet-200 transition hover:border-violet-400/40 hover:bg-violet-500/[0.08]">
+        <span>Gerenciar músicas</span><span aria-hidden="true" className="text-base">↗</span>
       </button>
 
       {aberto && (
-        <div className="mt-3 border-t border-white/10 pt-2">
-          {carregando && <p className="py-4 text-center text-xs text-white/40">Carregando músicas...</p>}
-          {erro && <p role="status" className="py-3 text-xs text-amber-300">{erro}</p>}
-          {!carregando && !erro && faixas.length === 0 && <p className="py-4 text-center text-xs text-white/40">Nenhuma música cadastrada.</p>}
-          <ul className="max-h-64 divide-y divide-white/[0.06] overflow-y-auto">
-            {faixas.map((faixa) => (
-              <li key={faixa.idMusica} className="flex items-center gap-2 py-2">
-                <span className="w-4 shrink-0 text-right text-[10px] text-white/30">{faixa.faixa ?? "–"}</span>
-                <span className="min-w-0 flex-1 text-xs text-white/80">{faixa.titulo}</span>
-                <BotaoCompartilhar tipo="musica" idItem={faixa.idMusica} titulo={faixa.titulo} artista={album.artista} />
-                {faixa.status === "JA_OUVI" && <span className="text-xs text-emerald-300" title="Já ouvi">✓</span>}
-                <select
-                  aria-label={`Situação de ${faixa.titulo}`}
-                  value={faixa.status ?? ""}
-                  disabled={salvando === faixa.idMusica}
-                  onChange={(e) => alterar(faixa, e.target.value)}
-                  className="max-w-[112px] rounded-md border border-white/10 bg-neutral-900 px-1.5 py-1.5 text-[10px] text-white outline-none focus:border-violet-500 disabled:opacity-50"
-                >
-                  <option value="">Não adicionada</option>
-                  <option value="QUERO_OUVIR">Quero ouvir</option>
-                  <option value="JA_OUVI">Já ouvi</option>
-                </select>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-[10px] leading-4 text-white/35">Ao marcar uma faixa como já ouvida, o álbum passa de Quero ouvir para Ouvindo. Quando todas estiverem concluídas, o álbum passa para Já ouvi.</p>
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 p-3 backdrop-blur-md sm:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget) setAberto(false); }}>
+          <section role="dialog" aria-modal="true" aria-labelledby={`faixas-${album.idAlbum}`} className="flex max-h-[min(88dvh,760px)] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#12101a] shadow-[0_24px_100px_rgba(0,0,0,.65)]">
+            <header className="flex items-center gap-4 border-b border-white/10 p-4 sm:p-6">
+              {album.capa ? <img src={album.capa} alt="" className="h-16 w-16 shrink-0 rounded-xl object-cover shadow-lg" /> : <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-2xl">♫</div>}
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-violet-300">Progresso do álbum</p>
+                <h2 id={`faixas-${album.idAlbum}`} className="mt-1 truncate text-lg font-semibold text-white sm:text-xl">{album.titulo}</h2>
+                <p className="truncate text-sm text-white/45">{album.artista}</p>
+              </div>
+              <button type="button" onClick={() => setAberto(false)} aria-label="Fechar" className="rounded-full border border-white/10 p-2.5 text-white/55 transition hover:bg-white/10 hover:text-white">✕</button>
+            </header>
+
+            <div className="border-b border-white/10 bg-white/[.02] px-4 py-4 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div><p className="text-sm font-semibold text-white">{concluidas} de {faixas.length} músicas ouvidas</p><p className="mt-0.5 text-xs text-white/40">{todasConcluidas ? "Álbum concluído — você já ouviu tudo!" : "Marque cada faixa conforme for ouvindo."}</p></div>
+                <button type="button" onClick={() => void marcarTodas(!todasConcluidas)} disabled={!faixas.length || salvando !== null || carregando} className="rounded-xl border border-violet-400/25 bg-violet-500/10 px-3 py-2 text-xs font-semibold text-violet-200 transition hover:bg-violet-500/20 disabled:opacity-40">{todasConcluidas ? "Desmarcar todas" : "Marcar todas"}</button>
+              </div>
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-400 transition-all duration-300" style={{ width: `${progresso}%` }} /></div>
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-5">
+              {carregando && <p className="py-12 text-center text-sm text-white/45">Carregando faixas...</p>}
+              {erro && <p role="alert" className="mb-3 rounded-xl border border-red-400/20 bg-red-500/10 p-3 text-sm text-red-200">{erro}</p>}
+              {!carregando && !faixas.length && <p className="py-12 text-center text-sm text-white/45">Nenhuma música cadastrada para este álbum.</p>}
+              <ul className="space-y-1">
+                {faixas.map((faixa) => {
+                  const marcado = faixa.status === "JA_OUVI";
+                  return (
+                    <li key={faixa.idMusica}>
+                      <label className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-3 py-3 transition sm:px-4 ${marcado ? "border-emerald-400/15 bg-emerald-400/[.045]" : "border-transparent hover:border-white/10 hover:bg-white/[.035]"} ${salvando === faixa.idMusica || salvando === -1 ? "opacity-60" : ""}`}>
+                        <input type="checkbox" checked={marcado} disabled={salvando !== null} onChange={(e) => void alterar(faixa, e.target.checked)} className="h-5 w-5 shrink-0 accent-violet-500" />
+                        <span className="w-7 shrink-0 text-right text-xs tabular-nums text-white/30">{faixa.faixa ?? "–"}</span>
+                        <span className="min-w-0 flex-1"><span className={`block truncate text-sm font-medium ${marcado ? "text-white/55 line-through" : "text-white"}`}>{faixa.titulo}</span><span className="mt-0.5 block text-[11px] text-white/35">{marcado ? "Já ouvi" : "Ainda não ouvi"}</span></span>
+                        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm ${marcado ? "bg-emerald-400/15 text-emerald-300" : "bg-white/[.04] text-white/25"}`}>{marcado ? "✓" : "♫"}</span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+            <footer className="flex items-center justify-between gap-3 border-t border-white/10 bg-black/10 px-4 py-3 sm:px-6">
+              <p className="text-xs text-white/35">O status do álbum é atualizado automaticamente.</p>
+              <button type="button" onClick={() => setAberto(false)} className="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-500">Concluir</button>
+            </footer>
+          </section>
         </div>
       )}
     </li>
