@@ -7,6 +7,7 @@ import { carregarDadosItem } from "@/lib/pagina-item";
 import { obterUsuarioLogado } from "@/lib/sessao";
 import { ColunaAvaliacao, SecaoAvaliacoes } from "@/app/components/avaliacoes";
 import { card, CartaoAlbum, ChipsGenero, Container, EstadoVazio, HeroItem, LinhaMusica, MediaDestaque, TituloSecao } from "@/app/components/ui";
+import BotaoCompartilhar from "@/app/components/social/botao-compartilhar";
 
 type Props = { params: Promise<{ slug: string }> };
 
