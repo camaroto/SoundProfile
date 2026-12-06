@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { obterUsuarioLogado } from "@/lib/sessao";
 import { api } from "@/lib/api";
+import { query } from "@/lib/db";
 import { deixarDeSeguir, seguir, SeguirInvalidoError, listarSeguindo, relacaoCom } from "@/lib/seguidores";
 import { listarMusicas, listarAlbuns } from "@/lib/catalogo";
 import {
@@ -93,6 +94,151 @@ export async function listarDestinatariosCompartilhamentoAction() {
     nome: p.nomeExibicao || p.username,
     avatar: p.avatar,
   }));
+}
+
+export async function listarMusicasRecentesChatAction() {
+  const eu = await exigirUsuario();
+  return query<{
+    spotifyId: string;
+    titulo: string;
+    artista: string;
+    album: string;
+    capa: string | null;
+  }>(`
+    SELECT DISTINCT ON (idfaixaexterna)
+      idfaixaexterna AS "spotifyId",
+      nomefaixa AS titulo,
+      COALESCE(nomeartista, 'Artista desconhecido') AS artista,
+      COALESCE(nomealbum, '') AS album,
+      imagemcapa AS capa
+    FROM reproducaomusical
+    WHERE idusuario = $1
+      AND plataforma = 'spotify'
+      AND idfaixaexterna ~ '^[A-Za-z0-9]{22}
+  await exigirUsuario();
+  const q = typeof termo === "string" ? termo.trim().slice(0, 70) : "";
+  if (!q) return { musicas: [], albuns: [], spotify: [] };
+  const [musicas, albuns, spotify] = await Promise.all([
+    listarMusicas({ q, limite: 6 }),
+    listarAlbuns({ q, limite: 6 }),
+    api<Array<{ spotifyId: string; nome: string; artista: string; album: string; imagem: string }>>(`/api/spotify/search?q=${encodeURIComponent(q)}`).catch(() => []),
+  ]);
+  return {
+    musicas: musicas.itens.map((m) => ({ id: m.idMusica, titulo: m.titulo, artista: m.artista, capa: m.capa, slug: m.slug })),
+    albuns: albuns.itens.map((a) => ({ id: a.idAlbum, titulo: a.titulo, artista: a.artista, capa: a.capa, slug: a.slug })),
+    spotify: spotify.map((m) => ({ spotifyId: m.spotifyId, titulo: m.nome, artista: m.artista, album: m.album, capa: m.imagem })),
+  };
+}
+
+export async function enviarConteudoConversaAction(
+  idConversa: number,
+  tipo: "musica" | "album",
+  idItem: number,
+): Promise<ResultadoEnvio> {
+  const eu = await exigirUsuario();
+  if (!Number.isInteger(idConversa) || idConversa <= 0 || !["musica", "album"].includes(tipo)) {
+    return { ok: false, erro: "Conteúdo inválido." };
+  }
+  try {
+    const mensagem = await enviarConteudoCompartilhado(eu.idUsuario, idConversa, tipo, idItem);
+    return { ok: true, mensagem };
+  } catch (erro) {
+    if (erro instanceof MensagemInvalidaError) return { ok: false, erro: erro.message };
+    console.error("Falha ao compartilhar conteúdo:", erro);
+    return { ok: false, erro: "Não foi possível compartilhar. Tente novamente." };
+  }
+}
+
+
+export async function enviarMusicaSpotifyConversaAction(
+  idConversa: number,
+  spotifyId: string,
+  titulo: string,
+  artista: string,
+  capa: string | null,
+): Promise<ResultadoEnvio> {
+  const eu = await exigirUsuario();
+  if (!Number.isInteger(idConversa) || idConversa <= 0) return { ok: false, erro: "Conversa inválida." };
+  try {
+    const mensagem = await enviarMusicaSpotifyCompartilhada(eu.idUsuario, idConversa, spotifyId, titulo, artista, capa);
+    return { ok: true, mensagem };
+  } catch (erro) {
+    if (erro instanceof MensagemInvalidaError) return { ok: false, erro: erro.message };
+    console.error("Falha ao enviar música do Spotify:", erro);
+    return { ok: false, erro: "Não foi possível enviar. Tente novamente." };
+  }
+}
+
+export async function compartilharConteudoAction(
+  tipo: "musica" | "album",
+  idItem: number,
+  idDestinatario: number,
+): Promise<{ ok: true; url: string } | { ok: false; erro: string }> {
+  const eu = await exigirUsuario();
+  if (!["musica", "album"].includes(tipo) || !Number.isInteger(idItem) || idItem <= 0 || !Number.isInteger(idDestinatario) || idDestinatario <= 0) {
+    return { ok: false, erro: "Compartilhamento inválido." };
+  }
+  try {
+    const relacao = await relacaoCom(eu.idUsuario, idDestinatario);
+    if (!relacao.seguindo) return { ok: false, erro: "Você só pode compartilhar com pessoas que segue." };
+    const idConversa = await obterOuCriarConversa(eu.idUsuario, idDestinatario);
+    await enviarConteudoCompartilhado(eu.idUsuario, idConversa, tipo, idItem);
+    return { ok: true, url: `/social/mensagens/${idConversa}` };
+  } catch (erro) {
+    if (erro instanceof MensagemInvalidaError) return { ok: false, erro: erro.message };
+    console.error("Falha ao compartilhar conteúdo:", erro);
+    return { ok: false, erro: "Não foi possível compartilhar. Tente novamente." };
+  }
+}
+
+
+export async function compartilharMusicaSpotifyAction(
+  spotifyId: string,
+  titulo: string,
+  artista: string,
+  capa: string | null,
+  idDestinatario: number,
+): Promise<{ ok: true; url: string } | { ok: false; erro: string }> {
+  const eu = await exigirUsuario();
+  if (typeof spotifyId !== "string" || !/^[A-Za-z0-9]{22}$/.test(spotifyId) || !Number.isInteger(idDestinatario) || idDestinatario <= 0) {
+    return { ok: false, erro: "Compartilhamento inválido." };
+  }
+  try {
+    const relacao = await relacaoCom(eu.idUsuario, idDestinatario);
+    if (!relacao.seguindo) return { ok: false, erro: "Você só pode compartilhar com pessoas que segue." };
+    const idConversa = await obterOuCriarConversa(eu.idUsuario, idDestinatario);
+    await enviarMusicaSpotifyCompartilhada(eu.idUsuario, idConversa, spotifyId, titulo, artista, capa);
+    return { ok: true, url: `/social/mensagens/${idConversa}` };
+  } catch (erro) {
+    if (erro instanceof MensagemInvalidaError) return { ok: false, erro: erro.message };
+    console.error("Falha ao compartilhar música do Spotify:", erro);
+    return { ok: false, erro: "Não foi possível compartilhar. Tente novamente." };
+  }
+}
+
+export async function marcarLidaAction(idConversa: number): Promise<void> {
+  const eu = await exigirUsuario();
+  if (!Number.isInteger(idConversa) || idConversa <= 0) return;
+  await marcarComoLida(eu.idUsuario, idConversa);
+}
+
+export async function limparConversaAction(formData: FormData): Promise<void> {
+  const eu = await exigirUsuario();
+  const idConversa = lerId(formData, "idConversa");
+  if (!idConversa) return;
+  await limparConversa(eu.idUsuario, idConversa);
+  redirect("/social/mensagens");
+}
+
+export async function marcarNotificacoesLidasAction(): Promise<void> {
+  const eu = await exigirUsuario();
+  await marcarTodasLidas(eu.idUsuario);
+  revalidatePath("/social/notificacoes");
+}
+
+    ORDER BY idfaixaexterna, datareproducao DESC
+    LIMIT 12
+  `, [eu.idUsuario]);
 }
 
 export async function buscarConteudosCompartilhamentoAction(termo: string) {
