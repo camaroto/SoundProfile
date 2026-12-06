@@ -98,31 +98,21 @@ export async function listarDestinatariosCompartilhamentoAction() {
 
 export async function listarMusicasRecentesChatAction() {
   const eu = await exigirUsuario();
-  return query<{
-    spotifyId: string;
-    titulo: string;
-    artista: string;
-    album: string;
-    capa: string | null;
-  }>(`
-    SELECT DISTINCT ON (idfaixaexterna)
-      idfaixaexterna AS "spotifyId",
-      nomefaixa AS titulo,
-      COALESCE(nomeartista, 'Artista desconhecido') AS artista,
-      COALESCE(nomealbum, '') AS album,
-      imagemcapa AS capa
-    FROM reproducaomusical
-    WHERE idusuario = $1
-      AND plataforma = 'spotify'
-      AND idfaixaexterna ~ '^[A-Za-z0-9]{22}
+  return query<{ spotifyId: string; titulo: string; artista: string; album: string; capa: string | null }>(
+    "SELECT DISTINCT ON (idfaixaexterna) idfaixaexterna AS \"spotifyId\", nomefaixa AS titulo, COALESCE(nomeartista, 'Artista desconhecido') AS artista, COALESCE(nomealbum, '') AS album, imagemcapa AS capa FROM reproducaomusical WHERE idusuario = $1 AND plataforma = 'spotify' AND idfaixaexterna ~ '^[A-Za-z0-9]{22}$' ORDER BY idfaixaexterna, datareproducao DESC LIMIT 12",
+    [eu.idUsuario],
+  );
+}
+
+export async function buscarConteudosCompartilhamentoAction(termo: string) {
   await exigirUsuario();
   const q = typeof termo === "string" ? termo.trim().slice(0, 70) : "";
-  if (!q) return { musicas: [], albuns: [], spotify: [] };
+  if (!q) return { musicas: [], albuns: [], spotify: [], artistas: [] };
   const [musicas, albuns, spotify, artistas] = await Promise.all([
     listarMusicas({ q, limite: 6 }),
     listarAlbuns({ q, limite: 6 }),
     api<Array<{ spotifyId: string; nome: string; artista: string; album: string; imagem: string }>>(`/api/spotify/search?q=${encodeURIComponent(q)}`).catch(() => []),
-    query<{ id: number; titulo: string; artista: string; capa: string | null; slug: string }>(`SELECT idartista AS id, nome AS titulo, nome AS artista, imagem AS capa, slug FROM artista WHERE nome ILIKE $1 ORDER BY nome LIMIT 6`, [`%${q}%`]),
+    query<{ id: number; titulo: string; artista: string; capa: string | null; slug: string }>("SELECT idartista AS id, nome AS titulo, nome AS artista, imagem AS capa, slug FROM artista WHERE nome ILIKE $1 ORDER BY nome LIMIT 6", [`%${q}%`]),
   ]);
   return {
     musicas: musicas.itens.map((m) => ({ id: m.idMusica, titulo: m.titulo, artista: m.artista, capa: m.capa, slug: m.slug })),
