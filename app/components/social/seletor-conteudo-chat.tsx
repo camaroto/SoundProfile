@@ -60,7 +60,7 @@ export default function SeletorConteudoChat({ idConversa, onEnviado }: { idConve
     setResultados({ musicas: [], albuns: [], artistas: [], spotify: [] });
   }
 
-  async function enviar(tipo: "musica" | "album", item: Item) {
+  async function enviar(tipo: "musica" | "album" | "artista", item: Item) {
     const chave = `${tipo}-${item.id}`;
     setEnviando(chave);
     setErro("");
