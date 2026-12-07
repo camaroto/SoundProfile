@@ -343,7 +343,7 @@ public class SpotifyService {
                         .queryParam("q", consulta.trim())
                         .queryParam("type", "album")
                         .queryParam("market", "BR")
-                        .queryParam("limit", 50)
+                        .queryParam("limit", 10)
                         .build())
                 .headers(headers -> headers.setBearerAuth(tokenService.obterToken()))
                 .retrieve().body(JsonNode.class);

@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Avatar from "@/app/components/social/avatar";
+import SeletorConteudoChat from "@/app/components/social/seletor-conteudo-chat";
 import { IconeEnviar, IconeFechar, IconeMais3, IconeSorriso, IconeVoltar } from "@/app/components/social/icones";
 import { enviarMensagemAction, limparConversaAction, marcarLidaAction } from "@/app/social/actions";
 import { MAX_TEXTO_MENSAGEM, type MensagemDto } from "@/lib/mensagens-tipos";
@@ -50,8 +51,11 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
   const [erroAnteriores, setErroAnteriores] = useState(false);
   const [semConexao, setSemConexao] = useState(false);
   const [texto, setTexto] = useState("");
+  const [outroDigitando, setOutroDigitando] = useState(false);
   const [emojis, setEmojis] = useState(false);
   const [painelAberto, setPainelAberto] = useState(false);
+  const [respondendo, setRespondendo] = useState<MensagemDto | null>(null);
+  const inicioArrasteRef = useRef<number | null>(null);
 
   const rolagemRef = useRef<HTMLDivElement>(null);
   const campoRef = useRef<HTMLTextAreaElement>(null);
@@ -110,6 +114,60 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
     };
   }, [idConversa, euId]);
 
+  // Sinaliza quando estou digitando e consulta o estado da outra pessoa.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const enviarEstado = async () => {
+      try {
+        await fetch("/api/social/digitando", {
+          method: texto.trim() ? "POST" : "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idConversa }),
+          keepalive: true,
+        });
+      } catch { /* O indicador é auxiliar; a conversa continua funcionando. */ }
+    };
+    if (texto.trim()) timer = setTimeout(() => void enviarEstado(), 250);
+    else void enviarEstado();
+    return () => { if (timer) clearTimeout(timer); };
+  }, [texto, idConversa]);
+
+  useEffect(() => {
+    if (!texto.trim()) return;
+    const timer = setInterval(() => {
+      void fetch("/api/social/digitando", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idConversa }),
+      }).catch(() => {});
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [texto, idConversa]);
+
+  useEffect(() => {
+    let ativo = true;
+    const buscarDigitando = async () => {
+      try {
+        const r = await fetch("/api/social/digitando", { cache: "no-store" });
+        if (!r.ok) return;
+        const dados = await r.json() as { conversas: number[] };
+        if (ativo) setOutroDigitando(dados.conversas.includes(idConversa));
+      } catch { /* Mantém o último estado conhecido. */ }
+    };
+    void buscarDigitando();
+    const timer = setInterval(buscarDigitando, 1800);
+    return () => { ativo = false; clearInterval(timer); };
+  }, [idConversa]);
+
+  useEffect(() => () => {
+    void fetch("/api/social/digitando", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idConversa }),
+      keepalive: true,
+    }).catch(() => {});
+  }, [idConversa]);
+
   // Esc fecha o painel de perfil.
   useEffect(() => {
     if (!painelAberto) return;
@@ -118,7 +176,7 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
     return () => document.removeEventListener("keydown", aoTeclar);
   }, [painelAberto]);
 
-  async function enviar(conteudo: string, chaveExistente?: string) {
+  async function enviar(conteudo: string, chaveExistente?: string, respostaId?: number | null, respostaAlvo?: MensagemDto | null) {
     const limpo = conteudo.trim();
     if (!limpo) return;
     if (!chaveExistente) contadorRef.current += 1;
@@ -128,11 +186,11 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
     seguirFimRef.current = true;
     setMsgs((prev) => [
       ...prev.filter((m) => m.chave !== chave),
-      { idMensagem: idTemp, idAutor: euId, texto: limpo, enviadaEm: new Date().toISOString(), chave, status: "enviando" },
+      { idMensagem: idTemp, idAutor: euId, texto: limpo, enviadaEm: new Date().toISOString(), chave, status: "enviando", resposta: respostaAlvo ? { idMensagem: respostaAlvo.idMensagem, idAutor: respostaAlvo.idAutor, texto: respostaAlvo.texto } : null },
     ]);
 
     try {
-      const r = await enviarMensagemAction(idConversa, limpo);
+      const r = await enviarMensagemAction(idConversa, limpo, respostaId ?? null);
       if (r.ok) setMsgs((prev) => confirmar(prev, chave, r.mensagem));
       else setMsgs((prev) => prev.map((m) => (m.chave === chave ? { ...m, status: "erro", erro: r.erro } : m)));
     } catch {
@@ -143,10 +201,12 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
   function aoEnviar() {
     if (!texto.trim()) return;
     const conteudo = texto;
+    const respostaId = respondendo?.idMensagem ?? null;
     setTexto("");
+    setRespondendo(null);
     setEmojis(false);
     if (campoRef.current) campoRef.current.style.height = "auto";
-    void enviar(conteudo);
+    void enviar(conteudo, undefined, respostaId, respondendo);
     campoRef.current?.focus();
   }
 
@@ -266,31 +326,51 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
                         <span className="h-px flex-1 bg-white/10" />
                       </div>
                     )}
-                    <div className={`flex items-end gap-2 ${meu ? "flex-row-reverse" : ""} ${agrupada ? "mt-0.5" : "mt-3"}`}>
+                    <div className={`group flex items-end gap-2 ${meu ? "flex-row-reverse" : ""} ${agrupada ? "mt-0.5" : "mt-3"}`}>
                       {!meu && (agrupada ? <span className="w-8 shrink-0" /> : <Avatar src={outro.avatar} nome={outro.nome} className="h-8 w-8" />)}
-                      <div className={`flex max-w-[80%] flex-col sm:max-w-[65%] ${meu ? "items-end" : "items-start"}`}>
+                      <div className={`relative flex max-w-[80%] flex-col sm:max-w-[65%] ${meu ? "items-end" : "items-start"}`}>
                         <div
-                          className={`whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-[15px] leading-6 ${
+                          onPointerDown={(e) => { inicioArrasteRef.current = e.clientX; e.currentTarget.setPointerCapture(e.pointerId); }}
+                          onPointerUp={(e) => {
+                            if (inicioArrasteRef.current !== null && e.clientX - inicioArrasteRef.current > 65) setRespondendo(m);
+                            inicioArrasteRef.current = null;
+                          }}
+                          onPointerCancel={() => { inicioArrasteRef.current = null; }}
+                          className={`touch-pan-y whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-[15px] leading-6 ${
                             meu
                               ? `rounded-br-md bg-violet-600 text-white ${m.status === "erro" ? "opacity-60 ring-1 ring-red-400" : ""} ${m.status === "enviando" ? "opacity-70" : ""}`
                               : "rounded-bl-md border border-[#2e1065] bg-white/[0.06] text-white/90"
                           }`}
                         >
-                          {m.texto.split(/(\/album\/[^\s]+)/g).map((parte, indice) =>
-                            parte.startsWith("/album/") ? (
-                              <Link key={indice} href={parte} className="font-medium text-violet-200 underline decoration-violet-300/50 underline-offset-2 hover:text-white">
-                                Ver álbum no SoundProfile
-                              </Link>
-                            ) : parte
+                          {m.resposta && (
+                            <div className={`mb-2 rounded-lg border-l-[3px] px-2.5 py-1.5 text-xs ${meu ? "border-violet-200/70 bg-black/15 text-violet-50/90" : "border-violet-400 bg-violet-500/10 text-white/70"}`}>
+                              <p className="font-semibold">{m.resposta.idAutor === euId ? "Você" : outro.nome}</p>
+                              <p className="line-clamp-2 whitespace-pre-wrap break-words opacity-80">{m.resposta.texto}</p>
+                            </div>
                           )}
+                          {m.conteudo && (
+                            <Link href={m.conteudo.url} className={`mb-2 flex min-w-[220px] max-w-[300px] items-center gap-3 rounded-xl border p-2 transition ${meu ? "border-white/20 bg-black/15 hover:bg-black/25" : "border-white/10 bg-white/[0.05] hover:bg-white/[0.09]"}`}>
+                              {m.conteudo.capa ? <img src={m.conteudo.capa} alt="" className="h-14 w-14 shrink-0 rounded-lg object-cover" /> : <div className="h-14 w-14 shrink-0 rounded-lg bg-violet-500/20" />}
+                              <span className="min-w-0">
+                                <span className="block text-[10px] font-semibold uppercase tracking-wider opacity-60">{m.conteudo.tipo === "musica" ? "Música compartilhada" : m.conteudo.tipo === "album" ? "Álbum compartilhado" : "Artista compartilhado"}</span>
+                                <span className="mt-0.5 block truncate text-sm font-semibold">{m.conteudo.titulo}</span>
+                                <span className="block truncate text-xs opacity-65">{m.conteudo.artista}</span>
+                              </span>
+                              <span aria-hidden="true" className="ml-auto text-sm opacity-60">↗</span>
+                            </Link>
+                          )}
+                          {m.texto}
                         </div>
+                        <button type="button" onClick={() => { setRespondendo(m); campoRef.current?.focus(); }} aria-label="Responder mensagem" title="Responder" className={`absolute top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/10 bg-[#201b2b] p-2 text-white/70 shadow-lg transition hover:bg-violet-600 hover:text-white focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${meu ? "-left-11" : "-right-11"} opacity-0 group-hover:opacity-100 group-focus-within:opacity-100`}>
+                          <span aria-hidden="true" className="block text-base leading-none">↩</span>
+                        </button>
                         <div className="mt-0.5 flex items-center gap-2 px-1 text-[11px] text-white/35">
                           {m.status === "enviando" ? (
                             <span>Enviando…</span>
                           ) : m.status === "erro" ? (
                             <>
                               <span role="alert" className="text-red-400">{m.erro ?? "Falha ao enviar."}</span>
-                              <button type="button" onClick={() => void enviar(m.texto, m.chave)} className="font-medium text-violet-300 hover:underline">Tentar de novo</button>
+                              <button type="button" onClick={() => void enviar(m.texto, m.chave, m.resposta?.idMensagem ?? null, m.resposta ? { idMensagem: m.resposta.idMensagem, idAutor: m.resposta.idAutor, texto: m.resposta.texto, enviadaEm: m.enviadaEm } : null)} className="font-medium text-violet-300 hover:underline">Tentar de novo</button>
                               <button type="button" onClick={() => setMsgs((prev) => prev.filter((x) => x.chave !== m.chave))} className="hover:underline">Descartar</button>
                             </>
                           ) : (
@@ -322,7 +402,30 @@ export default function ChatCliente({ idConversa, euId, outro, iniciais, temMais
                 ))}
               </div>
             )}
+            {respondendo && (
+              <div className="mb-3 flex items-center gap-3 rounded-xl border border-violet-500/30 bg-violet-500/10 px-3 py-2">
+                <span className="h-9 w-1 shrink-0 rounded-full bg-violet-400" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold text-violet-300">Respondendo a {respondendo.idAutor === euId ? "você" : outro.nome}</p>
+                  <p className="truncate text-sm text-white/70">{respondendo.conteudo ? `${respondendo.conteudo.titulo} · ${respondendo.conteudo.artista}` : respondendo.texto}</p>
+                </div>
+                <button type="button" onClick={() => setRespondendo(null)} aria-label="Cancelar resposta" className="rounded-lg p-2 text-white/55 hover:bg-white/10 hover:text-white">
+                  <IconeFechar className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+            {outroDigitando && (
+              <div role="status" aria-live="polite" className="mb-2 flex items-center gap-2 px-2 text-xs font-medium text-emerald-400">
+                <span className="flex items-center gap-1" aria-hidden="true">
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-emerald-400 [animation-delay:-0.3s]" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-emerald-400 [animation-delay:-0.15s]" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-emerald-400" />
+                </span>
+                {outro.nome} está digitando...
+              </div>
+            )}
             <div className="flex items-end gap-2">
+              <SeletorConteudoChat idConversa={idConversa} onEnviado={(mensagem) => { seguirFimRef.current = true; setMsgs((prev) => mesclar(prev, [mensagem])); }} />
               <button type="button" onClick={() => setEmojis((v) => !v)} aria-expanded={emojis} aria-label="Emojis" className="rounded-lg p-2.5 text-white/60 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
                 <IconeSorriso className="h-5 w-5" />
               </button>

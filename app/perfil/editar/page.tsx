@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "Editar perfil | SoundProfile",
 };
 
-export default async function EditarPerfilPage({ searchParams }: { searchParams: Promise<{ spotify?: string }> }) {
+export default async function EditarPerfilPage({ searchParams }: { searchParams: Promise<{ spotify?: string; deezer?: string; soundcloud?: string; erro_plataforma?: string }> }) {
   const parametros = await searchParams;
   const usuario = await exigirLogin(); // RN01
   const perfil = await buscarPerfil(usuario.username);
@@ -26,6 +26,10 @@ export default async function EditarPerfilPage({ searchParams }: { searchParams:
         {parametros.spotify === "spotify_conectado" && <p role="status" className="mt-5 rounded-xl border border-[#1ed760]/25 bg-[#1ed760]/10 p-3 text-sm text-[#8cf0ad]">Spotify conectado com sucesso! Suas estatísticas já estão disponíveis.</p>}
         {parametros.spotify && parametros.spotify !== "spotify_conectado" && <p role="alert" className="mt-5 rounded-xl border border-red-400/20 bg-red-500/10 p-3 text-sm text-red-200">Não foi possível conectar o Spotify. Tente novamente.</p>}
 
+        {parametros.deezer === "deezer_conectado" && <p role="status" className="mt-3 rounded-xl border border-orange-400/20 bg-orange-400/10 p-3 text-sm text-orange-200">Deezer conectado! O histórico será reunido às suas estatísticas musicais.</p>}
+        {parametros.soundcloud === "soundcloud_conectado" && <p role="status" className="mt-3 rounded-xl border border-sky-400/20 bg-sky-400/10 p-3 text-sm text-sky-200">SoundCloud conectado! A API permite consultar até 25 faixas recentes, mas não fornece horário individual nem repetições; por isso elas não entram nos totais.</p>}
+        {(parametros.deezer && parametros.deezer !== "deezer_conectado" || parametros.soundcloud && parametros.soundcloud !== "soundcloud_conectado" || parametros.erro_plataforma) && <p role="alert" className="mt-3 rounded-xl border border-red-400/20 bg-red-500/10 p-3 text-sm text-red-200">Não foi possível conectar a plataforma. Confira as credenciais e tente novamente.</p>}
+
         <section className="mt-6 rounded-2xl border border-[#1ed760]/20 bg-[#1ed760]/[0.06] p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -36,6 +40,25 @@ export default async function EditarPerfilPage({ searchParams }: { searchParams:
               Conectar Spotify
             </Link>
             <Link href="/perfil/estatisticas-musicais" className="text-center text-sm font-medium text-[#1ed760] hover:underline">Ver estatísticas</Link>
+          </div>
+        </section>
+
+        <section className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="rounded-2xl border border-orange-400/20 bg-orange-400/[0.05] p-5">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-semibold">Deezer</h2>
+              <span className="rounded-full border border-amber-300/20 bg-amber-300/10 px-2.5 py-1 text-[11px] font-medium text-amber-200">Aguardando liberação</span>
+            </div>
+            <p className="mt-2 text-sm leading-6 text-white/50">A API possui suporte a histórico de reprodução, mas o portal está bloqueando a criação de novos aplicativos. Assim que a Deezer liberar novos cadastros, retomaremos a conexão OAuth.</p>
+            <p className="mt-4 text-xs text-white/35">Integração temporariamente indisponível para novas contas.</p>
+          </div>
+          <div className="rounded-2xl border border-sky-400/20 bg-sky-400/[0.05] p-5">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-semibold">SoundCloud</h2>
+              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-white/45">Em espera</span>
+            </div>
+            <p className="mt-2 text-sm leading-6 text-white/50">A criação de aplicativos exige uma assinatura Artist Pro e a API não oferece os dados de reprodução necessários para nossas estatísticas. Não vale a pena cobrar esse custo dos usuários.</p>
+            <p className="mt-4 text-xs text-white/35">Vamos retomar somente se a API oferecer dados úteis sem esse custo.</p>
           </div>
         </section>
 
