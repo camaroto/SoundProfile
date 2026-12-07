@@ -75,7 +75,7 @@ export async function VisaoGeral({ idUsuario, username, nome, ehDono }: Base) {
 
   return (
     <div className="space-y-10">
-      {posicoes && (
+      {posicoes && (posicoes.avaliacoes.quantidade > 0 || posicoes.albuns.quantidade > 0 || posicoes.favoritos.quantidade > 0) && (
         <section>
           <TituloSecao titulo="Sua posição na comunidade" descricao="Veja como você se destaca entre os membros do SoundProfile." />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
