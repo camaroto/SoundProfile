@@ -75,6 +75,51 @@ export async function estatisticasDoUsuario(idUsuario: number, periodo: Periodo)
   };
 }
 
+export type PosicoesComunidade = {
+  totalUsuarios: number;
+  avaliacoes: { quantidade: number; posicao: number };
+  albuns: { quantidade: number; posicao: number };
+  favoritos: { quantidade: number; posicao: number };
+};
+
+export async function posicoesNaComunidade(idUsuario: number): Promise<PosicoesComunidade | null> {
+  const [linha] = await query<{
+    totalusuarios: number;
+    avaliacoes: number;
+    posicaoavaliacoes: number;
+    albuns: number;
+    posicaoalbuns: number;
+    favoritos: number;
+    posicaofavoritos: number;
+  }>(
+    `WITH metricas AS (
+       SELECT u.idUsuario,
+              (SELECT COUNT(*)::int FROM Avaliacao a WHERE a.idUsuario = u.idUsuario) AS avaliacoes,
+              (SELECT COUNT(*)::int FROM BibliotecaAlbum b WHERE b.idUsuario = u.idUsuario) AS albuns,
+              (SELECT COUNT(*)::int FROM Favorito f WHERE f.idUsuario = u.idUsuario) AS favoritos
+         FROM Usuario u
+        WHERE u.status = 'ativa'
+     ),
+     atual AS (SELECT * FROM metricas WHERE idUsuario = $1)
+     SELECT (SELECT COUNT(*)::int FROM metricas) AS totalusuarios,
+            a.avaliacoes,
+            1 + (SELECT COUNT(*)::int FROM metricas m WHERE m.avaliacoes > a.avaliacoes) AS posicaoavaliacoes,
+            a.albuns,
+            1 + (SELECT COUNT(*)::int FROM metricas m WHERE m.albuns > a.albuns) AS posicaoalbuns,
+            a.favoritos,
+            1 + (SELECT COUNT(*)::int FROM metricas m WHERE m.favoritos > a.favoritos) AS posicaofavoritos
+       FROM atual a`,
+    [idUsuario],
+  );
+  if (!linha || linha.totalusuarios === 0) return null;
+  return {
+    totalUsuarios: linha.totalusuarios,
+    avaliacoes: { quantidade: linha.avaliacoes, posicao: linha.posicaoavaliacoes },
+    albuns: { quantidade: linha.albuns, posicao: linha.posicaoalbuns },
+    favoritos: { quantidade: linha.favoritos, posicao: linha.posicaofavoritos },
+  };
+}
+
 export async function totaisDoUsuario(idUsuario: number) {
   const [l] = await query<{ avaliacoes: number; favoritos: number; media: number | null; albuns: number }>(
     `SELECT (SELECT COUNT(*)::int FROM Avaliacao WHERE idUsuario = $1) AS avaliacoes,
