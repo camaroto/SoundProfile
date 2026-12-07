@@ -10,6 +10,7 @@ export default function SincronizadorMusical() {
   useEffect(() => {
     let ativo = true;
     let intervalo: number | undefined;
+    let observadorVisibilidade: (() => void) | undefined;
 
     async function sincronizarSeConectada(plataforma: "deezer" | "soundcloud") {
       try {
@@ -37,6 +38,7 @@ export default function SincronizadorMusical() {
 
         observar();
         intervalo = window.setInterval(observar, 60_000);
+        observadorVisibilidade = observar;
         document.addEventListener("visibilitychange", observar);
       } catch {
         // A ausência de conexão ou uma falha temporária não deve afetar a navegação.
@@ -50,7 +52,9 @@ export default function SincronizadorMusical() {
     return () => {
       ativo = false;
       if (intervalo !== undefined) window.clearInterval(intervalo);
-      document.removeEventListener("visibilitychange", () => {});
+      if (observadorVisibilidade) {
+        document.removeEventListener("visibilitychange", observadorVisibilidade);
+      }
     };
   }, []);
 
