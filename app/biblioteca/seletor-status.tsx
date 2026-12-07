@@ -62,11 +62,9 @@ export default function SeletorStatusBiblioteca({
       >
         {salvando ? "Salvando..." : "Salvar"}
       </button>
-      {mensagem && (
-        <span role="status" className={`w-full text-[11px] ${mensagem.startsWith("Salvo") ? "text-emerald-400" : "text-red-400"}`}>
-          {mensagem}
-        </span>
-      )}
+      <span role="status" aria-live="polite" className={`min-h-3.5 w-full text-[10px] ${mensagem.startsWith("Salvo") ? "text-emerald-400" : mensagem ? "text-red-400" : "text-transparent"}`}>
+        {mensagem || " "}
+      </span>
     </div>
   );
 }
