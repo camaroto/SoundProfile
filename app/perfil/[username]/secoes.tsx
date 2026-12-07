@@ -4,7 +4,7 @@ import { formatarNota } from "@/app/components/disco-rating/formatar";
 import { BarrasHorizontais, GraficoBarras } from "@/app/components/graficos";
 import { Capa, card, EstadoVazio, formatarData, linkItem, TituloSecao } from "@/app/components/ui";
 import { avaliacoesDoUsuario, favoritosDoUsuario, type AvaliacaoDoUsuario, type ItemRef } from "@/lib/avaliacoes";
-import { estatisticasDoUsuario } from "@/lib/estatisticas";
+import { estatisticasDoUsuario, posicoesNaComunidade } from "@/lib/estatisticas";
 import { PERIODOS, ROTULO, ROTULO_PLURAL, TIPOS, type Periodo } from "@/lib/constantes";
 
 type Base = { idUsuario: number; username: string; nome: string; ehDono: boolean };
@@ -65,15 +65,46 @@ function GradeItens({ itens }: { itens: ItemRef[] }) {
 }
 
 export async function VisaoGeral({ idUsuario, username, nome, ehDono }: Base) {
-  const [recentes, favoritos, stats] = await Promise.all([
+  const [recentes, favoritos, stats, posicoes] = await Promise.all([
     avaliacoesDoUsuario(idUsuario, "tudo", { limite: 3 }),
     favoritosDoUsuario(idUsuario, 6),
     estatisticasDoUsuario(idUsuario, "tudo"),
+    posicoesNaComunidade(idUsuario),
   ]);
   const vazio = recentes.length === 0 && favoritos.length === 0;
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-10">
+      {posicoes && (
+        <section>
+          <TituloSecao titulo="Sua posição na comunidade" descricao="Veja como você se destaca entre os membros do SoundProfile." />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {([
+              { id: "avaliacoes", titulo: "Avaliador", dado: posicoes.avaliacoes, unidade: "avaliações", icone: "✦" },
+              { id: "albuns", titulo: "Colecionador", dado: posicoes.albuns, unidade: "álbuns na biblioteca", icone: "▣" },
+              { id: "favoritos", titulo: "Curador", dado: posicoes.favoritos, unidade: "favoritos", icone: "♡" },
+            ] as const).filter((item) => item.dado.quantidade > 0).map((item) => {
+              const percentual = Math.max(1, Math.ceil((item.dado.posicao / posicoes.totalUsuarios) * 100));
+              return (
+                <article key={item.id} className="relative overflow-hidden rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-500/[.12] to-fuchsia-500/[.035] p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-medium uppercase tracking-[.14em] text-white/50">{item.titulo}</p>
+                    <span aria-hidden="true" className="text-lg text-violet-300">{item.icone}</span>
+                  </div>
+                  <p className="mt-3 text-2xl font-bold tracking-tight text-white">
+                    {percentual <= 50 ? `Top ${percentual}%` : `#${item.dado.posicao}`}
+                  </p>
+                  <p className="mt-1 text-xs text-white/45">{item.dado.quantidade.toLocaleString("pt-BR")} {item.unidade}</p>
+                  <div className="mt-3 flex items-center justify-between border-t border-white/[.08] pt-2 text-[11px] text-white/35">
+                    <span>Entre membros ativos</span>
+                    <span className="tabular-nums">#{item.dado.posicao} / {posicoes.totalUsuarios}</span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
       {vazio && (
         <EstadoVazio
           titulo="Nada por aqui ainda"
@@ -99,14 +130,14 @@ export async function VisaoGeral({ idUsuario, username, nome, ehDono }: Base) {
       {stats.generos.length > 0 && (
         <section>
           <TituloSecao titulo="Gêneros mais avaliados" />
-          <div className={`${card} p-5`}>
+          <div className={`${card} p-3 sm:p-4`}>
             <BarrasHorizontais titulo="Gêneros mais avaliados" dados={stats.generos.map((g) => ({ rotulo: g.nome, valor: g.total }))} />
           </div>
         </section>
       )}
 
       {ehDono && (
-        <section className={`${card} p-5`}>
+        <section className={`${card} p-3 sm:p-4`}>
           <h2 className="font-semibold">Mais ouvidos no Spotify</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-white/50">
             Seus artistas, álbuns e músicas mais escutados aparecem aqui quando a conexão com o Spotify estiver disponível. Essa integração ainda não foi implementada.
@@ -148,7 +179,7 @@ export async function SecaoEstatisticas({ idUsuario, username, periodo }: Base &
       {e.total === 0 ? (
         <EstadoVazio titulo="Sem avaliações neste período" texto="Os gráficos aparecem quando houver avaliações para mostrar." />
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {[
               ["Avaliações", String(e.total)],
@@ -156,26 +187,26 @@ export async function SecaoEstatisticas({ idUsuario, username, periodo }: Base &
               ["Álbuns", String(e.porTipo.album)],
               ["Artistas e músicas", String(e.porTipo.artista + e.porTipo.musica)],
             ].map(([r, v]) => (
-              <div key={r} className={`${card} p-4`}>
-                <p className="text-xs text-white/40">{r}</p>
-                <p className="mt-2 text-2xl font-semibold tabular-nums">{v}</p>
+              <div key={r} className={`${card} p-3 sm:p-3.5`}>
+                <p className="text-[11px] text-white/40 sm:text-xs">{r}</p>
+                <p className="mt-1.5 text-xl font-semibold tabular-nums sm:text-2xl">{v}</p>
               </div>
             ))}
           </div>
 
-          <div className={`${card} p-5`}>
-            <h3 className="mb-4 font-semibold">Distribuição das notas ({rotuloPeriodo})</h3>
+          <div className={`${card} p-3 sm:p-4`}>
+            <h3 className="mb-2 text-sm font-semibold sm:text-base">Distribuição das notas ({rotuloPeriodo})</h3>
             <GraficoBarras titulo="Quantidade de avaliações por nota" dados={e.distribuicao} />
           </div>
 
-          <div className={`${card} p-5`}>
-            <h3 className="mb-4 font-semibold">{periodo === "tudo" ? "Avaliações por mês" : "Avaliações por dia"}</h3>
+          <div className={`${card} p-3 sm:p-4`}>
+            <h3 className="mb-2 text-sm font-semibold sm:text-base">{periodo === "tudo" ? "Avaliações por mês" : "Avaliações por dia"}</h3>
             <GraficoBarras titulo="Avaliações ao longo do tempo" dados={e.serie} cor="#d946ef" passoRotulo={e.serie.length > 14 ? 5 : e.serie.length > 8 ? 2 : 1} />
           </div>
 
           {e.generos.length > 0 && (
-            <div className={`${card} p-5`}>
-              <h3 className="mb-4 font-semibold">Gêneros mais avaliados</h3>
+            <div className={`${card} p-3 sm:p-4`}>
+              <h3 className="mb-2 text-sm font-semibold sm:text-base">Gêneros mais avaliados</h3>
               <BarrasHorizontais titulo="Gêneros mais avaliados" dados={e.generos.map((g) => ({ rotulo: g.nome, valor: g.total }))} />
             </div>
           )}
@@ -202,7 +233,7 @@ export async function SecaoRankings({ idUsuario, nome, ehDono }: Base) {
             {TIPOS.map((tipo) => {
               const itens = melhores.filter((m) => m.tipo === tipo).slice(0, 5);
               return (
-                <div key={tipo} className={`${card} p-5`}>
+                <div key={tipo} className={`${card} p-3 sm:p-4`}>
                   <h3 className="mb-3 font-semibold">{ROTULO_PLURAL[tipo]}</h3>
                   {itens.length === 0 ? (
                     <p className="text-sm text-white/35">Nenhuma avaliação.</p>
