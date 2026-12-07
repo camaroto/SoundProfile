@@ -1,5 +1,6 @@
 import BotaoPreview from "@/app/components/preview/botao-preview";
 import BotaoSubmit from "@/app/components/social/botao-submit";
+import BotaoCompartilhar from "@/app/components/social/botao-compartilhar";
 import { Capa, botaoPequeno } from "@/app/components/ui";
 import { avaliarMusicaSpotify } from "./actions";
 
@@ -36,6 +37,7 @@ export default function LinhaSpotify({ musica, q }: { musica: SpotifyMusica; q: 
       <span className="hidden shrink-0 text-xs tabular-nums text-white/35 sm:block">{formatarDuracao(musica.duracaoMs)}</span>
 
       <BotaoPreview titulo={musica.nome} artista={musica.artista} />
+      <BotaoCompartilhar tipo="musica" spotifyId={musica.spotifyId} capa={musica.imagem} titulo={musica.nome} artista={musica.artista} />
 
       <a
         href={musica.urlSpotify}

@@ -15,16 +15,16 @@ export function BotaoFavorito({ tipo, idItem, favorito }: { tipo: TipoItem; idIt
       <input type="hidden" name="idItem" value={idItem} />
       <button
         type="submit"
-        aria-label={favorito ? "Desfavoritar" : "Adicionar aos favoritos"}
+        aria-label={favorito ? "Remover dos favoritos" : "Adicionar aos favoritos"}
         aria-pressed={favorito}
-        title={favorito ? "Desfavoritar" : "Adicionar aos favoritos"}
-        className={`inline-flex h-10 w-10 items-center justify-center rounded-full border text-2xl leading-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${
+        title={favorito ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+        className={`group relative inline-flex h-10 w-10 items-center justify-center rounded-full border transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 active:scale-90 ${
           favorito
-            ? "border-amber-300/30 bg-amber-300/10 text-amber-300"
-            : "border-white/10 bg-white/5 text-white/35 hover:border-amber-300/30 hover:text-amber-200"
+            ? "border-amber-300/35 bg-amber-300/12 text-amber-300 shadow-[0_0_18px_rgba(252,211,77,.12)]"
+            : "border-white/10 bg-white/[.04] text-white/45 hover:border-amber-300/35 hover:bg-amber-300/[.08] hover:text-amber-200"
         }`}
       >
-        <span aria-hidden="true">★</span>
+        <span aria-hidden="true" className={`text-xl transition-transform duration-200 group-hover:scale-110 ${favorito ? "drop-shadow-[0_0_7px_rgba(252,211,77,.55)]" : ""}`}>{favorito ? "★" : "☆"}</span>
       </button>
     </form>
   );
