@@ -101,7 +101,7 @@ public class SpotifyConexaoService {
                 .param("usuario", idUsuario)
                 .param("access", proteger(access))
                 .param("refresh", proteger(refresh))
-                .param("expira", Instant.now().plusSeconds(Math.max(60, segundos - 60)))
+                .param("expira", java.sql.Timestamp.from(Instant.now().plusSeconds(Math.max(60, segundos - 60))))
                 .param("spotifyId", perfil == null ? null : perfil.path("id").asText(null))
                 .param("nome", perfil == null ? null : perfil.path("display_name").asText(null))
                 .update();
@@ -121,7 +121,7 @@ public class SpotifyConexaoService {
                 """)
                 .param("usuario", idUsuario).param("access", proteger(access))
                 .param("refresh", proteger(refresh))
-                .param("expira", Instant.now().plusSeconds(Math.max(60, segundos - 60)))
+                .param("expira", java.sql.Timestamp.from(Instant.now().plusSeconds(Math.max(60, segundos - 60))))
                 .param("spotifyId", perfil == null ? null : perfil.path("id").asText(null))
                 .param("nome", perfil == null ? null : perfil.path("display_name").asText(null))
                 .update();
@@ -210,7 +210,7 @@ public class SpotifyConexaoService {
                         .param("usuario", idUsuario).param("chave", chave)
                         .param("faixa", idFaixa).param("nome", nome)
                         .param("artista", artista.isBlank() ? null : artista)
-                        .param("data", anterior.observado())
+                        .param("data", java.sql.Timestamp.from(anterior.observado()))
                         .param("duracao", faixa.path("duration_ms").asLong(0))
                         .param("ouvido", contabilizado).update();
             }
@@ -226,7 +226,7 @@ public class SpotifyConexaoService {
                     observadoem = EXCLUDED.observadoem,
                     tocando = true
                 """).param("usuario", idUsuario).param("faixa", idFaixa)
-                .param("progresso", progresso).param("agora", agora).update();
+                .param("progresso", progresso).param("agora", java.sql.Timestamp.from(agora)).update();
 
         return Map.of("registrada", contabilizado > 0,
                 "milissegundosContabilizados", contabilizado);
@@ -274,7 +274,7 @@ public class SpotifyConexaoService {
                         .param("album", album.isBlank() ? null : album)
                         .param("imagem", imagem.isBlank() ? null : imagem)
                         .param("url", url.isBlank() ? null : url)
-                        .param("data", data)
+                        .param("data", java.sql.Timestamp.from(data))
                         .param("duracao", faixa.path("duration_ms").asLong(0) > 0
                                 ? faixa.path("duration_ms").asLong() : null)
                         .update();
@@ -336,7 +336,7 @@ public class SpotifyConexaoService {
                     expiraem = :expira, atualizadaem = now() WHERE idusuario = :usuario
                 """)
                 .param("access", proteger(access)).param("refresh", proteger(refresh))
-                .param("expira", Instant.now().plusSeconds(Math.max(60, segundos - 60)))
+                .param("expira", java.sql.Timestamp.from(Instant.now().plusSeconds(Math.max(60, segundos - 60))))
                 .param("usuario", idUsuario).update();
         jdbc.sql("""
                 UPDATE conexaoplataforma
@@ -345,7 +345,7 @@ public class SpotifyConexaoService {
                  WHERE idusuario = :usuario AND plataforma = 'spotify'
                 """)
                 .param("access", proteger(access)).param("refresh", proteger(refresh))
-                .param("expira", Instant.now().plusSeconds(Math.max(60, segundos - 60)))
+                .param("expira", java.sql.Timestamp.from(Instant.now().plusSeconds(Math.max(60, segundos - 60))))
                 .param("usuario", idUsuario).update();
         return access;
     }
