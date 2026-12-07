@@ -39,7 +39,7 @@ export default function SeletorStatusBiblioteca({
   }
 
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-2">
+    <div className="flex min-w-0 flex-col gap-2">
       <select
         value={status}
         onChange={(e) => {
@@ -48,7 +48,7 @@ export default function SeletorStatusBiblioteca({
         }}
         disabled={salvando}
         aria-label={`Escolher categoria de ${titulo}`}
-        className="min-w-0 rounded-lg border border-white/10 bg-neutral-900 px-2 py-2 text-[11px] text-white outline-none transition focus:border-violet-500 disabled:opacity-60"
+        className="h-9 w-full min-w-0 rounded-lg border border-violet-400/20 bg-[#171322] px-3 text-xs text-white outline-none transition focus:border-violet-500 disabled:opacity-60"
       >
         <option value="QUERO_OUVIR">Quero ouvir</option>
         <option value="OUVINDO">Ouvindo</option>
@@ -58,7 +58,7 @@ export default function SeletorStatusBiblioteca({
         type="button"
         onClick={confirmar}
         disabled={salvando}
-        className="rounded-lg bg-violet-600 px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40"
+        className="h-9 w-full rounded-lg border border-violet-400/20 bg-violet-500/10 px-3 text-xs font-semibold text-violet-200 transition hover:border-violet-400/40 hover:bg-violet-500/20 disabled:cursor-not-allowed disabled:opacity-40"
       >
         {salvando ? "Salvando..." : "Salvar"}
       </button>
