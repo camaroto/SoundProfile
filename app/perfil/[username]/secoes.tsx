@@ -84,7 +84,6 @@ export async function VisaoGeral({ idUsuario, username, nome, ehDono }: Base) {
               { id: "albuns", titulo: "Colecionador", dado: posicoes.albuns, unidade: "álbuns na biblioteca", icone: "▣" },
               { id: "favoritos", titulo: "Curador", dado: posicoes.favoritos, unidade: "favoritos", icone: "♡" },
             ] as const).filter((item) => item.dado.quantidade > 0).map((item) => {
-              const percentual = Math.max(1, Math.ceil((item.dado.posicao / posicoes.totalUsuarios) * 100));
               return (
                 <article key={item.id} className="relative overflow-hidden rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-500/[.12] to-fuchsia-500/[.035] p-4">
                   <div className="flex items-center justify-between gap-2">
@@ -92,11 +91,11 @@ export async function VisaoGeral({ idUsuario, username, nome, ehDono }: Base) {
                     <span aria-hidden="true" className="text-lg text-violet-300">{item.icone}</span>
                   </div>
                   <p className="mt-3 text-2xl font-bold tracking-tight text-white">
-                    {percentual <= 50 ? `Top ${percentual}%` : `#${item.dado.posicao}`}
+                    { `Top #${item.dado.posicao}` }
                   </p>
                   <p className="mt-1 text-xs text-white/45">{item.dado.quantidade.toLocaleString("pt-BR")} {item.unidade}</p>
                   <div className="mt-3 flex items-center justify-between border-t border-white/[.08] pt-2 text-[11px] text-white/35">
-                    <span>Entre membros ativos</span>
+                    <span>Posição na comunidade</span>
                     <span className="tabular-nums">#{item.dado.posicao} / {posicoes.totalUsuarios}</span>
                   </div>
                 </article>
