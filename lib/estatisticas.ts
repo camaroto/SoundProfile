@@ -94,10 +94,13 @@ export async function posicoesNaComunidade(idUsuario: number): Promise<PosicoesC
   }>(
     `WITH metricas AS (
        SELECT u.idUsuario,
-              (SELECT COUNT(*)::int FROM Avaliacao a WHERE a.idUsuario = u.idUsuario) AS avaliacoes,
-              (SELECT COUNT(*)::int FROM BibliotecaAlbum b WHERE b.idUsuario = u.idUsuario) AS albuns,
-              (SELECT COUNT(*)::int FROM Favorito f WHERE f.idUsuario = u.idUsuario) AS favoritos
+              COALESCE(a.total, 0)::int AS avaliacoes,
+              COALESCE(b.total, 0)::int AS albuns,
+              COALESCE(f.total, 0)::int AS favoritos
          FROM Usuario u
+         LEFT JOIN (SELECT idUsuario, COUNT(*) AS total FROM Avaliacao GROUP BY idUsuario) a ON a.idUsuario = u.idUsuario
+         LEFT JOIN (SELECT idUsuario, COUNT(*) AS total FROM BibliotecaAlbum GROUP BY idUsuario) b ON b.idUsuario = u.idUsuario
+         LEFT JOIN (SELECT idUsuario, COUNT(*) AS total FROM Favorito GROUP BY idUsuario) f ON f.idUsuario = u.idUsuario
         WHERE u.status = 'ativa'
      ),
      atual AS (SELECT * FROM metricas WHERE idUsuario = $1)
