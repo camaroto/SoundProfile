@@ -31,7 +31,7 @@ export function GraficoBarras({ titulo, dados, cor = "#8b5cf6", passoRotulo = 1 
                 </text>
               )}
               {i % passoRotulo === 0 && (
-                <text x={x + barra / 2} y={altura - 9} textAnchor="middle" fontSize="15" fill="rgba(255,255,255,0.45)">
+                <text x={x + barra / 2} y={altura - 9} textAnchor="middle" fontSize="11" fill="rgba(255,255,255,0.45)">
                   {d.rotulo}
                 </text>
               )}
