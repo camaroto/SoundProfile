@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { exigirLogin, obterTokenSessao } from "@/lib/sessao";
 
 type FaixaSpotify = {
@@ -85,13 +85,26 @@ export default async function EstatisticasMusicaisPage() {
     dados = await api<EstatisticasSpotify>("/api/spotify/conectar/estatisticas", {
       headers: { Authorization: `Bearer ${token}` },
     });
-  } catch {
+  } catch (erro) {
+    const codigo = erro instanceof ApiError ? erro.codigo : null;
+    const naoConectado = !(erro instanceof ApiError) || codigo === "SPOTIFY_NAO_CONECTADO" || erro.status === 409;
+    const precisaReconectar = codigo === "SPOTIFY_RECONECTAR" || codigo === "SPOTIFY_SEM_PERMISSAO";
     return (
       <main className="min-h-screen bg-[#08070d] px-4 py-12 text-white">
         <div className="mx-auto max-w-3xl rounded-2xl border border-white/10 bg-white/[0.03] p-7 text-center">
-          <h1 className="text-2xl font-semibold">Conecte seu Spotify</h1>
-          <p className="mt-2 text-sm text-white/55">Vincule sua conta para liberar suas estatísticas musicais.</p>
-          <Link href="/api/spotify/conectar" className="mt-5 inline-flex rounded-xl bg-[#1ed760] px-5 py-3 text-sm font-semibold text-black">Conectar Spotify</Link>
+          <h1 className="text-2xl font-semibold">
+            {naoConectado ? "Conecte seu Spotify" : precisaReconectar ? "Reconecte seu Spotify" : "Não foi possível carregar agora"}
+          </h1>
+          <p className="mt-2 text-sm text-white/55">
+            {naoConectado
+              ? "Vincule sua conta para liberar suas estatísticas musicais."
+              : erro instanceof ApiError ? erro.message : "Tente novamente em instantes."}
+          </p>
+          {(naoConectado || precisaReconectar) && (
+            <Link href="/api/spotify/conectar" className="mt-5 inline-flex rounded-xl bg-[#1ed760] px-5 py-3 text-sm font-semibold text-black">
+              {naoConectado ? "Conectar Spotify" : "Reconectar Spotify"}
+            </Link>
+          )}
         </div>
       </main>
     );
