@@ -3,6 +3,7 @@ import "./globals.css";
 import Header from "@/app/components/header";
 import Footer from "@/app/components/footer";
 import OcultarNaConversa from "@/app/components/footer/ocultar-na-conversa";
+import SincronizadorMusical from "@/app/components/sincronizador-musical";
 import { obterUsuarioLogado } from "@/lib/sessao";
 
 export const metadata: Metadata = {
@@ -27,6 +28,7 @@ export default async function RootLayout({
           usuario={usuario ? { username: usuario.username, avatar: usuario.avatar, admin: usuario.role === "admin" } : null}
         />
         {children}
+        {usuario && <SincronizadorMusical username={usuario.username} />}
         <OcultarNaConversa>
           <Footer />
         </OcultarNaConversa>
