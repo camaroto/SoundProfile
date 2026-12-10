@@ -5,10 +5,12 @@ import java.security.NoSuchAlgorithmException;
 import br.edu.ifms.soundprofile.auth.UsuarioRepository.UsuarioParaLogin;
 import br.edu.ifms.soundprofile.comum.ErroNegocio;
 import br.edu.ifms.soundprofile.comum.Validacao;
+import br.edu.ifms.soundprofile.security.LimiteTentativas;
 import br.edu.ifms.soundprofile.security.UsuarioLogado;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.text.Normalizer;
+import java.time.Duration;
 import java.util.HexFormat;
 import java.util.concurrent.ThreadLocalRandom;
 import java.time.Instant;
@@ -28,6 +30,12 @@ public class AuthService {
     // Hash de uma senha qualquer: gasta o mesmo tempo quando o usuário não existe,
     // para a resposta não revelar quais contas existem.
     private static final String HASH_FALSO = "$2b$12$xvC9u4CjCZr49LItXwIPZuwNSOVVDzOnVpAsDHh12krUEa9fKVkli";
+
+    // Freio contra força bruta: 10 senhas erradas por usuário/e-mail a cada 15 minutos.
+    // A chave é o identificador digitado (e não o IP) porque o site chama a API pelo servidor.
+    private final LimiteTentativas limiteLogin = new LimiteTentativas(10, Duration.ofMinutes(15));
+    // No máximo 3 reenvios de código por e-mail a cada 10 minutos (evita abuso do envio de e-mails).
+    private final LimiteTentativas limiteReenvio = new LimiteTentativas(3, Duration.ofMinutes(10));
 
     private final UsuarioRepository usuarios;
     private final SessaoService sessoes;
@@ -197,6 +205,12 @@ Long id = transacao.execute(status -> {
             throw new ErroNegocio(HttpStatus.BAD_REQUEST, "Informe seu usuário (ou e-mail) e a senha.");
         }
 
+        String chaveLimite = identificador.toLowerCase(Locale.ROOT);
+        if (limiteLogin.estaBloqueado(chaveLimite)) {
+            throw new ErroNegocio(HttpStatus.TOO_MANY_REQUESTS,
+                    "Muitas tentativas de login. Aguarde alguns minutos e tente novamente.");
+        }
+
         Optional<UsuarioParaLogin> u = usuarios.buscarParaLogin(identificador);
         // O BCrypt só aceita até 72 bytes: senhas maiores nunca foram aceitas no
         // cadastro.
@@ -205,8 +219,11 @@ Long id = transacao.execute(status -> {
                 u.map(UsuarioParaLogin::senhaHash).orElse(HASH_FALSO));
 
         // Mesma mensagem para usuário inexistente e senha errada.
-        if (u.isEmpty() || !confere || !cabe)
+        if (u.isEmpty() || !confere || !cabe) {
+            limiteLogin.registrar(chaveLimite);
             throw new ErroNegocio(HttpStatus.UNAUTHORIZED, "Usuário ou senha inválidos.");
+        }
+        limiteLogin.limpar(chaveLimite);
         UsuarioParaLogin conta = u.get();
 
         if (!"ativa".equals(conta.status()))
@@ -235,6 +252,8 @@ Long id = transacao.execute(status -> {
      */
     public void reenviarCodigo(String emailBruto) {
         String email = Validacao.texto(emailBruto).toLowerCase(Locale.ROOT);
+        // Acima do limite, a resposta continua igual (sem erro) e nenhum e-mail é enviado.
+        if (!limiteReenvio.tentar(email)) return;
         usuarios.buscarPendentePorEmail(email)
                 .ifPresent(p -> verificacao.enviarCodigo(p.idUsuario(), p.username(), p.email()));
     }
