@@ -7,6 +7,7 @@ import java.io.IOException;
 import br.edu.ifms.soundprofile.security.UsuarioAtual;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -45,6 +46,11 @@ public class EstatisticasMusicaisController {
         }
         var json = tools.jackson.databind.json.JsonMapper.builder().build().readTree(arquivo.getBytes());
         return estatisticas.importarHistoricoYoutube(UsuarioAtual.exigir().idUsuario(), json);
+    }
+
+    @PostMapping("/importar/spotify")
+    public Map<String, Object> importarSpotify(@RequestBody List<ReproducaoSpotifyImportada> reproducoes) {
+        return estatisticas.importarHistoricoSpotify(UsuarioAtual.exigir().idUsuario(), reproducoes);
     }
 
     @GetMapping("/arquivo")
