@@ -18,9 +18,6 @@ export default function CompletarCadastroPage() {
   const usernameValido = /^[a-zA-Z0-9_.]{3,20}$/.test(username);
 
   useEffect(() => {
-    setDisponivel(null);
-    setErroGeral("");
-
     if (!usernameValido) return;
 
     const controller = new AbortController();
@@ -136,6 +133,8 @@ export default function CompletarCadastroPage() {
                 value={username}
                 onChange={(event) => {
                   setUsername(event.target.value);
+                  setDisponivel(null);
+                  setErroGeral("");
                   setErro("");
                 }}
                 erro={erro}

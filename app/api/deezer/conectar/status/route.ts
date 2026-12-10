@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { api } from "@/lib/api";
 import { obterTokenSessao } from "@/lib/sessao";
 
-export async function GET(req: Request) {
+export async function GET() {
   const token = await obterTokenSessao();
   if (!token) return NextResponse.json({ erro: "Não autenticado." }, { status: 401 });
   try {

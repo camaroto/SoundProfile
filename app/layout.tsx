@@ -5,7 +5,7 @@ import Footer from "@/app/components/footer";
 import OcultarNaConversa from "@/app/components/footer/ocultar-na-conversa";
 import { obterUsuarioLogado } from "@/lib/sessao";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "SoundProfile",
   description: "Sua plataforma de música",
   icons: {

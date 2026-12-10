@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
 const botao =
@@ -17,10 +17,14 @@ export default function FormBusca({
 }) {
   const router = useRouter();
   const [valor, setValor] = useState(q);
+  const [qAnterior, setQAnterior] = useState(q);
 
-  useEffect(() => {
+  // Quando a busca da URL muda (ex.: botão voltar), o campo acompanha.
+  // Ajustar durante a renderização evita um render extra dentro de useEffect.
+  if (q !== qAnterior) {
+    setQAnterior(q);
     setValor(q);
-  }, [q]);
+  }
 
   function aoBuscar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
