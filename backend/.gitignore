@@ -3,3 +3,7 @@ target/
 *.iml
 .vscode/
 .env
+
+# logs de erro locais
+erro-backend.txt
+*.log

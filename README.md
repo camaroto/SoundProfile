@@ -97,7 +97,7 @@ cd SoundProfile
 
 ### 2. Configurar o frontend
 
-Crie um arquivo `.env.local` na raiz do projeto e configure as variáveis de ambiente necessárias para a aplicação, incluindo a URL de conexão com o banco e o endereço da API.
+Copie o arquivo `.env.example` para `.env.local` na raiz do projeto e preencha as variáveis de ambiente (URL de conexão com o banco, endereço da API, credenciais do Spotify etc.). O backend lê este mesmo arquivo.
 
 Instale as dependências e inicie o ambiente de desenvolvimento:
 
@@ -118,16 +118,10 @@ Entre na pasta do backend:
 cd backend
 ```
 
-Execute a aplicação com Maven:
+Execute a aplicação com o Maven instalado na sua máquina (Java 21):
 
 ```bash
-./mvnw spring-boot:run
-```
-
-No Windows, caso o Maven Wrapper esteja disponível, utilize:
-
-```powershell
-.\mvnw.cmd spring-boot:run
+mvn spring-boot:run
 ```
 
 A API utiliza a porta **8080** por padrão. As migrações do banco são gerenciadas pelo Flyway durante a inicialização do backend.
