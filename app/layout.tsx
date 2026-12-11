@@ -6,7 +6,7 @@ import OcultarNaConversa from "@/app/components/footer/ocultar-na-conversa";
 import SincronizadorMusical from "@/app/components/sincronizador-musical";
 import { obterUsuarioLogado } from "@/lib/sessao";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "SoundProfile",
   description: "Sua plataforma de música",
   icons: {
@@ -27,8 +27,8 @@ export default async function RootLayout({
         <Header
           usuario={usuario ? { username: usuario.username, avatar: usuario.avatar, admin: usuario.role === "admin" } : null}
         />
-        {usuario && <SincronizadorMusical />}
         {children}
+        {usuario && <SincronizadorMusical username={usuario.username} />}
         <OcultarNaConversa>
           <Footer />
         </OcultarNaConversa>

@@ -89,18 +89,18 @@ export default function AlbumPastaBiblioteca({ album }: Props) {
   const progresso = faixas.length ? Math.round((concluidas / faixas.length) * 100) : 0;
 
   return (
-    <li className="group min-w-0 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-3 transition hover:border-violet-400/30 hover:bg-white/[0.045]">
+    <li className="group flex h-full min-w-0 flex-col rounded-2xl border border-white/[0.08] bg-white/[0.025] p-3 transition hover:border-violet-400/30 hover:bg-white/[0.045]">
       <Link href={`/album/${album.slug}`} className="block">
         <div className="aspect-square overflow-hidden rounded-xl bg-gradient-to-br from-violet-950 to-neutral-900">
           {album.capa ? <img src={album.capa} alt={`Capa de ${album.titulo}`} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center text-4xl text-violet-300/60">♫</div>}
         </div>
-        <p className="mt-3 truncate text-sm font-semibold group-hover:text-violet-300">{album.titulo}</p>
-        <p className="mt-1 truncate text-xs text-white/45">{album.artista}{album.ano ? ` · ${album.ano}` : ""}</p>
+        <p className="mt-3 line-clamp-2 min-h-10 text-sm font-semibold leading-5 group-hover:text-violet-300">{album.titulo}</p>
+        <p className="mt-1 min-h-4 truncate text-xs text-white/45">{album.artista}{album.ano ? ` · ${album.ano}` : ""}</p>
       </Link>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mt-3 flex h-9 items-center justify-between gap-2">
         <BotaoCompartilhar tipo="album" idItem={album.idAlbum} titulo={album.titulo} artista={album.artista} />
-        <span className="inline-flex items-center rounded-full bg-violet-500/10 px-2.5 py-1 text-[11px] text-violet-300">
+        <span className="inline-flex h-7 max-w-[45%] items-center truncate rounded-full bg-violet-500/10 px-2.5 text-[10px] text-violet-300">
           {album.status === "QUERO_OUVIR" ? "Quero ouvir" : album.status === "OUVINDO" ? "Ouvindo" : "Já ouvi"}
         </span>
         <BotaoFavorito tipo="album" idItem={album.idAlbum} favorito={album.favorito} />
@@ -110,7 +110,7 @@ export default function AlbumPastaBiblioteca({ album }: Props) {
         <SeletorStatusBiblioteca key={`${album.idAlbum}-${album.status}`} idAlbum={album.idAlbum} statusInicial={album.status} titulo={album.titulo} />
       </div>
 
-      <button type="button" onClick={() => void abrir()} aria-haspopup="dialog" className="mt-3 flex w-full items-center justify-between rounded-lg border border-white/10 px-3 py-2.5 text-xs font-semibold text-violet-200 transition hover:border-violet-400/40 hover:bg-violet-500/[0.08]">
+      <button type="button" onClick={() => void abrir()} aria-haspopup="dialog" className="mt-2 flex h-9 w-full shrink-0 items-center justify-between rounded-lg border border-white/10 px-3 text-xs font-semibold text-violet-200 transition hover:border-violet-400/40 hover:bg-violet-500/[0.08]">
         <span>Gerenciar músicas</span><span aria-hidden="true" className="text-base">↗</span>
       </button>
 
@@ -145,7 +145,7 @@ export default function AlbumPastaBiblioteca({ album }: Props) {
                   return (
                     <li key={faixa.idMusica}>
                       <label className={`flex cursor-pointer items-center gap-3 rounded-2xl border px-3 py-3 transition sm:px-4 ${marcado ? "border-emerald-400/15 bg-emerald-400/[.045]" : "border-transparent hover:border-white/10 hover:bg-white/[.035]"} ${salvando === faixa.idMusica || salvando === -1 ? "opacity-60" : ""}`}>
-                        <input type="checkbox" checked={marcado} disabled={salvando !== null} onChange={(e) => void alterar(faixa, e.target.checked)} className="h-5 w-5 shrink-0 accent-violet-500" />
+                        <input type="checkbox" checked={marcado} disabled={salvando !== null} onChange={(e) => void alterar(faixa, e.target.checked)} className="h-5 w-5 shrink-0 appearance-none rounded-md border border-violet-300/40 bg-[#171322] transition checked:border-violet-300 checked:bg-violet-500 checked:shadow-[inset_0_0_0_2px_rgba(23,19,34,.9)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 disabled:cursor-not-allowed" />
                         <span className="w-7 shrink-0 text-right text-xs tabular-nums text-white/30">{faixa.faixa ?? "–"}</span>
                         <span className="min-w-0 flex-1"><span className={`block truncate text-sm font-medium ${marcado ? "text-white/55 line-through" : "text-white"}`}>{faixa.titulo}</span><span className="mt-0.5 block text-[11px] text-white/35">{marcado ? "Já ouvi" : "Ainda não ouvi"}</span></span>
                         <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm ${marcado ? "bg-emerald-400/15 text-emerald-300" : "bg-white/[.04] text-white/25"}`}>{marcado ? "✓" : "♫"}</span>

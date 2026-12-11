@@ -6,25 +6,35 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import br.edu.ifms.soundprofile.comum.ErroNegocio;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /** OAuth individual do Spotify e leitura dos dados privados autorizados pelo próprio usuário. */
 @Service
 public class SpotifyConexaoService {
+    private static final Logger LOG = LoggerFactory.getLogger(SpotifyConexaoService.class);
     private static final String ESCOPO = "user-top-read user-read-recently-played user-read-private user-read-currently-playing user-read-playback-state";
     private final SpotifyPropriedades propriedades;
     private final JdbcClient jdbc;
@@ -117,6 +127,8 @@ public class SpotifyConexaoService {
                     expiraem = EXCLUDED.expiraem,
                     idusuarioexterno = EXCLUDED.idusuarioexterno,
                     nomeusuarioexterno = EXCLUDED.nomeusuarioexterno,
+                    status_sincronizacao = 'pendente',
+                    erro_sincronizacao = NULL,
                     atualizadaem = now()
                 """)
                 .param("usuario", idUsuario).param("access", proteger(access))
@@ -129,18 +141,47 @@ public class SpotifyConexaoService {
     }
 
     public Map<String, Object> status(long idUsuario) {
-        return jdbc.sql("""
+        Map<String, Object> resultado = jdbc.sql("""
                 SELECT nomespotify, conectadaem
                   FROM spotifyconexao WHERE idusuario = :usuario
                 """).param("usuario", idUsuario)
-                .query((rs, n) -> Map.<String, Object>of(
-                        "conectado", true,
-                        "nome", rs.getString("nomespotify") == null ? "" : rs.getString("nomespotify"),
-                        "conectadoEm", rs.getTimestamp("conectadaem").toInstant().toString()))
-                .optional().orElse(Map.of("conectado", false));
+                .query((rs, n) -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("conectado", true);
+                    m.put("nome", rs.getString("nomespotify") == null ? "" : rs.getString("nomespotify"));
+                    m.put("conectadoEm", rs.getTimestamp("conectadaem").toInstant().toString());
+                    return m;
+                })
+                .optional().orElse(null);
+        if (resultado == null) return Map.of("conectado", false);
+
+        // O estado da última sincronização permite à tela avisar quando é preciso reconectar.
+        record Sincronizacao(String status, String erro, Instant ultima) {}
+        Sincronizacao s = jdbc.sql("""
+                SELECT status_sincronizacao, erro_sincronizacao, ultima_sincronizacao
+                  FROM conexaoplataforma WHERE idusuario = :usuario AND plataforma = 'spotify'
+                """).param("usuario", idUsuario)
+                .query((rs, n) -> new Sincronizacao(
+                        rs.getString("status_sincronizacao"),
+                        rs.getString("erro_sincronizacao"),
+                        rs.getTimestamp("ultima_sincronizacao") == null
+                                ? null : rs.getTimestamp("ultima_sincronizacao").toInstant()))
+                .optional().orElse(null);
+        if (s != null) {
+            resultado.put("statusSincronizacao", s.status());
+            if (s.erro() != null) resultado.put("erroSincronizacao", s.erro());
+            if (s.ultima() != null) resultado.put("ultimaSincronizacao", s.ultima().toString());
+            resultado.put("precisaReconectar",
+                    "reconectar".equals(s.status()) || "sem_permissao".equals(s.status()));
+        }
+        return resultado;
     }
 
     public ObjectNode estatisticas(long idUsuario) {
+        return comTratamentoDeErro(idUsuario, () -> estatisticasInterno(idUsuario));
+    }
+
+    private ObjectNode estatisticasInterno(long idUsuario) {
         String token = obterAccessToken(idUsuario);
         ObjectNode resultado = tools.jackson.databind.node.JsonNodeFactory.instance.objectNode();
         resultado.set("quatroSemanas", buscar(token, "/me/top/tracks?time_range=short_term&limit=10"));
@@ -164,6 +205,12 @@ public class SpotifyConexaoService {
      * a 90 segundos para não atribuir ao Spotify períodos em que o SoundProfile estava fechado.
      */
     public Map<String, Object> observarReproducaoAtual(long idUsuario) {
+        Map<String, Object> resultado = comTratamentoDeErro(idUsuario, () -> observarReproducaoAtualInterno(idUsuario));
+        limparFalhaTransitoria(idUsuario);
+        return resultado;
+    }
+
+    private Map<String, Object> observarReproducaoAtualInterno(long idUsuario) {
         String token = obterAccessToken(idUsuario);
         JsonNode estado = buscar(token, "/me/player");
         if (estado == null || !estado.path("is_playing").asBoolean(false)
@@ -197,19 +244,25 @@ public class SpotifyConexaoService {
                 String nome = faixa.path("name").asText("Faixa sem nome");
                 String artista = faixa.path("artists").isArray() && !faixa.path("artists").isEmpty()
                         ? faixa.path("artists").get(0).path("name").asText("") : "";
+                String album = faixa.path("album").path("name").asText("");
+                JsonNode imagensAlbum = faixa.path("album").path("images");
+                String capa = imagensAlbum.isArray() && !imagensAlbum.isEmpty()
+                        ? imagensAlbum.get(0).path("url").asText("") : "";
                 String chave = "spotify-live:" + idFaixa + ":" + anterior.observado().toEpochMilli();
                 jdbc.sql("""
                         INSERT INTO reproducaomusical
                             (idusuario, plataforma, chave_evento, idfaixaexterna, nomefaixa,
-                             nomeartista, datareproducao, duracao_ms, ouvido_ms,
+                             nomeartista, nomealbum, imagemcapa, datareproducao, duracao_ms, ouvido_ms,
                              precisao_duracao, origem_registro)
                         VALUES (:usuario, 'spotify', :chave, :faixa, :nome, :artista,
-                                :data, :duracao, :ouvido, 'estimada', 'player')
+                                :album, :capa, :data, :duracao, :ouvido, 'exata', 'player')
                         ON CONFLICT (idusuario, plataforma, chave_evento) DO NOTHING
                         """)
                         .param("usuario", idUsuario).param("chave", chave)
                         .param("faixa", idFaixa).param("nome", nome)
                         .param("artista", artista.isBlank() ? null : artista)
+                        .param("album", album.isBlank() ? null : album)
+                        .param("capa", capa.isBlank() ? null : capa)
                         .param("data", java.sql.Timestamp.from(anterior.observado()))
                         .param("duracao", faixa.path("duration_ms").asLong(0))
                         .param("ouvido", contabilizado).update();
@@ -233,6 +286,37 @@ public class SpotifyConexaoService {
     }
 
     public Map<String, Object> sincronizarRecentes(long idUsuario) {
+        return comTratamentoDeErro(idUsuario, () -> sincronizarRecentesInterno(idUsuario));
+    }
+
+    /**
+     * Sincroniza o histórico recente de todos os usuários conectados. O Spotify guarda só as últimas
+     * 50 reproduções, então rodar isso de tempos em tempos evita perder o que passa dessa janela.
+     * Conexões que precisam de ação do usuário (reconectar/autorizar) são puladas.
+     */
+    public int sincronizarTodosRecentes() {
+        List<Long> usuarios = jdbc.sql("""
+                SELECT idusuario FROM conexaoplataforma
+                 WHERE plataforma = 'spotify'
+                   AND status_sincronizacao NOT IN ('reconectar', 'sem_permissao')
+                 ORDER BY ultima_sincronizacao ASC NULLS FIRST
+                """).query(Long.class).list();
+        int sincronizados = 0;
+        for (Long id : usuarios) {
+            try {
+                sincronizarRecentes(id);
+                sincronizados++;
+            } catch (ErroNegocio e) {
+                // Já registrado em conexaoplataforma. Se o Spotify limitou as consultas, para por agora.
+                if (e.getStatus() == HttpStatus.TOO_MANY_REQUESTS) break;
+            } catch (RuntimeException e) {
+                LOG.warn("Falha inesperada ao sincronizar o Spotify do usuário {}", id, e);
+            }
+        }
+        return sincronizados;
+    }
+
+    private Map<String, Object> sincronizarRecentesInterno(long idUsuario) {
         String token = obterAccessToken(idUsuario);
         JsonNode resposta = buscar(token, "/me/player/recently-played?limit=50");
         JsonNode itens = resposta == null ? null : resposta.path("items");
@@ -301,6 +385,85 @@ public class SpotifyConexaoService {
         jdbc.sql("DELETE FROM spotifyconexaoestado WHERE idusuario = :usuario").param("usuario", idUsuario).update();
     }
 
+    private <T> T comTratamentoDeErro(long idUsuario, Supplier<T> acao) {
+        try {
+            return acao.get();
+        } catch (ErroNegocio e) {
+            registrarFalha(idUsuario, e);
+            throw e;
+        } catch (RestClientResponseException e) {
+            LOG.warn("Spotify respondeu {} para o usuário {}: {}", e.getStatusCode().value(), idUsuario, resumo(e));
+            ErroNegocio erro = traduzir(e);
+            registrarFalha(idUsuario, erro);
+            throw erro;
+        } catch (RestClientException e) {
+            LOG.warn("Não foi possível falar com o Spotify (usuário {}): {}", idUsuario, e.getMessage());
+            ErroNegocio erro = new ErroNegocio(HttpStatus.BAD_GATEWAY, "SPOTIFY_INDISPONIVEL",
+                    "Não foi possível falar com o Spotify agora. Tente novamente em instantes.", Map.of());
+            registrarFalha(idUsuario, erro);
+            throw erro;
+        } catch (IllegalStateException e) {
+            // Token salvo ilegível (ex.: o segredo do app mudou): só reconectar resolve.
+            LOG.warn("Conexão salva do Spotify ilegível para o usuário {}: {}", idUsuario, e.getMessage());
+            ErroNegocio erro = reconectar();
+            registrarFalha(idUsuario, erro);
+            throw erro;
+        }
+    }
+
+    private ErroNegocio traduzir(RestClientResponseException e) {
+        int status = e.getStatusCode().value();
+        if (status == 401) return reconectar();
+        if (status == 403) {
+            return new ErroNegocio(HttpStatus.FAILED_DEPENDENCY, "SPOTIFY_SEM_PERMISSAO",
+                    "O Spotify negou o acesso. Se o aplicativo ainda está em modo de desenvolvimento, sua conta "
+                            + "precisa ser autorizada pelo administrador. Caso contrário, reconecte sua conta para "
+                            + "conceder as permissões.", Map.of());
+        }
+        if (status == 429) {
+            return new ErroNegocio(HttpStatus.TOO_MANY_REQUESTS, "SPOTIFY_LIMITE",
+                    "O Spotify limitou as consultas por enquanto. Tente novamente em alguns minutos.", Map.of());
+        }
+        return new ErroNegocio(HttpStatus.BAD_GATEWAY, "SPOTIFY_INDISPONIVEL",
+                "O Spotify não respondeu como esperado. Tente novamente em instantes.", Map.of());
+    }
+
+    private ErroNegocio reconectar() {
+        return new ErroNegocio(HttpStatus.FAILED_DEPENDENCY, "SPOTIFY_RECONECTAR",
+                "Sua conexão com o Spotify expirou. Reconecte sua conta para continuar.", Map.of());
+    }
+
+    private String resumo(RestClientResponseException e) {
+        String corpo = e.getResponseBodyAsString();
+        return corpo.length() > 200 ? corpo.substring(0, 200) : corpo;
+    }
+
+    private void registrarFalha(long idUsuario, ErroNegocio erro) {
+        String codigo = erro.getCodigo();
+        if (codigo == null || !codigo.startsWith("SPOTIFY_") || "SPOTIFY_NAO_CONECTADO".equals(codigo)) return;
+        String status = "SPOTIFY_RECONECTAR".equals(codigo) ? "reconectar"
+                : "SPOTIFY_SEM_PERMISSAO".equals(codigo) ? "sem_permissao" : "falhou";
+        try {
+            jdbc.sql("""
+                    UPDATE conexaoplataforma
+                       SET status_sincronizacao = :status, erro_sincronizacao = :erro, atualizadaem = now()
+                     WHERE idusuario = :usuario AND plataforma = 'spotify'
+                    """)
+                    .param("status", status).param("erro", erro.getMessage()).param("usuario", idUsuario).update();
+        } catch (RuntimeException e) {
+            LOG.warn("Não foi possível registrar a falha do Spotify do usuário {}", idUsuario, e);
+        }
+    }
+
+    /** Depois de uma consulta bem-sucedida, apaga o aviso de uma falha passageira anterior. */
+    private void limparFalhaTransitoria(long idUsuario) {
+        jdbc.sql("""
+                UPDATE conexaoplataforma
+                   SET status_sincronizacao = 'concluida', erro_sincronizacao = NULL
+                 WHERE idusuario = :usuario AND plataforma = 'spotify' AND status_sincronizacao = 'falhou'
+                """).param("usuario", idUsuario).update();
+    }
+
     private JsonNode buscar(String token, String caminho) {
         return http.get().uri("https://api.spotify.com/v1" + caminho)
                 .headers(h -> h.setBearerAuth(token)).retrieve().body(JsonNode.class);
@@ -315,18 +478,29 @@ public class SpotifyConexaoService {
                         desproteger(rs.getString("accesstoken")),
                         desproteger(rs.getString("refreshtoken")),
                         rs.getTimestamp("expiraem").toInstant()))
-                .optional().orElseThrow(() -> new IllegalStateException("Conecte sua conta Spotify primeiro."));
+                .optional().orElseThrow(() -> new ErroNegocio(HttpStatus.CONFLICT, "SPOTIFY_NAO_CONECTADO",
+                        "Conecte sua conta Spotify primeiro.", Map.of()));
         if (Instant.now().isBefore(c.expira())) return c.access();
 
         LinkedMultiValueMap<String, String> formulario = new LinkedMultiValueMap<>();
         formulario.add("grant_type", "refresh_token");
         formulario.add("refresh_token", c.refresh());
-        JsonNode resposta = http.post().uri(propriedades.tokenUri())
-                .headers(h -> h.setBasicAuth(propriedades.clientId(), propriedades.clientSecret()))
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED).body(formulario)
-                .retrieve().body(JsonNode.class);
+        JsonNode resposta;
+        try {
+            resposta = http.post().uri(propriedades.tokenUri())
+                    .headers(h -> h.setBasicAuth(propriedades.clientId(), propriedades.clientSecret()))
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED).body(formulario)
+                    .retrieve().body(JsonNode.class);
+        } catch (RestClientResponseException e) {
+            // 4xx ao renovar (ex.: invalid_grant) significa que a autorização foi revogada ou expirou.
+            if (e.getStatusCode().is4xxClientError()) {
+                LOG.warn("Spotify recusou renovar o token do usuário {}: {}", idUsuario, resumo(e));
+                throw reconectar();
+            }
+            throw e;
+        }
         if (resposta == null || resposta.path("access_token").asText("").isBlank())
-            throw new IllegalStateException("Não foi possível renovar a conexão com o Spotify.");
+            throw reconectar();
 
         String access = resposta.path("access_token").asText();
         String refresh = resposta.path("refresh_token").asText(c.refresh());

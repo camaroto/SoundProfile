@@ -5,7 +5,6 @@ import { ROTA, type TipoItem } from "@/lib/constantes";
 import BotaoPreview from "@/app/components/preview/botao-preview";
 import { formatarDataHora } from "@/lib/formatar-tempo";
 import { favoritarAction } from "@/app/avaliacoes/actions";
-import BotaoCompartilhar from "@/app/components/social/botao-compartilhar";
 
 // Peças visuais compartilhadas pelas páginas de música, gênero, busca e perfil.
 
@@ -107,7 +106,6 @@ export function CartaoAlbum({ album }: { album: { idAlbum?: number; slug: string
         <Link href={`/album/${album.slug}`} className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
           <Capa src={album.capa} nome={album.titulo} alt={`Capa de ${album.titulo}`} className="aspect-square rounded-xl" />
         </Link>
-        {album.idAlbum !== undefined && <div className="absolute bottom-2 left-2 z-10"><BotaoCompartilhar tipo="album" idItem={album.idAlbum} titulo={album.titulo} artista={album.artista} /></div>}
         {album.favorito !== undefined && album.idAlbum !== undefined && (
           <form action={favoritarAction} className="absolute right-2 top-2 z-10">
             <input type="hidden" name="tipo" value="album" />
@@ -153,7 +151,7 @@ export function LinhaMusica({
   mostrarNumero = false,
   avaliar = false,
 }: {
-  musica: { idMusica?: number; slug: string; titulo: string; faixa: number | null; artista: string; capa: string | null; media: number | null; total: number };
+  musica: { slug: string; titulo: string; faixa: number | null; artista: string; capa: string | null; media: number | null; total: number };
   mostrarNumero?: boolean;
   // Mostra o botão "Avaliar" (usado nos resultados da busca).
   avaliar?: boolean;
@@ -180,7 +178,6 @@ export function LinhaMusica({
           <Nota media={musica.media} total={musica.total} />
         </span>
         <BotaoPreview titulo={musica.titulo} artista={musica.artista} />
-        {musica.idMusica !== undefined && <BotaoCompartilhar tipo="musica" idItem={musica.idMusica} titulo={musica.titulo} artista={musica.artista} />}
         {avaliar && (
           <Link href={`/musica/${musica.slug}#sua-avaliacao`} className={botaoPequeno}>
             Avaliar
@@ -221,9 +218,11 @@ export function HeroItem({
   children: React.ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-white/10">
-      {imagem && <img src={imagem} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-25 blur-3xl" />}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#09090b]/40 via-[#09090b]/70 to-[#09090b]" />
+    <section className="relative z-20 border-b border-white/10">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {imagem && <img src={imagem} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-25 blur-3xl" />}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#09090b]/40 via-[#09090b]/70 to-[#09090b]" />
+      </div>
       <Container className="relative flex flex-col gap-6 py-10 sm:flex-row sm:items-end sm:gap-8">
         <Capa
           src={imagem}

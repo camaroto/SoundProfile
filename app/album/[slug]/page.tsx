@@ -8,7 +8,8 @@ import { obterUsuarioLogado } from "@/lib/sessao";
 import { ColunaAvaliacao, SecaoAvaliacoes } from "@/app/components/avaliacoes";
 import { card, ChipsGenero, Container, EstadoVazio, HeroItem, LinhaMusica, MediaDestaque, TituloSecao } from "@/app/components/ui";
 import FormAlbumBiblioteca from "@/app/biblioteca/form-album";
-import BotaoCompartilhar from "@/app/components/social/botao-compartilhar";
+import CompartilharItem from "@/app/components/social/compartilhar-item";
+import { listarSeguidores } from "@/lib/seguidores";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -32,9 +33,10 @@ export default async function AlbumPage({ params }: Props) {
     return 0;
   });
 
-  const [faixas, dados] = await Promise.all([
+  const [faixas, dados, seguidores] = await Promise.all([
     faixasDoAlbum(album.idAlbum),
     carregarDadosItem("album", album.idAlbum, usuario?.idUsuario ?? null),
+    usuario ? listarSeguidores(usuario.idUsuario) : Promise.resolve([]),
   ]);
 
   return (
@@ -50,8 +52,12 @@ export default async function AlbumPage({ params }: Props) {
           <a href="#sua-avaliacao" className="rounded-lg bg-violet-600 px-4 py-3 text-sm font-semibold transition hover:bg-violet-500">
             {dados.minha ? "Ver sua avaliação" : "Avaliar este álbum"}
           </a>
-          {usuario && <FormAlbumBiblioteca idAlbum={album.idAlbum} compacto favorito={dados.favorito} />}
-          <BotaoCompartilhar tipo="album" idItem={album.idAlbum} titulo={album.titulo} artista={album.artista} />
+          {usuario && (
+            <>
+              <FormAlbumBiblioteca idAlbum={album.idAlbum} compacto favorito={dados.favorito} />
+              <CompartilharItem tipo="album" slug={album.slug} titulo={album.titulo} subtitulo={album.artista} seguidores={seguidores} />
+            </>
+          )}
         </div>
       </HeroItem>
 

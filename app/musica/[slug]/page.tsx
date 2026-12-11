@@ -4,9 +4,10 @@ import { notFound } from "next/navigation";
 import { buscarMusica } from "@/lib/catalogo";
 import { carregarDadosItem } from "@/lib/pagina-item";
 import { obterUsuarioLogado } from "@/lib/sessao";
+import { listarSeguidores } from "@/lib/seguidores";
+import CompartilharItem from "@/app/components/social/compartilhar-item";
 import { ColunaAvaliacao, SecaoAvaliacoes } from "@/app/components/avaliacoes";
 import BotaoPreview from "@/app/components/preview/botao-preview";
-import BotaoCompartilhar from "@/app/components/social/botao-compartilhar";
 import { botaoPrimario, ChipsGenero, Container, HeroItem, MediaDestaque, TituloSecao } from "@/app/components/ui";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -21,7 +22,10 @@ export default async function MusicaPage({ params }: Props) {
   if (!musica) notFound();
 
   const usuario = await obterUsuarioLogado();
-  const dados = await carregarDadosItem("musica", musica.idMusica, usuario?.idUsuario ?? null);
+  const [dados, seguidores] = await Promise.all([
+    carregarDadosItem("musica", musica.idMusica, usuario?.idUsuario ?? null),
+    usuario ? listarSeguidores(usuario.idUsuario) : Promise.resolve([]),
+  ]);
 
   return (
     <main className="min-h-screen bg-[#09090b] text-white selection:bg-violet-500/40">
@@ -41,9 +45,9 @@ export default async function MusicaPage({ params }: Props) {
           <a href="#sua-avaliacao" className={`${botaoPrimario} px-5 py-2.5`}>
             {dados.minha ? "Ver sua avaliação" : "Avaliar esta música"}
           </a>
+          {usuario && <CompartilharItem tipo="musica" slug={musica.slug} titulo={musica.titulo} subtitulo={musica.artista} seguidores={seguidores} />}
           <span className="flex items-center gap-3 text-sm text-white/55">
             <BotaoPreview titulo={musica.titulo} artista={musica.artista} />
-          <BotaoCompartilhar tipo="musica" idItem={musica.idMusica} titulo={musica.titulo} artista={musica.artista} />
             Prévia de 30 segundos
           </span>
         </div>

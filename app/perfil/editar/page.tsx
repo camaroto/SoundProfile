@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buscarPerfil } from "@/lib/perfis";
-import { exigirLogin } from "@/lib/sessao";
+import { api } from "@/lib/api";
+import { exigirLogin, obterTokenSessao } from "@/lib/sessao";
+import type { StatusSpotify } from "@/lib/spotify-status";
 import AbasPerfil from "./abas";
 import FormularioPerfil from "./formulario-perfil";
 
@@ -15,6 +17,14 @@ export default async function EditarPerfilPage({ searchParams }: { searchParams:
   const usuario = await exigirLogin(); // RN01
   const perfil = await buscarPerfil(usuario.username);
   if (!perfil) notFound();
+
+  const token = await obterTokenSessao();
+  const spotify: StatusSpotify | null = token
+    ? await api<StatusSpotify>("/api/spotify/conectar/status", { headers: { Authorization: `Bearer ${token}` } }).catch(() => null)
+    : null;
+  const ultimaSincronizacao = spotify?.ultimaSincronizacao
+    ? new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(new Date(spotify.ultimaSincronizacao))
+    : null;
 
   return (
     <main className="min-h-screen bg-[#08070d] text-white">
@@ -35,9 +45,21 @@ export default async function EditarPerfilPage({ searchParams }: { searchParams:
             <div>
               <h2 className="font-semibold text-white">Estatísticas do Spotify</h2>
               <p className="mt-1 text-sm text-white/55">Conecte sua conta para consultar seus artistas e músicas mais ouvidos.</p>
+              {spotify?.conectado && !spotify.precisaReconectar && (
+                <p className="mt-2 text-xs text-[#8cf0ad]">
+                  Conectado{spotify.nome ? ` como ${spotify.nome}` : ""}
+                  {ultimaSincronizacao ? ` · última sincronização em ${ultimaSincronizacao}` : ""}
+                  {spotify.statusSincronizacao === "falhou" && spotify.erroSincronizacao ? ` · ${spotify.erroSincronizacao}` : ""}
+                </p>
+              )}
+              {spotify?.conectado && spotify.precisaReconectar && (
+                <p role="alert" className="mt-2 text-xs text-amber-200">
+                  {spotify.erroSincronizacao ?? "Reconecte sua conta para continuar acompanhando o que você ouve."}
+                </p>
+              )}
             </div>
             <Link href="/api/spotify/conectar" className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#1ed760] px-5 py-3 text-sm font-semibold text-black transition hover:bg-[#1fdf64] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-              Conectar Spotify
+              {spotify?.conectado ? "Reconectar Spotify" : "Conectar Spotify"}
             </Link>
             <Link href="/perfil/estatisticas-musicais" className="text-center text-sm font-medium text-[#1ed760] hover:underline">Ver estatísticas</Link>
           </div>

@@ -30,12 +30,6 @@ const FILTROS = [
   { id: "FAVORITO", nome: "Favoritos" },
 ] as const;
 
-const NOMES: Record<AlbumBiblioteca["status"], string> = {
-  QUERO_OUVIR: "Quero ouvir",
-  OUVINDO: "Ouvindo",
-  JA_OUVI: "Já ouvi",
-};
-
 export default async function BibliotecaPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const usuario = await exigirLogin();
   const token = await obterTokenSessao();
