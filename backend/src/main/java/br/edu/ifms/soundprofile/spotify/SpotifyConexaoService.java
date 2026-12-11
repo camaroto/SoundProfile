@@ -244,19 +244,25 @@ public class SpotifyConexaoService {
                 String nome = faixa.path("name").asText("Faixa sem nome");
                 String artista = faixa.path("artists").isArray() && !faixa.path("artists").isEmpty()
                         ? faixa.path("artists").get(0).path("name").asText("") : "";
+                String album = faixa.path("album").path("name").asText("");
+                JsonNode imagensAlbum = faixa.path("album").path("images");
+                String capa = imagensAlbum.isArray() && !imagensAlbum.isEmpty()
+                        ? imagensAlbum.get(0).path("url").asText("") : "";
                 String chave = "spotify-live:" + idFaixa + ":" + anterior.observado().toEpochMilli();
                 jdbc.sql("""
                         INSERT INTO reproducaomusical
                             (idusuario, plataforma, chave_evento, idfaixaexterna, nomefaixa,
-                             nomeartista, datareproducao, duracao_ms, ouvido_ms,
+                             nomeartista, nomealbum, imagemcapa, datareproducao, duracao_ms, ouvido_ms,
                              precisao_duracao, origem_registro)
                         VALUES (:usuario, 'spotify', :chave, :faixa, :nome, :artista,
-                                :data, :duracao, :ouvido, 'exata', 'player')
+                                :album, :capa, :data, :duracao, :ouvido, 'exata', 'player')
                         ON CONFLICT (idusuario, plataforma, chave_evento) DO NOTHING
                         """)
                         .param("usuario", idUsuario).param("chave", chave)
                         .param("faixa", idFaixa).param("nome", nome)
                         .param("artista", artista.isBlank() ? null : artista)
+                        .param("album", album.isBlank() ? null : album)
+                        .param("capa", capa.isBlank() ? null : capa)
                         .param("data", java.sql.Timestamp.from(anterior.observado()))
                         .param("duracao", faixa.path("duration_ms").asLong(0))
                         .param("ouvido", contabilizado).update();

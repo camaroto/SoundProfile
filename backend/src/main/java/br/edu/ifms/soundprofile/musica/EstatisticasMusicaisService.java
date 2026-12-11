@@ -5,6 +5,10 @@ import java.security.MessageDigest;
 import java.time.Instant;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.LinkedHashMap;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
@@ -211,6 +215,86 @@ public class EstatisticasMusicaisService {
                 "novas", novas,
                 "completadas", completadas,
                 "ignoradas", analisadas - novas - completadas);
+    }
+
+    /** Artistas, álbuns e músicas do Spotify mais ouvidos de um perfil. Períodos: 30d, 6m, 1a ou tudo. */
+    public Map<String, Object> maisOuvidosPorUsername(String username, String periodo) {
+        Long idUsuario = jdbc.sql("SELECT idusuario FROM usuario WHERE lower(username) = lower(:username)")
+                .param("username", username).query(Long.class).optional()
+                .orElseThrow(() -> new ErroNegocio(HttpStatus.NOT_FOUND, "Perfil não encontrado."));
+        return maisOuvidos(idUsuario, periodo);
+    }
+
+    public Map<String, Object> maisOuvidos(long idUsuario, String periodo) {
+        Instant agora = Instant.now();
+        String normalizado = periodo == null ? "tudo" : periodo;
+        Instant desde = switch (normalizado) {
+            case "30d" -> agora.minus(30, ChronoUnit.DAYS);
+            case "6m" -> agora.minus(182, ChronoUnit.DAYS);
+            case "1a" -> agora.minus(365, ChronoUnit.DAYS);
+            default -> {
+                normalizado = "tudo";
+                yield Instant.EPOCH;
+            }
+        };
+
+        List<Map<String, Object>> artistas = jdbc.sql("""
+                SELECT MIN(nomeartista) AS nome, CAST(NULL AS text) AS artista,
+                       (array_agg(imagemcapa ORDER BY datareproducao DESC)
+                            FILTER (WHERE imagemcapa IS NOT NULL AND imagemcapa <> ''))[1] AS capa,
+                       COUNT(*) FILTER (WHERE origem_registro <> 'player') AS reproducoes,
+                       COALESCE(SUM(ouvido_ms), 0) / 60000 AS minutos
+                  FROM reproducaomusical
+                 WHERE idusuario = :usuario AND plataforma = 'spotify' AND datareproducao >= :desde
+                   AND nomeartista IS NOT NULL AND nomeartista <> ''
+                 GROUP BY lower(trim(nomeartista))
+                 ORDER BY reproducoes DESC, minutos DESC, nome
+                 LIMIT 10
+                """).param("usuario", idUsuario).param("desde", desde)
+                .query((rs, n) -> linhaMaisOuvido(rs)).list();
+
+        List<Map<String, Object>> albuns = jdbc.sql("""
+                SELECT MIN(nomealbum) AS nome, MIN(nomeartista) AS artista,
+                       (array_agg(imagemcapa ORDER BY datareproducao DESC)
+                            FILTER (WHERE imagemcapa IS NOT NULL AND imagemcapa <> ''))[1] AS capa,
+                       COUNT(*) FILTER (WHERE origem_registro <> 'player') AS reproducoes,
+                       COALESCE(SUM(ouvido_ms), 0) / 60000 AS minutos
+                  FROM reproducaomusical
+                 WHERE idusuario = :usuario AND plataforma = 'spotify' AND datareproducao >= :desde
+                   AND nomealbum IS NOT NULL AND nomealbum <> ''
+                 GROUP BY lower(trim(nomealbum)), lower(trim(COALESCE(nomeartista, '')))
+                 ORDER BY reproducoes DESC, minutos DESC, nome
+                 LIMIT 10
+                """).param("usuario", idUsuario).param("desde", desde)
+                .query((rs, n) -> linhaMaisOuvido(rs)).list();
+
+        List<Map<String, Object>> faixas = jdbc.sql("""
+                SELECT MIN(nomefaixa) AS nome, MIN(nomeartista) AS artista,
+                       (array_agg(imagemcapa ORDER BY datareproducao DESC)
+                            FILTER (WHERE imagemcapa IS NOT NULL AND imagemcapa <> ''))[1] AS capa,
+                       COUNT(*) FILTER (WHERE origem_registro <> 'player') AS reproducoes,
+                       COALESCE(SUM(ouvido_ms), 0) / 60000 AS minutos
+                  FROM reproducaomusical
+                 WHERE idusuario = :usuario AND plataforma = 'spotify' AND datareproducao >= :desde
+                 GROUP BY lower(trim(nomefaixa)), lower(trim(COALESCE(nomeartista, '')))
+                 ORDER BY reproducoes DESC, minutos DESC, nome
+                 LIMIT 10
+                """).param("usuario", idUsuario).param("desde", desde)
+                .query((rs, n) -> linhaMaisOuvido(rs)).list();
+
+        return Map.of("periodo", normalizado, "artistas", artistas, "albuns", albuns, "faixas", faixas);
+    }
+
+    private static Map<String, Object> linhaMaisOuvido(ResultSet rs) throws SQLException {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("nome", rs.getString("nome"));
+        String artista = rs.getString("artista");
+        if (artista != null && !artista.isBlank()) m.put("artista", artista);
+        String capa = rs.getString("capa");
+        if (capa != null && !capa.isBlank()) m.put("capa", capa);
+        m.put("reproducoes", rs.getLong("reproducoes"));
+        m.put("minutos", rs.getLong("minutos"));
+        return m;
     }
 
     public Map<String, Object> globalPorUsername(String username) {

@@ -5,6 +5,7 @@ import { BarrasHorizontais, GraficoBarras } from "@/app/components/graficos";
 import { Capa, card, EstadoVazio, formatarData, linkItem, TituloSecao } from "@/app/components/ui";
 import { avaliacoesDoUsuario, favoritosDoUsuario, type AvaliacaoDoUsuario, type ItemRef } from "@/lib/avaliacoes";
 import { estatisticasDoUsuario, posicoesNaComunidade } from "@/lib/estatisticas";
+import SecaoMaisOuvidosSpotify from "./mais-ouvidos-spotify";
 import { PERIODOS, ROTULO, ROTULO_PLURAL, TIPOS, type Periodo } from "@/lib/constantes";
 
 type Base = { idUsuario: number; username: string; nome: string; ehDono: boolean };
@@ -135,14 +136,7 @@ export async function VisaoGeral({ idUsuario, username, nome, ehDono }: Base) {
         </section>
       )}
 
-      {ehDono && (
-        <section className={`${card} p-3 sm:p-4`}>
-          <h2 className="font-semibold">Mais ouvidos no Spotify</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-white/50">
-            Seus artistas, álbuns e músicas mais escutados aparecem aqui quando a conexão com o Spotify estiver disponível. Essa integração ainda não foi implementada.
-          </p>
-        </section>
-      )}
+      <SecaoMaisOuvidosSpotify username={username} ehDono={ehDono} />
     </div>
   );
 }

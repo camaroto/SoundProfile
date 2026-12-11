@@ -29,6 +29,12 @@ public class EstatisticasMusicaisController {
         return estatisticas.globalPorUsername(username);
     }
 
+    @GetMapping("/publico/{username}/mais-ouvidos")
+    public Map<String, Object> maisOuvidosPublico(@PathVariable String username,
+            @RequestParam(name = "periodo", defaultValue = "tudo") String periodo) {
+        return estatisticas.maisOuvidosPorUsername(username, periodo);
+    }
+
     @GetMapping("/publico/{username}/{ano}/{mes}")
     public Map<String, Object> mesPublico(@PathVariable String username, @PathVariable int ano, @PathVariable int mes) {
         return estatisticas.mesPorUsername(username, ano, mes);
