@@ -62,15 +62,15 @@ export default async function MesArquivoMusicalPage({
         <h1 className="mt-2 text-4xl font-semibold capitalize">{titulo}</h1>
         <div className="mt-6 grid grid-cols-2 gap-3">
           <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
-            <p className="text-3xl font-semibold tabular-nums">{dados.totais.minutosExatos.toLocaleString("pt-BR")}</p>
-            <p className="mt-1 text-xs text-white/40">Minutos confirmados</p>
+            <p className="text-3xl font-semibold tabular-nums">{(dados.totais.minutosExatos + dados.totais.minutosEstimados).toLocaleString("pt-BR")}</p>
+            <p className="mt-1 text-xs text-white/40">Minutos ouvidos</p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
             <p className="text-3xl font-semibold tabular-nums">{dados.totais.reproducoes.toLocaleString("pt-BR")}</p>
             <p className="mt-1 text-xs text-white/40">Reproduções</p>
           </div>
         </div>
-        {dados.totais.minutosEstimados > 0 && <p className="mt-3 text-xs text-amber-200/70">{dados.totais.minutosEstimados} minutos estimados, separados dos confirmados.</p>}
+        {dados.totais.minutosEstimados > 0 && <p className="mt-3 text-xs text-amber-200/70">Inclui {dados.totais.minutosEstimados} minutos estimados.</p>}
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           {lista("Top 5 artistas", dados.topArtistas)}
           {lista("Top 5 músicas", dados.topMusicas, true)}

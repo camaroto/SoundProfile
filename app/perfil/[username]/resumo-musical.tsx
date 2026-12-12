@@ -14,6 +14,10 @@ type Resumo = {
 type ItemMensal = { nome: string; artista?: string; reproducoes: number };
 type MesAtual = { totais: { minutosExatos: number; minutosEstimados: number; reproducoes: number }; topArtistas: ItemMensal[]; topMusicas: ItemMensal[] };
 
+function totalMinutos(t: { minutosExatos: number; minutosEstimados: number }) {
+  return t.minutosExatos + t.minutosEstimados;
+}
+
 function minutos(valor: number) {
   const horas = Math.floor(valor / 60);
   const resto = valor % 60;
@@ -59,8 +63,8 @@ export default async function ResumoMusicalGlobal({ username, mostrarArquivo }: 
         <>
           <div className="mt-4 grid grid-cols-2 gap-3">
             <div className="rounded-xl bg-black/20 p-3">
-              <p className="text-2xl font-semibold tabular-nums">{minutos(dados.totais.minutosExatos)}</p>
-              <p className="mt-1 text-xs text-white/45">Minutos confirmados</p>
+              <p className="text-2xl font-semibold tabular-nums">{minutos(totalMinutos(dados.totais))}</p>
+              <p className="mt-1 text-xs text-white/45">Tempo ouvido</p>
             </div>
             <div className="rounded-xl bg-black/20 p-3">
               <p className="text-2xl font-semibold tabular-nums">{dados.totais.reproducoesRegistradas.toLocaleString("pt-BR")}</p>
@@ -69,7 +73,7 @@ export default async function ResumoMusicalGlobal({ username, mostrarArquivo }: 
           </div>
           {dados.totais.minutosEstimados > 0 && (
             <p className="mt-3 text-xs text-amber-200/70">
-              + {minutos(dados.totais.minutosEstimados)} estimados (exibidos separadamente)
+              Inclui {minutos(dados.totais.minutosEstimados)} de tempo estimado
             </p>
           )}
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -92,9 +96,9 @@ export default async function ResumoMusicalGlobal({ username, mostrarArquivo }: 
             <span className="text-xs text-violet-300/70">{new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "America/Campo_Grande" }).format(agora)}</span>
           </div>
           <p className="mt-2 text-sm text-white/50">
-            {mensal.totais.minutosExatos} minutos confirmados · {mensal.totais.reproducoes} reproduções registradas
+            {totalMinutos(mensal.totais)} minutos ouvidos · {mensal.totais.reproducoes} reproduções registradas
           </p>
-          {mensal.totais.minutosEstimados > 0 && <p className="mt-1 text-xs text-amber-200/70">+ {mensal.totais.minutosEstimados} minutos estimados</p>}
+          {mensal.totais.minutosEstimados > 0 && <p className="mt-1 text-xs text-amber-200/70">Inclui {mensal.totais.minutosEstimados} minutos estimados</p>}
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <div>
               <p className="text-xs text-white/40">Top 5 artistas</p>

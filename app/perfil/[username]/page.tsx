@@ -8,6 +8,8 @@ import { lerPeriodo } from "@/lib/constantes";
 import { contagens, relacaoCom } from "@/lib/seguidores";
 import PalcoPerfil from "@/app/components/moldura/palco-perfil";
 import ResumoMusicalGlobal from "./resumo-musical";
+import { Medalha, medalhaDaPosicao, TEMA_PODIO } from "@/app/components/medalha";
+import { posicoesNaComunidade } from "@/lib/estatisticas";
 import BalaoPerfil, { EnfeiteFoto } from "@/app/components/moldura/balao";
 import { AcoesSeguir, BotaoMensagem } from "@/app/components/social/acoes-seguir";
 import { formatarNota } from "@/app/components/disco-rating/formatar";
@@ -44,7 +46,23 @@ export default async function PerfilPage({ params, searchParams }: Props) {
   // UC02 2a: perfil inexistente.
   if (!perfil) notFound();
 
-  const [logado, totais, rede] = await Promise.all([obterUsuarioLogado(), totaisDoUsuario(perfil.idUsuario), contagens(perfil.idUsuario)]);
+  const [logado, totais, rede, posicoes] = await Promise.all([
+    obterUsuarioLogado(),
+    totaisDoUsuario(perfil.idUsuario),
+    contagens(perfil.idUsuario),
+    posicoesNaComunidade(perfil.idUsuario).catch(() => null),
+  ]);
+  // Medalhas de quem está no top 3 de alguma categoria da comunidade.
+  const destaques = posicoes
+    ? ([
+        { titulo: "Avaliador", dado: posicoes.avaliacoes },
+        { titulo: "Colecionador", dado: posicoes.albuns },
+        { titulo: "Curador", dado: posicoes.favoritos },
+      ] as const).flatMap(({ titulo, dado }) => {
+        const podio = dado.quantidade > 0 ? medalhaDaPosicao(dado.posicao) : null;
+        return podio ? [{ titulo, posicao: dado.posicao, podio }] : [];
+      })
+    : [];
   const aba = ABAS.find((a) => a.id === sp.aba)?.id ?? "visao";
   const periodo = lerPeriodo(sp.periodo);
   const ehDono = logado?.idUsuario === perfil.idUsuario;
@@ -158,6 +176,17 @@ export default async function PerfilPage({ params, searchParams }: Props) {
                   <span className="ml-2 text-violet-400">.</span>
                 </h1>
                 <p className="mt-2 text-sm text-white/45">@{perfil.username}</p>
+
+                {destaques.length > 0 && (
+                  <ul className="mt-3 flex flex-wrap gap-2" aria-label="Destaques na comunidade">
+                    {destaques.map((d) => (
+                      <li key={d.titulo} className={`inline-flex items-center gap-1.5 rounded-full border py-0.5 pl-1.5 pr-3 text-xs font-medium ${TEMA_PODIO[d.podio].chip}`}>
+                        <Medalha posicao={d.podio} tamanho={20} animada={false} />
+                        <span>Top {d.posicao} · {d.titulo}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
                 <p className="mt-2 flex gap-4 text-sm text-white/55">
                   <span><strong className="font-semibold tabular-nums text-white">{rede.seguidores}</strong> {rede.seguidores === 1 ? "seguidor" : "seguidores"}</span>

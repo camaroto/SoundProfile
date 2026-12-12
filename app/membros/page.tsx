@@ -3,6 +3,7 @@ import Link from "next/link";
 import { avaliacoesRecentes, listarMembros } from "@/lib/comunidade";
 import { rankingPerfisMaisBemAvaliados, rankingQuemMaisAvaliaPerfis } from "@/lib/avaliacoes-perfil";
 import { DiscoRating } from "@/app/components/disco-rating";
+import { Medalha, medalhaDaPosicao, TEMA_PODIO } from "@/app/components/medalha";
 import { Capa, card, Container, EstadoVazio, formatarData, linkItem, TituloSecao } from "@/app/components/ui";
 
 export const metadata: Metadata = {
@@ -38,18 +39,25 @@ export default async function MembrosPage({ searchParams }: Props) {
           <section className="mt-12">
             <TituloSecao titulo="Perfis mais avaliados" descricao="Membros que mais receberam avaliações pessoais da comunidade." />
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {melhoresPerfis.map((m, idx) => (
+              {melhoresPerfis.map((m, idx) => {
+                const podio = medalhaDaPosicao(idx + 1);
+                return (
                 <li key={m.idUsuario}>
-                  <Link href={"/perfil/" + m.username} className={card + " block p-4 text-center transition hover:-translate-y-1 hover:border-violet-400/25"}>
-                    <span className="mb-2 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-violet-500/15 px-2 text-xs font-semibold text-violet-200">#{idx + 1}</span>
-                    <Capa src={m.avatar} nome={m.nomeExibicao || m.username} alt="" className="mx-auto h-20 w-20 rounded-full" />
+                  <Link href={"/perfil/" + m.username} className={(podio ? `rounded-2xl border ${TEMA_PODIO[podio].cartao}` : `${card} hover:border-violet-400/25`) + " block p-4 text-center transition hover:-translate-y-1"}>
+                    {podio ? (
+                      <Medalha posicao={podio} tamanho={54} className="mx-auto mb-1" />
+                    ) : (
+                      <span className="mb-2 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-violet-500/15 px-2 text-xs font-semibold text-violet-200">#{idx + 1}</span>
+                    )}
+                    <Capa src={m.avatar} nome={m.nomeExibicao || m.username} alt="" className={`mx-auto h-20 w-20 rounded-full ${podio ? `${TEMA_PODIO[podio].anel} ring-offset-2 ring-offset-[#09090b]` : ""}`} />
                     <p className="mt-3 truncate font-medium">{m.nomeExibicao || m.username}</p>
                     <p className="truncate text-xs text-white/40">@{m.username}</p>
                     <div className="mt-2 flex justify-center"><DiscoRating nota={m.media} tamanho={13} /></div>
                     <p className="mt-1 text-xs text-white/35">{m.total} avaliação{m.total === 1 ? "" : "ões"} recebida{m.total === 1 ? "" : "s"}</p>
                   </Link>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </section>
         )}
@@ -58,11 +66,17 @@ export default async function MembrosPage({ searchParams }: Props) {
           <section className="mt-12">
             <TituloSecao titulo="Quem mais avalia perfis" descricao="Membros que mais participam avaliando outras pessoas." />
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {avaliadoresPerfis.map((m, idx) => (
+              {avaliadoresPerfis.map((m, idx) => {
+                const podio = medalhaDaPosicao(idx + 1);
+                return (
                 <li key={m.idUsuario}>
-                  <Link href={"/perfil/" + m.username} className={card + " flex items-center gap-3 p-4 transition hover:-translate-y-1 hover:border-violet-400/25"}>
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-500/15 text-xs font-semibold text-violet-200">#{idx + 1}</span>
-                    <Capa src={m.avatar} nome={m.nomeExibicao || m.username} alt="" className="h-12 w-12 shrink-0 rounded-full" />
+                  <Link href={"/perfil/" + m.username} className={(podio ? `rounded-2xl border ${TEMA_PODIO[podio].cartao}` : `${card} hover:border-violet-400/25`) + " flex items-center gap-3 p-4 transition hover:-translate-y-1"}>
+                    {podio ? (
+                      <Medalha posicao={podio} tamanho={34} className="shrink-0" />
+                    ) : (
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-500/15 text-xs font-semibold text-violet-200">#{idx + 1}</span>
+                    )}
+                    <Capa src={m.avatar} nome={m.nomeExibicao || m.username} alt="" className={`h-12 w-12 shrink-0 rounded-full ${podio ? `${TEMA_PODIO[podio].anel} ring-offset-2 ring-offset-[#09090b]` : ""}`} />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{m.nomeExibicao || m.username}</p>
                       <p className="truncate text-xs text-white/40">@{m.username}</p>
@@ -70,7 +84,8 @@ export default async function MembrosPage({ searchParams }: Props) {
                     </div>
                   </Link>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </section>
         )}
@@ -79,15 +94,19 @@ export default async function MembrosPage({ searchParams }: Props) {
           <section className="mt-12">
             <TituloSecao titulo="Mais músicas avaliadas" descricao="Membros que mais avaliaram artistas, álbuns e músicas." />
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {ativos.filter((m) => m.avaliacoes > 0).map((m) => (
+              {ativos.filter((m) => m.avaliacoes > 0).map((m, idx) => {
+                const podio = medalhaDaPosicao(idx + 1);
+                return (
                 <li key={m.idUsuario}>
-                  <Link href={`/perfil/${m.username}`} className={`${card} block p-4 text-center transition hover:-translate-y-1 hover:border-violet-400/25`}>
-                    <Capa src={m.avatar} nome={m.nomeExibicao || m.username} alt="" className="mx-auto h-20 w-20 rounded-full" />
+                  <Link href={`/perfil/${m.username}`} className={`relative ${podio ? `rounded-2xl border ${TEMA_PODIO[podio].cartao}` : `${card} hover:border-violet-400/25`} block p-4 text-center transition hover:-translate-y-1`}>
+                    {podio && <Medalha posicao={podio} tamanho={34} className="absolute right-2.5 top-2" />}
+                    <Capa src={m.avatar} nome={m.nomeExibicao || m.username} alt="" className={`mx-auto h-20 w-20 rounded-full ${podio ? `${TEMA_PODIO[podio].anel} ring-offset-2 ring-offset-[#09090b]` : ""}`} />
                     <p className="mt-3 truncate font-medium">{m.nomeExibicao || m.username}</p>
                     <p className="truncate text-xs text-white/40">{m.avaliacoes} avaliaç{m.avaliacoes === 1 ? "ão" : "ões"}</p>
                   </Link>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </section>
         )}

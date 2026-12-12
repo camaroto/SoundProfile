@@ -71,8 +71,8 @@ export default async function ArquivoMusicalPage() {
                   <p className="mt-1 text-xs text-white/40">{m.reproducoes.toLocaleString("pt-BR")} reproduções registradas</p>
                 </div>
                 <div className="text-right">
-                  <p className="font-semibold tabular-nums">{m.minutosExatos.toLocaleString("pt-BR")} min</p>
-                  {m.minutosEstimados > 0 && <p className="mt-1 text-xs text-amber-200/70">+ {m.minutosEstimados} estimados</p>}
+                  <p className="font-semibold tabular-nums">{(m.minutosExatos + m.minutosEstimados).toLocaleString("pt-BR")} min</p>
+                  {m.minutosEstimados > 0 && <p className="mt-1 text-xs text-amber-200/70">inclui {m.minutosEstimados} estimados</p>}
                 </div>
               </Link>
             ))}
