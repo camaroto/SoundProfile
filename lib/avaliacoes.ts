@@ -46,17 +46,25 @@ export async function minhaAvaliacao(idUsuario: number, tipo: TipoItem, idItem: 
   return l[0] ? { idAvaliacao: l[0].idavaliacao, nota: l[0].nota, comentario: l[0].comentario } : null;
 }
 
-// RN03: uma avaliação por usuário e por item; avaliar de novo edita a anterior.
+// RN03: cada pessoa avalia (nota + comentário) uma única vez por artista, álbum e música.
+// A avaliação não pode ser editada nem repetida; para refazer, é preciso removê-la antes.
+// Respostas às avaliações (RespostaAvaliacao) não têm limite.
 export async function salvarAvaliacao(idUsuario: number, tipo: TipoItem, idItem: number, nota: number, comentario: string) {
   const col = COLUNA[tipo];
   try {
-    await query(
+    const criada = await query(
       `INSERT INTO Avaliacao (idUsuario, ${col}, nota, comentario) VALUES ($1, $2, $3, $4)
-       ON CONFLICT (idUsuario, ${col}) WHERE ${col} IS NOT NULL
-       DO UPDATE SET nota = EXCLUDED.nota, comentario = EXCLUDED.comentario, atualizadaEm = now()`,
+       ON CONFLICT (idUsuario, ${col}) WHERE ${col} IS NOT NULL DO NOTHING
+       RETURNING idAvaliacao`,
       [idUsuario, idItem, nota, comentario],
     );
+    if (criada.length === 0) {
+      throw new AvaliacaoInvalidaError(
+        "Você já avaliou este item. Cada pessoa avalia e comenta uma vez só; você pode responder às avaliações de outras pessoas.",
+      );
+    }
   } catch (erro) {
+    if (erro instanceof AvaliacaoInvalidaError) throw erro;
     if ((erro as { code?: string }).code === "23503") {
       throw new AvaliacaoInvalidaError("Este item não existe mais.");
     }

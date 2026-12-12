@@ -173,6 +173,11 @@ public class BibliotecaRepository {
             .param("idUsuario", idUsuario)
             .param("idAlbum", idAlbum)
             .update();
+        // O progresso por música também sai, para o álbum voltar "do zero" se for adicionado de novo.
+        jdbc.sql("DELETE FROM bibliotecamusica WHERE idusuario = :idUsuario AND idalbum = :idAlbum")
+            .param("idUsuario", idUsuario)
+            .param("idAlbum", idAlbum)
+            .update();
         jdbc.sql("DELETE FROM favorito WHERE idusuario = :idUsuario AND idalbum = :idAlbum")
             .param("idUsuario", idUsuario)
             .param("idAlbum", idAlbum)

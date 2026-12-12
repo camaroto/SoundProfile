@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { DiscoRatingInput } from "@/app/components/disco-rating";
+import { DiscoRating, DiscoRatingInput } from "@/app/components/disco-rating";
 import { removerAvaliacaoAction, salvarAvaliacaoAction, type EstadoAvaliacao } from "@/app/avaliacoes/actions";
 import type { TipoItem } from "@/lib/constantes";
 
@@ -25,8 +25,8 @@ export default function PainelAvaliacao({
   nomeItem: string;
 }) {
   const [estado, formAction, pendente] = useActionState<EstadoAvaliacao, FormData>(salvarAvaliacaoAction, {});
-  const [nota, setNota] = useState(minha?.nota ?? 0);
-  const [texto, setTexto] = useState(minha?.comentario ?? "");
+  const [nota, setNota] = useState(0);
+  const [texto, setTexto] = useState("");
 
   if (!logado) {
     return (
@@ -41,9 +41,38 @@ export default function PainelAvaliacao({
     );
   }
 
+  // Cada pessoa avalia uma vez por item: depois de publicada, a avaliação fica só para leitura.
+  if (minha) {
+    return (
+      <div>
+        <h2 className="text-lg font-semibold">Sua avaliação</h2>
+        <div className="mt-4 rounded-xl border border-violet-400/25 bg-violet-500/[0.07] p-4">
+          <DiscoRating nota={minha.nota} tamanho={26} />
+          {minha.comentario ? (
+            <p className="mt-3 whitespace-pre-line text-sm leading-6 text-white/75">{minha.comentario}</p>
+          ) : (
+            <p className="mt-3 text-sm text-white/40">Sem comentário.</p>
+          )}
+        </div>
+        <p className="mt-3 text-xs leading-5 text-white/45">
+          Você já avaliou {nomeItem}. Cada pessoa avalia e comenta uma vez por artista, álbum e música, mas pode
+          responder às avaliações de outras pessoas quantas vezes quiser.
+        </p>
+        <form action={removerAvaliacaoAction} className="mt-2">
+          <input type="hidden" name="tipo" value={tipo} />
+          <input type="hidden" name="idItem" value={idItem} />
+          <input type="hidden" name="idAvaliacao" value={minha.idAvaliacao} />
+          <button type="submit" className="w-full rounded-lg px-4 py-2 text-sm text-white/45 transition hover:bg-red-500/10 hover:text-red-300">
+            Remover minha avaliação
+          </button>
+        </form>
+      </div>
+    );
+  }
+
   return (
     <div>
-      <h2 className="text-lg font-semibold">{minha ? "Sua avaliação" : "Avaliar"}</h2>
+      <h2 className="text-lg font-semibold">Avaliar</h2>
 
       <form action={formAction} className="mt-4 space-y-4">
         <input type="hidden" name="tipo" value={tipo} />
@@ -76,23 +105,12 @@ export default function PainelAvaliacao({
         )}
 
         <button type="submit" disabled={pendente || nota === 0} className={`${botaoPrimario} w-full`}>
-          {pendente ? "Salvando..." : minha ? "Salvar alterações" : "Publicar avaliação"}
+          {pendente ? "Salvando..." : "Publicar avaliação"}
         </button>
         <p role="status" aria-live="polite" className="text-center text-xs text-emerald-300">
           {estado.ok ? "Avaliação salva." : ""}
         </p>
       </form>
-
-      {minha && (
-        <form action={removerAvaliacaoAction} className="mt-2">
-          <input type="hidden" name="tipo" value={tipo} />
-          <input type="hidden" name="idItem" value={idItem} />
-          <input type="hidden" name="idAvaliacao" value={minha.idAvaliacao} />
-          <button type="submit" className="w-full rounded-lg px-4 py-2 text-sm text-white/45 transition hover:bg-red-500/10 hover:text-red-300">
-            Remover minha avaliação
-          </button>
-        </form>
-      )}
     </div>
   );
 }

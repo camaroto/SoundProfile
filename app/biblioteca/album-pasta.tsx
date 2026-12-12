@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { BotaoFavorito } from "@/app/components/avaliacoes";
 import BotaoCompartilhar from "@/app/components/social/botao-compartilhar";
 import SeletorStatusBiblioteca from "./seletor-status";
-import { listarMusicasBibliotecaAction, salvarMusicaBibliotecaAction, type MusicaDaBiblioteca } from "./actions";
+import { listarMusicasBibliotecaAction, removerAlbumBibliotecaAction, salvarMusicaBibliotecaAction, type MusicaDaBiblioteca } from "./actions";
 
 type StatusAlbum = "QUERO_OUVIR" | "OUVINDO" | "JA_OUVI";
 type Props = {
@@ -23,6 +23,24 @@ export default function AlbumPastaBiblioteca({ album }: Props) {
   const [carregando, setCarregando] = useState(false);
   const [salvando, setSalvando] = useState<number | null>(null);
   const [erro, setErro] = useState("");
+  const [confirmandoRemocao, setConfirmandoRemocao] = useState(false);
+  const [removendo, iniciarRemocao] = useTransition();
+  const [erroRemocao, setErroRemocao] = useState("");
+
+  function removerDaBiblioteca() {
+    setErroRemocao("");
+    iniciarRemocao(async () => {
+      try {
+        const dados = new FormData();
+        dados.set("idAlbum", String(album.idAlbum));
+        await removerAlbumBibliotecaAction(dados);
+        router.refresh();
+      } catch {
+        setErroRemocao("Não foi possível remover o álbum. Tente novamente.");
+        setConfirmandoRemocao(false);
+      }
+    });
+  }
 
   useEffect(() => {
     if (!aberto) return;
@@ -113,6 +131,22 @@ export default function AlbumPastaBiblioteca({ album }: Props) {
       <button type="button" onClick={() => void abrir()} aria-haspopup="dialog" className="mt-2 flex h-9 w-full shrink-0 items-center justify-between rounded-lg border border-white/10 px-3 text-xs font-semibold text-violet-200 transition hover:border-violet-400/40 hover:bg-violet-500/[0.08]">
         <span>Gerenciar músicas</span><span aria-hidden="true" className="text-base">↗</span>
       </button>
+
+      {confirmandoRemocao ? (
+        <div role="alertdialog" aria-label={`Remover ${album.titulo} da biblioteca`} className="mt-2 rounded-lg border border-red-400/25 bg-red-500/[0.07] p-3">
+          <p className="text-xs leading-5 text-red-100/90">Remover este álbum da biblioteca? Seu progresso nas músicas e o favorito também serão apagados.</p>
+          <div className="mt-2 flex gap-2">
+            <button type="button" onClick={() => setConfirmandoRemocao(false)} disabled={removendo} className="h-8 flex-1 rounded-lg border border-white/10 text-xs text-white/70 transition hover:bg-white/10 disabled:opacity-40">Cancelar</button>
+            <button type="button" onClick={removerDaBiblioteca} disabled={removendo} className="h-8 flex-1 rounded-lg bg-red-500/80 text-xs font-semibold text-white transition hover:bg-red-500 disabled:opacity-60">{removendo ? "Removendo..." : "Remover"}</button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" onClick={() => setConfirmandoRemocao(true)} className="mt-2 flex h-8 w-full shrink-0 items-center justify-center gap-1.5 rounded-lg text-xs text-white/40 transition hover:bg-red-500/10 hover:text-red-300">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5" /></svg>
+          Remover da biblioteca
+        </button>
+      )}
+      {erroRemocao && <p role="alert" className="mt-1 text-xs text-red-300">{erroRemocao}</p>}
 
       {aberto && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 p-3 backdrop-blur-md sm:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget) setAberto(false); }}>
