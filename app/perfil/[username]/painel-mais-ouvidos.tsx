@@ -12,9 +12,7 @@ const ABAS = [
 type Aba = (typeof ABAS)[number]["id"];
 
 function formatarTempo(minutos: number) {
-  const horas = Math.floor(minutos / 60);
-  const resto = minutos % 60;
-  return horas > 0 ? `${horas}h ${resto}min` : `${resto} min`;
+  return `${Math.round(minutos).toLocaleString("pt-BR")} min`;
 }
 
 function Linha({ posicao, item, redondo }: { posicao: number; item: ItemMaisOuvido; redondo: boolean }) {

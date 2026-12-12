@@ -19,9 +19,7 @@ function totalMinutos(t: { minutosExatos: number; minutosEstimados: number }) {
 }
 
 function minutos(valor: number) {
-  const horas = Math.floor(valor / 60);
-  const resto = valor % 60;
-  return horas > 0 ? `${horas}h ${resto}min` : `${resto} min`;
+  return `${Math.round(valor).toLocaleString("pt-BR")} min`;
 }
 
 export default async function ResumoMusicalGlobal({ username, mostrarArquivo }: { username: string; mostrarArquivo: boolean }) {
