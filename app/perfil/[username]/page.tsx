@@ -189,8 +189,12 @@ export default async function PerfilPage({ params, searchParams }: Props) {
                 )}
 
                 <p className="mt-2 flex gap-4 text-sm text-white/55">
-                  <span><strong className="font-semibold tabular-nums text-white">{rede.seguidores}</strong> {rede.seguidores === 1 ? "seguidor" : "seguidores"}</span>
-                  <span><strong className="font-semibold tabular-nums text-white">{rede.seguindo}</strong> seguindo</span>
+                  <Link href={`/perfil/${perfil.username}/rede?aba=seguidores`} className="rounded-md underline-offset-4 transition hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300">
+                    <strong className="font-semibold tabular-nums text-white">{rede.seguidores}</strong> {rede.seguidores === 1 ? "seguidor" : "seguidores"}
+                  </Link>
+                  <Link href={`/perfil/${perfil.username}/rede?aba=seguindo`} className="rounded-md underline-offset-4 transition hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300">
+                    <strong className="font-semibold tabular-nums text-white">{rede.seguindo}</strong> seguindo
+                  </Link>
                 </p>
 
                 {perfil.biografia ? (

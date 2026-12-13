@@ -106,6 +106,32 @@ export async function listarSeguidores(eu: number, q?: string): Promise<Pessoa[]
   return l.map(paraPessoa);
 }
 
+// Seguidores ou seguidos de QUALQUER perfil (a lista é pública, como os contadores). As marcas
+// "seguindo" e "meSegue" são sempre em relação a quem está olhando (`quemVe`; nulo se não há login).
+export async function listarRede(
+  alvo: number,
+  tipo: "seguidores" | "seguindo",
+  quemVe: number | null,
+  q?: string,
+  limite = 200,
+): Promise<Pessoa[]> {
+  const busca = q?.trim() ? padraoBusca(q.trim().slice(0, 60)) : null;
+  // Os nomes de coluna vêm deste par fixo, nunca da entrada do usuário.
+  const [colunaAlvo, colunaOutro] = tipo === "seguidores" ? ["idSeguido", "idSeguidor"] : ["idSeguidor", "idSeguido"];
+  const l = await query<Linha>(
+    `SELECT u.idUsuario, u.username, p.nomeExibicao, p.avatar, s.criadoEm AS desde,
+            EXISTS (SELECT 1 FROM Seguidor r WHERE r.idSeguidor = $2::int AND r.idSeguido = u.idUsuario) AS seguindo,
+            EXISTS (SELECT 1 FROM Seguidor r WHERE r.idSeguidor = u.idUsuario AND r.idSeguido = $2::int) AS meSegue
+       FROM Seguidor s
+       JOIN Usuario u ON u.idUsuario = s.${colunaOutro} AND u.status = 'ativa'
+       LEFT JOIN Perfil p ON p.idUsuario = u.idUsuario
+      WHERE s.${colunaAlvo} = $1 AND ($3::text IS NULL OR u.username ILIKE $3 OR p.nomeExibicao ILIKE $3)
+      ORDER BY s.criadoEm DESC, u.idUsuario LIMIT $4`,
+    [alvo, quemVe, busca, limite],
+  );
+  return l.map(paraPessoa);
+}
+
 // Pesquisa por nome de exibição ou nome de usuário.
 export async function buscarUsuarios(eu: number, q: string): Promise<Pessoa[]> {
   const termo = q.trim().slice(0, 60);
