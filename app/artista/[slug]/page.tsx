@@ -7,7 +7,8 @@ import { carregarDadosItem } from "@/lib/pagina-item";
 import { obterUsuarioLogado } from "@/lib/sessao";
 import { listarSeguidores } from "@/lib/seguidores";
 import CompartilharItem from "@/app/components/social/compartilhar-item";
-import { ColunaAvaliacao, SecaoAvaliacoes } from "@/app/components/avaliacoes";
+import { BotaoFavorito, ColunaAvaliacao, SecaoAvaliacoes } from "@/app/components/avaliacoes";
+import { botaoPrimarioHero } from "@/app/components/botoes-acao";
 import { card, CartaoAlbum, ChipsGenero, Container, EstadoVazio, HeroItem, LinhaMusica, MediaDestaque, TituloSecao } from "@/app/components/ui";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -38,10 +39,17 @@ export default async function ArtistaPage({ params }: Props) {
         {artista.biografia && <p className="mt-4 max-w-2xl whitespace-pre-line text-sm leading-6 text-white/60">{artista.biografia}</p>}
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
           <MediaDestaque media={dados.stats.media} total={dados.stats.total} />
-          <a href="#sua-avaliacao" className="rounded-lg bg-violet-600 px-4 py-3 text-sm font-semibold transition hover:bg-violet-500">
-            {dados.minha ? "Ver sua avaliação" : "Avaliar este artista"}
-          </a>
-          {usuario && <CompartilharItem tipo="artista" slug={artista.slug} titulo={artista.nome} seguidores={seguidores} />}
+          <div className="flex flex-wrap items-center gap-3">
+            <a href="#sua-avaliacao" className={botaoPrimarioHero}>
+              {dados.minha ? "Ver sua avaliação" : "Avaliar este artista"}
+            </a>
+            {usuario && (
+              <>
+                <BotaoFavorito tipo="artista" idItem={artista.idArtista} favorito={dados.favorito} />
+                <CompartilharItem tipo="artista" slug={artista.slug} titulo={artista.nome} seguidores={seguidores} />
+              </>
+            )}
+          </div>
         </div>
       </HeroItem>
 
@@ -84,7 +92,7 @@ export default async function ArtistaPage({ params }: Props) {
           </section>
         </div>
 
-        <ColunaAvaliacao tipo="artista" idItem={artista.idArtista} nomeItem="este artista" stats={dados.stats} minha={dados.minha} favorito={dados.favorito} usuarioId={usuario?.idUsuario ?? null} />
+        <ColunaAvaliacao tipo="artista" idItem={artista.idArtista} nomeItem="este artista" stats={dados.stats} minha={dados.minha} favorito={dados.favorito} usuarioId={usuario?.idUsuario ?? null} mostrarFavorito={false} />
       </Container>
     </main>
   );

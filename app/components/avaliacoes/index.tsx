@@ -7,8 +7,16 @@ import FormRespostaAvaliacao from "./form-resposta";
 import type { AvaliacaoPublica, EstatisticasItem } from "@/lib/avaliacoes";
 import type { TipoItem } from "@/lib/constantes";
 import PainelAvaliacao from "./painel";
+import { baseBotaoIcone, IconeEstrela, type TamanhoBotao, type VarianteBotao } from "@/app/components/botoes-acao";
 
-export function BotaoFavorito({ tipo, idItem, favorito }: { tipo: TipoItem; idItem: number; favorito: boolean }) {
+export function BotaoFavorito({
+  tipo, idItem, favorito, tamanho = "md", variante = "normal",
+}: { tipo: TipoItem; idItem: number; favorito: boolean; tamanho?: TamanhoBotao; variante?: VarianteBotao }) {
+  const cores = favorito
+    ? "border-amber-300/45 bg-amber-300/15 text-amber-300 shadow-[0_0_20px_rgba(252,211,77,.2)] hover:bg-amber-300/25"
+    : variante === "capa"
+      ? "border-white/20 bg-black/55 text-white/85 backdrop-blur-md hover:border-amber-300/60 hover:bg-amber-400/20 hover:text-amber-200"
+      : "border-white/12 bg-white/[.05] text-white/75 hover:border-amber-300/45 hover:bg-amber-300/10 hover:text-amber-200";
   return (
     <form action={favoritarAction}>
       <input type="hidden" name="tipo" value={tipo} />
@@ -18,13 +26,9 @@ export function BotaoFavorito({ tipo, idItem, favorito }: { tipo: TipoItem; idIt
         aria-label={favorito ? "Remover dos favoritos" : "Adicionar aos favoritos"}
         aria-pressed={favorito}
         title={favorito ? "Remover dos favoritos" : "Adicionar aos favoritos"}
-        className={`group relative inline-flex h-10 w-10 items-center justify-center rounded-full border transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 active:scale-90 ${
-          favorito
-            ? "border-amber-300/35 bg-amber-300/12 text-amber-300 shadow-[0_0_18px_rgba(252,211,77,.12)]"
-            : "border-white/10 bg-white/[.04] text-white/45 hover:border-amber-300/35 hover:bg-amber-300/[.08] hover:text-amber-200"
-        }`}
+        className={`group ${baseBotaoIcone(tamanho)} focus-visible:ring-amber-300 ${cores}`}
       >
-        <span aria-hidden="true" className={`text-xl transition-transform duration-200 group-hover:scale-110 ${favorito ? "drop-shadow-[0_0_7px_rgba(252,211,77,.55)]" : ""}`}>{favorito ? "★" : "☆"}</span>
+        <IconeEstrela preenchida={favorito} className={`${tamanho === "sm" ? "h-4 w-4" : "h-5 w-5"} transition-transform duration-200 group-hover:scale-110 ${favorito ? "drop-shadow-[0_0_6px_rgba(252,211,77,.6)]" : ""}`} />
       </button>
     </form>
   );

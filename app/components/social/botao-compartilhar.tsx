@@ -2,13 +2,16 @@
 
 import { useId, useState } from "react";
 import Link from "next/link";
+import { classeBotaoIcone, IconeCompartilhar, type TamanhoBotao, type VarianteBotao } from "@/app/components/botoes-acao";
 import { compartilharConteudoAction, compartilharMusicaSpotifyAction, listarDestinatariosCompartilhamentoAction } from "@/app/social/actions";
 
 type Destinatario = { idUsuario: number; username: string; nome: string; avatar: string | null };
 
 export default function BotaoCompartilhar({
-  tipo, idItem, spotifyId, capa, titulo, artista,
+  tipo, idItem, spotifyId, capa, titulo, artista, tamanho = "md", variante = "normal",
 }: {
+  tamanho?: TamanhoBotao;
+  variante?: VarianteBotao;
   tipo: "musica" | "album" | "artista";
   idItem?: number;
   spotifyId?: string;
@@ -61,8 +64,8 @@ export default function BotaoCompartilhar({
 
   return (
     <>
-      <button type="button" onClick={() => void abrir()} aria-label={`Compartilhar ${titulo}`} title="Compartilhar no Direct" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-black/60 text-lg text-white/70 shadow-sm transition duration-200 hover:scale-105 hover:border-violet-400/50 hover:bg-violet-600 hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-5 w-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg>
+      <button type="button" onClick={() => void abrir()} aria-label={`Compartilhar ${titulo}`} title="Compartilhar no Direct" className={classeBotaoIcone(tamanho, variante)}>
+        <IconeCompartilhar className={tamanho === "sm" ? "h-4 w-4" : "h-5 w-5"} />
       </button>
       {aberto && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onMouseDown={(e) => { if (e.target === e.currentTarget) setAberto(false); }}>

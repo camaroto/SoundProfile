@@ -33,3 +33,21 @@ input[type="search"]::-webkit-search-cancel-button {
   display: none;
   -webkit-appearance: none;
 }
+/* O Tailwind 4 deixa botões com o cursor padrão. Tudo que faz uma ação mostra a mãozinha;
+   o que está desabilitado mostra que não dá para clicar. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input:is([type="checkbox"], [type="radio"], [type="file"], [type="submit"], [type="button"], [type="range"]):not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}

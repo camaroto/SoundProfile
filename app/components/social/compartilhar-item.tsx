@@ -1,6 +1,7 @@
 import Avatar from "@/app/components/social/avatar";
 import type { Pessoa } from "@/lib/seguidores";
 import { compartilharItemAction } from "@/app/social/compartilhar-actions";
+import { classeBotaoIcone, IconeCompartilhar } from "@/app/components/botoes-acao";
 
 export type TipoCompartilhavel = "album" | "artista" | "musica";
 
@@ -25,14 +26,9 @@ export default function CompartilharItem({ tipo, slug, titulo, subtitulo, seguid
       <summary
         aria-label={`Compartilhar ${rotulo} ${titulo} com seguidores`}
         title={`Compartilhar ${rotulo}`}
-        className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full border border-white/15 bg-white/[0.05] text-white/75 transition hover:border-violet-400/50 hover:bg-violet-500/15 hover:text-violet-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 [&::-webkit-details-marker]:hidden"
+        className={`list-none ${classeBotaoIcone("md")} [&::-webkit-details-marker]:hidden`}
       >
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <circle cx="18" cy="5" r="3" />
-          <circle cx="6" cy="12" r="3" />
-          <circle cx="18" cy="19" r="3" />
-          <path d="m8.7 10.6 6.6-4.2M8.7 13.4l6.6 4.2" />
-        </svg>
+        <IconeCompartilhar />
       </summary>
       <div className="absolute left-0 top-full z-40 mt-3 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-[#15121e] p-3 shadow-2xl shadow-black/60 sm:left-auto sm:right-0">
         <div className="border-b border-white/10 px-2 pb-3">

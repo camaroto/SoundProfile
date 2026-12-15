@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { IconeCarregando, IconeMais } from "@/app/components/botoes-acao";
 import {
   buscarConteudosCompartilhamentoAction, enviarConteudoConversaAction,
   enviarMusicaSpotifyConversaAction, listarMusicasRecentesChatAction,
@@ -95,7 +96,7 @@ export default function SeletorConteudoChat({ idConversa, onEnviado }: { idConve
       <div key={item.key} className="flex items-center gap-3 rounded-2xl px-2 py-2 transition hover:bg-white/[.045]">
         {item.capa ? <img src={item.capa} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" /> : <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-lg text-violet-200">♫</div>}
         <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-white">{item.titulo}</p><p className="truncate text-xs text-white/40">{item.subtitulo}</p></div>
-        <button type="button" disabled={enviando !== null} onClick={item.enviar} aria-label={`Adicionar ${item.titulo} à conversa`} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-violet-400/25 bg-violet-500/10 text-lg text-violet-200 transition hover:bg-violet-500/25 disabled:opacity-40">{enviando === item.chave ? "…" : "+"}</button>
+        <button type="button" disabled={enviando !== null} onClick={item.enviar} aria-label={`Adicionar ${item.titulo} à conversa`} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-violet-400/25 bg-violet-500/10 text-lg text-violet-200 transition hover:bg-violet-500/25 disabled:opacity-40">{enviando === item.chave ? <IconeCarregando /> : <IconeMais className="h-4 w-4" />}</button>
       </div>
     );
   }
@@ -110,7 +111,7 @@ export default function SeletorConteudoChat({ idConversa, onEnviado }: { idConve
   return (
     <>
       <button type="button" onClick={() => void abrir()} aria-label="Adicionar música ou álbum" title="Adicionar música ou álbum" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[.04] text-white/75 transition hover:border-violet-400/40 hover:bg-violet-500/15 hover:text-violet-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
-        <span aria-hidden="true" className="text-2xl font-light leading-none">+</span>
+        <IconeMais className="h-5 w-5" />
       </button>
       {aberto && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/75 p-3 backdrop-blur-md sm:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget) setAberto(false); }}>

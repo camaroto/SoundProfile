@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { BotaoFavorito } from "@/app/components/avaliacoes";
 import BotaoCompartilhar from "@/app/components/social/botao-compartilhar";
+import { IconeLista, IconeLixeira } from "@/app/components/botoes-acao";
 import SeletorStatusBiblioteca from "./seletor-status";
 import { listarMusicasBibliotecaAction, removerAlbumBibliotecaAction, salvarMusicaBibliotecaAction, type MusicaDaBiblioteca } from "./actions";
 
@@ -108,43 +109,43 @@ export default function AlbumPastaBiblioteca({ album }: Props) {
 
   return (
     <li className="group flex h-full min-w-0 flex-col rounded-2xl border border-white/[0.08] bg-white/[0.025] p-3 transition hover:border-violet-400/30 hover:bg-white/[0.045]">
-      <Link href={`/album/${album.slug}`} className="block">
-        <div className="aspect-square overflow-hidden rounded-xl bg-gradient-to-br from-violet-950 to-neutral-900">
+      <div className="relative">
+        <Link href={`/album/${album.slug}`} aria-label={`Abrir ${album.titulo}`} className="block aspect-square overflow-hidden rounded-xl bg-gradient-to-br from-violet-950 to-neutral-900">
           {album.capa ? <img src={album.capa} alt={`Capa de ${album.titulo}`} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center text-4xl text-violet-300/60">♫</div>}
+        </Link>
+        <div className="absolute right-2 top-2 flex items-center gap-1.5">
+          <BotaoCompartilhar tipo="album" idItem={album.idAlbum} titulo={album.titulo} artista={album.artista} tamanho="sm" variante="capa" />
+          <BotaoFavorito tipo="album" idItem={album.idAlbum} favorito={album.favorito} tamanho="sm" variante="capa" />
         </div>
-        <p className="mt-3 line-clamp-2 min-h-10 text-sm font-semibold leading-5 group-hover:text-violet-300">{album.titulo}</p>
+      </div>
+
+      <Link href={`/album/${album.slug}`} className="mt-3 block">
+        <p className="line-clamp-2 min-h-10 text-sm font-semibold leading-5 group-hover:text-violet-300">{album.titulo}</p>
         <p className="mt-1 min-h-4 truncate text-xs text-white/45">{album.artista}{album.ano ? ` · ${album.ano}` : ""}</p>
       </Link>
 
-      <div className="mt-3 flex h-9 items-center justify-between gap-2">
-        <BotaoCompartilhar tipo="album" idItem={album.idAlbum} titulo={album.titulo} artista={album.artista} />
-        <span className="inline-flex h-7 max-w-[45%] items-center truncate rounded-full bg-violet-500/10 px-2.5 text-[10px] text-violet-300">
-          {album.status === "QUERO_OUVIR" ? "Quero ouvir" : album.status === "OUVINDO" ? "Ouvindo" : "Já ouvi"}
-        </span>
-        <BotaoFavorito tipo="album" idItem={album.idAlbum} favorito={album.favorito} />
-      </div>
-
       <div className="mt-3">
-        <SeletorStatusBiblioteca key={`${album.idAlbum}-${album.status}`} idAlbum={album.idAlbum} statusInicial={album.status} titulo={album.titulo} />
+        <SeletorStatusBiblioteca key={`${album.idAlbum}-${album.status}`} idAlbum={album.idAlbum} statusInicial={album.status} titulo={album.titulo} tamanho="sm" />
       </div>
-
-      <button type="button" onClick={() => void abrir()} aria-haspopup="dialog" className="mt-2 flex h-9 w-full shrink-0 items-center justify-between rounded-lg border border-white/10 px-3 text-xs font-semibold text-violet-200 transition hover:border-violet-400/40 hover:bg-violet-500/[0.08]">
-        <span>Gerenciar músicas</span><span aria-hidden="true" className="text-base">↗</span>
-      </button>
 
       {confirmandoRemocao ? (
-        <div role="alertdialog" aria-label={`Remover ${album.titulo} da biblioteca`} className="mt-2 rounded-lg border border-red-400/25 bg-red-500/[0.07] p-3">
+        <div role="alertdialog" aria-label={`Remover ${album.titulo} da biblioteca`} className="mt-2 rounded-xl border border-red-400/25 bg-red-500/[0.07] p-3">
           <p className="text-xs leading-5 text-red-100/90">Remover este álbum da biblioteca? Seu progresso nas músicas e o favorito também serão apagados.</p>
           <div className="mt-2 flex gap-2">
-            <button type="button" onClick={() => setConfirmandoRemocao(false)} disabled={removendo} className="h-8 flex-1 rounded-lg border border-white/10 text-xs text-white/70 transition hover:bg-white/10 disabled:opacity-40">Cancelar</button>
-            <button type="button" onClick={removerDaBiblioteca} disabled={removendo} className="h-8 flex-1 rounded-lg bg-red-500/80 text-xs font-semibold text-white transition hover:bg-red-500 disabled:opacity-60">{removendo ? "Removendo..." : "Remover"}</button>
+            <button type="button" onClick={() => setConfirmandoRemocao(false)} disabled={removendo} className="h-8 flex-1 rounded-full border border-white/10 text-xs text-white/70 transition hover:bg-white/10 disabled:opacity-40">Cancelar</button>
+            <button type="button" onClick={removerDaBiblioteca} disabled={removendo} className="h-8 flex-1 rounded-full bg-red-500/80 text-xs font-semibold text-white transition hover:bg-red-500 disabled:opacity-60">{removendo ? "Removendo..." : "Remover"}</button>
           </div>
         </div>
       ) : (
-        <button type="button" onClick={() => setConfirmandoRemocao(true)} className="mt-2 flex h-8 w-full shrink-0 items-center justify-center gap-1.5 rounded-lg text-xs text-white/40 transition hover:bg-red-500/10 hover:text-red-300">
-          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5" /></svg>
-          Remover da biblioteca
-        </button>
+        <div className="mt-2 flex items-center gap-2">
+          <button type="button" onClick={() => void abrir()} aria-haspopup="dialog" aria-label={`Gerenciar músicas de ${album.titulo}`} title="Gerenciar músicas" className="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-2 rounded-full border border-violet-400/25 bg-violet-500/10 px-3 text-xs font-semibold text-violet-100 transition hover:border-violet-300/50 hover:bg-violet-500/20 active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
+            <IconeLista />
+            <span className="truncate">Músicas</span>
+          </button>
+          <button type="button" onClick={() => setConfirmandoRemocao(true)} aria-label={`Remover ${album.titulo} da biblioteca`} title="Remover da biblioteca" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 text-white/45 transition hover:border-red-400/40 hover:bg-red-500/10 hover:text-red-300 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400">
+            <IconeLixeira />
+          </button>
+        </div>
       )}
       {erroRemocao && <p role="alert" className="mt-1 text-xs text-red-300">{erroRemocao}</p>}
 

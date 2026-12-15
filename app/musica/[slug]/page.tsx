@@ -6,9 +6,10 @@ import { carregarDadosItem } from "@/lib/pagina-item";
 import { obterUsuarioLogado } from "@/lib/sessao";
 import { listarSeguidores } from "@/lib/seguidores";
 import CompartilharItem from "@/app/components/social/compartilhar-item";
-import { ColunaAvaliacao, SecaoAvaliacoes } from "@/app/components/avaliacoes";
+import { BotaoFavorito, ColunaAvaliacao, SecaoAvaliacoes } from "@/app/components/avaliacoes";
+import { botaoPrimarioHero } from "@/app/components/botoes-acao";
 import BotaoPreview from "@/app/components/preview/botao-preview";
-import { botaoPrimario, ChipsGenero, Container, HeroItem, MediaDestaque, TituloSecao } from "@/app/components/ui";
+import { ChipsGenero, Container, HeroItem, MediaDestaque, TituloSecao } from "@/app/components/ui";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -42,10 +43,17 @@ export default async function MusicaPage({ params }: Props) {
         <div className="mt-3"><ChipsGenero generos={musica.generos} /></div>
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
           <MediaDestaque media={dados.stats.media} total={dados.stats.total} />
-          <a href="#sua-avaliacao" className={`${botaoPrimario} px-5 py-2.5`}>
-            {dados.minha ? "Ver sua avaliação" : "Avaliar esta música"}
-          </a>
-          {usuario && <CompartilharItem tipo="musica" slug={musica.slug} titulo={musica.titulo} subtitulo={musica.artista} seguidores={seguidores} />}
+          <div className="flex flex-wrap items-center gap-3">
+            <a href="#sua-avaliacao" className={botaoPrimarioHero}>
+              {dados.minha ? "Ver sua avaliação" : "Avaliar esta música"}
+            </a>
+            {usuario && (
+              <>
+                <BotaoFavorito tipo="musica" idItem={musica.idMusica} favorito={dados.favorito} />
+                <CompartilharItem tipo="musica" slug={musica.slug} titulo={musica.titulo} subtitulo={musica.artista} seguidores={seguidores} />
+              </>
+            )}
+          </div>
           <span className="flex items-center gap-3 text-sm text-white/55">
             <BotaoPreview titulo={musica.titulo} artista={musica.artista} />
             Prévia de 30 segundos
@@ -59,7 +67,7 @@ export default async function MusicaPage({ params }: Props) {
           <SecaoAvaliacoes tipo="musica" idItem={musica.idMusica} avaliacoes={dados.avaliacoes} usuarioId={usuario?.idUsuario ?? null} ehAdmin={usuario?.role === "admin"} />
         </section>
 
-        <ColunaAvaliacao tipo="musica" idItem={musica.idMusica} nomeItem="esta música" stats={dados.stats} minha={dados.minha} favorito={dados.favorito} usuarioId={usuario?.idUsuario ?? null} />
+        <ColunaAvaliacao tipo="musica" idItem={musica.idMusica} nomeItem="esta música" stats={dados.stats} minha={dados.minha} favorito={dados.favorito} usuarioId={usuario?.idUsuario ?? null} mostrarFavorito={false} />
       </Container>
     </main>
   );
