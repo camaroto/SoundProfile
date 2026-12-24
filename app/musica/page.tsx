@@ -30,7 +30,7 @@ export default async function MusicasPage({ searchParams }: Props) {
   const semConteudo = totais.artistas + totais.albuns + totais.musicas === 0;
 
   return (
-    <main className="min-h-screen bg-[#09090b] text-white">
+    <main className="min-h-dvh bg-[#09090b] text-white">
       <Container className="py-10">
         <CabecalhoMusicas ativa={tipo === "musica" ? "musica" : "geral"} />
 

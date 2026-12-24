@@ -18,7 +18,7 @@ export default function FormRespostaAvaliacao({
 
   return (
     <div>
-      <button type="button" aria-expanded={aberto} onClick={() => setAberto(!aberto)} className="text-xs font-medium text-violet-300 transition hover:text-violet-200">
+      <button type="button" aria-expanded={aberto} onClick={() => setAberto(!aberto)} className="text-xs font-medium text-violet-300 transition hover:text-violet-200 pointer-coarse:-my-2.5 pointer-coarse:py-2.5">
         {aberto ? "Cancelar resposta" : "Responder"}
       </button>
       {aberto && (

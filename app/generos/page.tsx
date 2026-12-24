@@ -12,7 +12,7 @@ export default async function GenerosPage() {
   const generos = await listarGeneros();
 
   return (
-    <main className="min-h-screen bg-[#09090b] text-white">
+    <main className="min-h-dvh bg-[#09090b] text-white">
       <Container className="py-10">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Gêneros</h1>
         <p className="mt-2 max-w-xl text-sm leading-6 text-white/50">Escolha um gênero para ver os artistas e álbuns dele.</p>

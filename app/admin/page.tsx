@@ -18,7 +18,7 @@ export default async function AdminPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-[#09090b] text-white">
+    <main className="min-h-dvh bg-[#09090b] text-white">
       <Container className="py-10">
         <h1 className="text-3xl font-semibold tracking-tight">Administração</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-white/50">

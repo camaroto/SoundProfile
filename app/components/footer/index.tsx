@@ -83,7 +83,7 @@ export default function Footer() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-sm text-neutral-400 transition-colors hover:text-violet-300"
+                      className="inline-block text-sm text-neutral-400 transition-colors hover:text-violet-300 pointer-coarse:py-1.5"
                     >
                       {link.label}
                     </Link>
@@ -102,7 +102,7 @@ export default function Footer() {
 
           <Link
             href="/"
-            className="transition hover:text-violet-400"
+            className="inline-block transition hover:text-violet-400 pointer-coarse:py-2"
           >
             Feito para quem vive música.
           </Link>

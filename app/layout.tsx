@@ -4,6 +4,7 @@ import Header from "@/app/components/header";
 import Footer from "@/app/components/footer";
 import OcultarNaConversa from "@/app/components/footer/ocultar-na-conversa";
 import SincronizadorMusical from "@/app/components/sincronizador-musical";
+import NavegacaoMobile from "@/app/components/navegacao-mobile";
 import ConviteInstalarApp from "@/app/components/pwa/convite-instalar";
 import RegistrarServiceWorker from "@/app/components/pwa/registrar-service-worker";
 import { obterUsuarioLogado } from "@/lib/sessao";
@@ -53,6 +54,7 @@ export default async function RootLayout({
         <OcultarNaConversa>
           <Footer />
         </OcultarNaConversa>
+        <NavegacaoMobile usuario={usuario ? { username: usuario.username } : null} />
         <ConviteInstalarApp />
         <RegistrarServiceWorker />
       </body>

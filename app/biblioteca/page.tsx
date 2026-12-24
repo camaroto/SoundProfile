@@ -46,7 +46,7 @@ export default async function BibliotecaPage({ searchParams }: { searchParams: P
   const statusInicial = filtro === "OUVINDO" || filtro === "JA_OUVI" ? filtro : "QUERO_OUVIR";
 
   return (
-    <main className="min-h-screen bg-[#09090b] px-4 py-10 text-white sm:px-6 lg:px-10">
+    <main className="min-h-dvh bg-[#09090b] px-4 py-10 text-white sm:px-6 lg:px-10">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>

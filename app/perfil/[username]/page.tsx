@@ -71,7 +71,7 @@ export default async function PerfilPage({ params, searchParams }: Props) {
   const membroDesde = formatarDataCompleta(perfil.dataCadastro);
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#08070d] text-white selection:bg-violet-500/40">
+    <main className="relative min-h-dvh overflow-hidden bg-[#08070d] text-white selection:bg-violet-500/40">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -top-48 left-[15%] h-[500px] w-[500px] rounded-full bg-violet-700/15 blur-[140px]" />
         <div className="absolute right-[-180px] top-[650px] h-[450px] w-[450px] rounded-full bg-purple-600/10 blur-[150px]" />

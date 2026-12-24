@@ -29,7 +29,7 @@ export default async function MusicaPage({ params }: Props) {
   ]);
 
   return (
-    <main className="min-h-screen bg-[#09090b] text-white selection:bg-violet-500/40">
+    <main className="min-h-dvh bg-[#09090b] text-white selection:bg-violet-500/40">
       <HeroItem imagem={musica.capa} nome={musica.titulo} titulo={musica.titulo}>
         <p className="mt-2 text-lg text-white/70">
           <Link href={`/artista/${musica.artistaSlug}`} className="font-medium text-white hover:text-violet-300">{musica.artista}</Link>

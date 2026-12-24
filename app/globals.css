@@ -10,6 +10,52 @@ body {
   height: 100%;
 }
 
+/* ---- Base para celular e app instalado ---- */
+html {
+  /* Impede o navegador do celular de aumentar o texto sozinho ao girar a tela. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Ao pular para uma âncora (#sua-avaliacao), o cabeçalho fixo não cobre o título. */
+  scroll-padding-top: 5rem;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Sem o atraso de toque duplo e sem o zoom por duplo toque em controles. */
+a, button, summary, select, label, [role="button"] {
+  touch-action: manipulation;
+}
+
+/* Rede de segurança: se algum elemento passar da largura do celular, a página não ganha rolagem lateral.
+   "clip" (diferente de "hidden") não quebra elementos sticky. Só abaixo de 1024 px: o desktop não muda. */
+@media (max-width: 1023.98px) {
+  html, body {
+    overflow-x: clip;
+  }
+}
+
+/* Em telas de toque, campos com menos de 16 px fazem o iPhone dar zoom ao focar. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* App instalado: sem "elástico" ao rolar além do fim e sem seleção acidental de texto nos botões. */
+@media (display-mode: standalone) {
+  body {
+    overscroll-behavior-y: none;
+  }
+  button, [role="button"], summary {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
 /* Balão de fala pixel art animado: spritesheet de 48 quadros (46x34 px), 100 ms por quadro. */
 .balao-sticker {
   --w: 92px;

@@ -43,7 +43,7 @@ export default async function BibliotecaPublicaPage({ params }: Props) {
   };
 
   return (
-    <main className="min-h-screen bg-[#09090b] px-4 py-10 text-white sm:px-6 lg:px-10">
+    <main className="min-h-dvh bg-[#09090b] px-4 py-10 text-white sm:px-6 lg:px-10">
       <div className="mx-auto max-w-7xl">
         <Link href={`/perfil/${perfil[0].username}`} className="text-sm text-violet-300 transition hover:text-violet-200">
           ← Voltar ao perfil

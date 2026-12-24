@@ -55,7 +55,7 @@ export default async function MesArquivoMusicalPage({
   );
 
   return (
-    <main className="min-h-screen bg-[#08070d] px-4 py-10 text-white sm:px-6">
+    <main className="min-h-dvh bg-[#08070d] px-4 py-10 text-white sm:px-6">
       <div className="mx-auto max-w-4xl">
         <Link href="/perfil/arquivo-musical" className="text-sm text-violet-300 hover:text-violet-200">← Arquivo Musical</Link>
         <p className="mt-8 text-xs font-medium uppercase tracking-[0.18em] text-violet-300/70">Seu mês em música</p>

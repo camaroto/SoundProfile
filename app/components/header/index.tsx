@@ -4,9 +4,10 @@
 import Image from "next/image";
 import { useState, FormEvent, MouseEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { sair } from "@/app/login/actions";
 import IndicadorSocial from "@/app/components/social/indicador";
+import { instalarApp, useInstalacao } from "@/app/components/pwa/instalacao";
 
 const NAV_LINKS = [
   { label: "Música", href: "/musica" },
@@ -19,7 +20,12 @@ type UsuarioHeader = { username: string; avatar: string | null; admin: boolean }
 
 export default function Header({ usuario }: { usuario: UsuarioHeader | null }) {
   const [query, setQuery] = useState("");
-  const [menuOpen, setMenuOpen] = useState(false);
+  // O menu fecha sozinho ao trocar de página: guardamos em qual página ele foi aberto.
+  const pathname = usePathname();
+  const [abertoEm, setAbertoEm] = useState<string | null>(null);
+  const menuOpen = abertoEm === pathname;
+  const setMenuOpen = (aberto: boolean) => setAbertoEm(aberto ? pathname : null);
+  const instalacao = useInstalacao();
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [mouseInside, setMouseInside] = useState(false);
   const router = useRouter();
@@ -55,6 +61,7 @@ export default function Header({ usuario }: { usuario: UsuarioHeader | null }) {
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setMouseInside(true)}
       onMouseLeave={() => setMouseInside(false)}
+      style={{ paddingTop: "env(safe-area-inset-top)" }}
       className="sticky top-0 z-50 border-b border-white/10 bg-neutral-950/90 text-white shadow-lg shadow-black/10 backdrop-blur-xl"
     >
       {/* Brilho roxo que acompanha o mouse */}
@@ -201,7 +208,7 @@ export default function Header({ usuario }: { usuario: UsuarioHeader | null }) {
                 </span>
               </Link>
 
-              <form action={sair}>
+              <form action={sair} className="max-lg:hidden">
                 <button
                   type="submit"
                   className="rounded-lg px-3 py-2 text-sm font-medium text-neutral-300 transition hover:bg-white/5 hover:text-white"
@@ -271,6 +278,30 @@ export default function Header({ usuario }: { usuario: UsuarioHeader | null }) {
               >
                 Entre
               </Link>
+            )}
+
+            {!instalacao.instalado && (instalacao.podeInstalar || instalacao.instrucoesIos) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  void instalarApp();
+                }}
+                className="rounded-lg px-4 py-3 text-left text-sm font-medium text-violet-300 transition hover:bg-white/5"
+              >
+                Instalar aplicativo
+              </button>
+            )}
+
+            {usuario && (
+              <form action={sair}>
+                <button
+                  type="submit"
+                  className="w-full rounded-lg px-4 py-3 text-left text-sm text-neutral-300 transition hover:bg-white/5 hover:text-white"
+                >
+                  Sair
+                </button>
+              </form>
             )}
           </div>
         </nav>

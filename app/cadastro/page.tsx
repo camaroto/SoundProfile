@@ -7,9 +7,9 @@ export const metadata: Metadata = {
 
 export default function CriarContaPage() {
   return (
-    <main className="min-h-[calc(100vh-64px)]">
+    <main className="min-h-[calc(100dvh-64px)]">
       <div
-        className="relative flex min-h-[calc(100vh-64px)] items-center justify-center bg-cover bg-center px-4 py-8"
+        className="relative flex min-h-[calc(100dvh-64px)] items-center justify-center bg-cover bg-center px-4 py-8"
         style={{ backgroundImage: "url('/background-home.webp')" }}
       >
         <div className="absolute inset-0 bg-black/80" />

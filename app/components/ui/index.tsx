@@ -39,7 +39,7 @@ export function TituloSecao({
         </div>
       </div>
       {acao && (
-        <Link href={acao.href} className="shrink-0 text-sm font-medium text-violet-400 transition hover:text-violet-300">
+        <Link href={acao.href} className="shrink-0 text-sm font-medium text-violet-400 transition hover:text-violet-300 pointer-coarse:-my-3 pointer-coarse:py-3">
           {acao.rotulo}
         </Link>
       )}

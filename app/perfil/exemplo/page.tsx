@@ -263,7 +263,7 @@ export default function ProfilePage() {
   ];
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#08070d] text-white selection:bg-violet-500/40">
+    <main className="relative min-h-dvh overflow-hidden bg-[#08070d] text-white selection:bg-violet-500/40">
       <div role="note" className="relative z-30 border-b border-amber-400/30 bg-amber-500/15 px-4 py-2 text-center text-xs text-amber-200">
         Perfil de demonstração com dados fictícios. Não é uma conta real.
       </div>

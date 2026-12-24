@@ -90,7 +90,7 @@ export default async function EstatisticasMusicaisPage() {
     const naoConectado = !(erro instanceof ApiError) || codigo === "SPOTIFY_NAO_CONECTADO" || erro.status === 409;
     const precisaReconectar = codigo === "SPOTIFY_RECONECTAR" || codigo === "SPOTIFY_SEM_PERMISSAO";
     return (
-      <main className="min-h-screen bg-[#08070d] px-4 py-12 text-white">
+      <main className="min-h-dvh bg-[#08070d] px-4 py-12 text-white">
         <div className="mx-auto max-w-3xl rounded-2xl border border-white/10 bg-white/[0.03] p-7 text-center">
           <h1 className="text-2xl font-semibold">
             {naoConectado ? "Conecte seu Spotify" : precisaReconectar ? "Reconecte seu Spotify" : "Não foi possível carregar agora"}
@@ -111,7 +111,7 @@ export default async function EstatisticasMusicaisPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#08070d] px-4 py-10 text-white">
+    <main className="min-h-dvh bg-[#08070d] px-4 py-10 text-white">
       <div className="mx-auto max-w-5xl">
         <Link href="/perfil/editar" className="text-sm text-violet-300 hover:underline">← Configurações do perfil</Link>
         <h1 className="mt-4 text-3xl font-semibold">Estatísticas musicais</h1>

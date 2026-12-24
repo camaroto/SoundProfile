@@ -24,7 +24,7 @@ export default async function GeneroPage({ params }: Props) {
   const vazio = artistas.total + albuns.total + musicas.total === 0;
 
   return (
-    <main className="min-h-screen bg-[#09090b] text-white">
+    <main className="min-h-dvh bg-[#09090b] text-white">
       <Container className="py-10">
         <Link href="/generos" className="text-sm text-violet-400 hover:text-violet-300">← Todos os gêneros</Link>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">{genero.nome}</h1>

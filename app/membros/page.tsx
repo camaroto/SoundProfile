@@ -24,7 +24,7 @@ export default async function MembrosPage({ searchParams }: Props) {
   ]);
 
   return (
-    <main className="min-h-screen bg-[#09090b] text-white">
+    <main className="min-h-dvh bg-[#09090b] text-white">
       <Container className="py-10">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Membros</h1>
 

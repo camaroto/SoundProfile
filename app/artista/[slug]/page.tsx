@@ -33,7 +33,7 @@ export default async function ArtistaPage({ params }: Props) {
   ]);
 
   return (
-    <main className="min-h-screen bg-[#09090b] text-white selection:bg-violet-500/40">
+    <main className="min-h-dvh bg-[#09090b] text-white selection:bg-violet-500/40">
       <HeroItem imagem={artista.imagem} nome={artista.nome} titulo={artista.nome} redondo>
         <div className="mt-3"><ChipsGenero generos={artista.generos} /></div>
         {artista.biografia && <p className="mt-4 max-w-2xl whitespace-pre-line text-sm leading-6 text-white/60">{artista.biografia}</p>}

@@ -20,7 +20,7 @@ export default async function AlbunsDoArtistaPage({ params }: Props) {
   const albuns = await albunsDoArtista(artista.idArtista);
 
   return (
-    <main className="min-h-screen bg-[#09090b] text-white selection:bg-violet-500/40">
+    <main className="min-h-dvh bg-[#09090b] text-white selection:bg-violet-500/40">
       <HeroItem imagem={artista.imagem} nome={artista.nome} titulo={`Álbuns de ${artista.nome}`} redondo>
         <p className="mt-3 text-sm text-white/60">
           {albuns.length} {albuns.length === 1 ? "álbum encontrado" : "álbuns encontrados"}

@@ -2,6 +2,7 @@ import Avatar from "@/app/components/social/avatar";
 import type { Pessoa } from "@/lib/seguidores";
 import { compartilharItemAction } from "@/app/social/compartilhar-actions";
 import { classeBotaoIcone, IconeCompartilhar } from "@/app/components/botoes-acao";
+import FecharAoClicarFora from "@/app/components/fechar-ao-clicar-fora";
 
 export type TipoCompartilhavel = "album" | "artista" | "musica";
 
@@ -22,7 +23,8 @@ const rotulos: Record<TipoCompartilhavel, string> = {
 export default function CompartilharItem({ tipo, slug, titulo, subtitulo, seguidores }: Props) {
   const rotulo = rotulos[tipo];
   return (
-    <details className="relative">
+    <details data-fechar-fora className="relative">
+      <FecharAoClicarFora />
       <summary
         aria-label={`Compartilhar ${rotulo} ${titulo} com seguidores`}
         title={`Compartilhar ${rotulo}`}
@@ -30,7 +32,7 @@ export default function CompartilharItem({ tipo, slug, titulo, subtitulo, seguid
       >
         <IconeCompartilhar />
       </summary>
-      <div className="absolute left-0 top-full z-40 mt-3 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-[#15121e] p-3 shadow-2xl shadow-black/60 sm:left-auto sm:right-0">
+      <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-[60] max-h-[70dvh] overflow-y-auto rounded-2xl border border-white/10 bg-[#15121e] p-3 shadow-2xl shadow-black/60 sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-auto sm:right-0 sm:top-full sm:z-40 sm:mt-3 sm:max-h-none sm:w-[min(22rem,calc(100vw-2rem))] sm:overflow-visible">
         <div className="border-b border-white/10 px-2 pb-3">
           <p className="font-semibold">Compartilhar {rotulo}</p>
           <p className="mt-1 truncate text-xs text-violet-200/80">{titulo}{subtitulo ? ` — ${subtitulo}` : ""}</p>

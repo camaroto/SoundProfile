@@ -33,7 +33,7 @@ export default async function ArquivoMusicalPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#08070d] px-4 py-10 text-white sm:px-6">
+    <main className="min-h-dvh bg-[#08070d] px-4 py-10 text-white sm:px-6">
       <div className="mx-auto max-w-3xl">
         <Link href="/" className="text-sm text-violet-300 hover:text-violet-200">← Voltar ao perfil</Link>
         <p className="mt-8 text-xs font-medium uppercase tracking-[0.18em] text-violet-300/70">Memórias em reprodução</p>

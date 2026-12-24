@@ -44,7 +44,7 @@ export default async function AlbumPage({ params }: Props) {
   ]);
 
   return (
-    <main className="min-h-screen bg-[#09090b] text-white selection:bg-violet-500/40">
+    <main className="min-h-dvh bg-[#09090b] text-white selection:bg-violet-500/40">
       <HeroItem imagem={album.capa} nome={album.titulo} titulo={album.titulo}>
         <p className="mt-2 text-lg text-white/70">
           <Link href={`/artista/${album.artistaSlug}`} className="font-medium text-white hover:text-violet-300">{album.artista}</Link>

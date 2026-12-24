@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { formatarNota } from "./formatar";
 
 // Escala 0 a 5, em passos de 0,5. Usa o mesmo disco dourado do perfil.
@@ -63,16 +63,26 @@ export function DiscoRating({
   );
 }
 
+function assinarToque(aviso: () => void) {
+  const consulta = window.matchMedia("(pointer: coarse)");
+  consulta.addEventListener("change", aviso);
+  return () => consulta.removeEventListener("change", aviso);
+}
+const ehToque = () => window.matchMedia("(pointer: coarse)").matches;
+
 export function DiscoRatingInput({
   valor,
   onChange,
-  tamanho = 36,
+  tamanho: tamanhoBase = 36,
 }: {
   valor: number;
   onChange: (nota: number) => void;
   tamanho?: number;
 }) {
   const [hover, setHover] = useState<number | null>(null);
+  // No celular as estrelas ficam maiores: cada meia estrela precisa de pelo menos ~23 px de toque.
+  const toque = useSyncExternalStore(assinarToque, ehToque, () => false);
+  const tamanho = toque ? Math.max(tamanhoBase, 46) : tamanhoBase;
   const atual = hover ?? valor;
 
   const botao =

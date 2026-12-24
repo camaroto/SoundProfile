@@ -50,7 +50,7 @@ export default async function Home() {
   const ranking = melhores.itens.filter((a) => a.media !== null);
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#09090b] text-white">
+    <div className="relative min-h-dvh overflow-hidden bg-[#09090b] text-white">
       {/* Fundo limitado à área superior */}
       <div
         aria-hidden="true"

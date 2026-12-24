@@ -16,7 +16,7 @@ export default async function ArtistasPage({ searchParams }: Props) {
   const pagina = Math.max(1, Number(sp.pagina) || 1);
 
   return (
-    <main className="min-h-screen bg-[#09090b] text-white">
+    <main className="min-h-dvh bg-[#09090b] text-white">
       <Container className="py-10">
         <CabecalhoMusicas ativa="artista" />
         <ListaCompleta tipo="artista" base="/artistas" ordem={ordem} pagina={pagina} />

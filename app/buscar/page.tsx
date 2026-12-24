@@ -65,7 +65,7 @@ export default async function BuscarPage({ searchParams }: Props) {
   const nada = q && artistas!.total + albuns!.total + musicas!.total + membros!.length + spotifyNovas.length + artistasNovos.length === 0;
 
   return (
-    <main className="min-h-screen bg-[#09090b] text-white">
+    <main className="min-h-dvh bg-[#09090b] text-white">
       <Container className="py-10">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Buscar</h1>
 

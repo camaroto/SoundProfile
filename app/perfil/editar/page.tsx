@@ -27,7 +27,7 @@ export default async function EditarPerfilPage({ searchParams }: { searchParams:
     : null;
 
   return (
-    <main className="min-h-screen bg-[#08070d] text-white">
+    <main className="min-h-dvh bg-[#08070d] text-white">
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <h1 className="text-3xl font-semibold tracking-tight">Editar perfil</h1>
         <p className="mt-2 text-sm text-white/50">Seus dados pessoais: como o seu nome, a sua localização e a sua bio aparecem.</p>

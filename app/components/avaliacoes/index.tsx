@@ -171,7 +171,7 @@ export function SecaoAvaliacoes({
                   <button
                     type="submit"
                     aria-pressed={av.curtiu}
-                    className={`rounded-lg border px-3 py-1.5 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
+                    className={`rounded-lg border px-3 py-1.5 text-xs transition pointer-coarse:py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${
                       av.curtiu ? "border-violet-400/40 bg-violet-500/15 text-violet-200" : "border-white/10 text-white/50 hover:border-violet-400/30 hover:text-white"
                     }`}
                   >
