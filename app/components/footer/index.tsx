@@ -14,7 +14,11 @@ const FOOTER_SECTIONS = [
   },
   {
     title: "SOUNDPROFILE",
-    links: [{ label: "SoundProfile Pro", href: "/pro" }],
+    links: [
+      { label: "SoundProfile Pro", href: "/pro" },
+      { label: "Termos de uso", href: "/termos" },
+      { label: "Privacidade", href: "/privacidade" },
+    ],
   },
 ];
 
