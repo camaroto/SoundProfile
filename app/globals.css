@@ -36,6 +36,13 @@ a, button, summary, select, label, [role="button"] {
   }
 }
 
+/* Celular e app instalado: o fundo atrás da página é escuro (sem clarão branco ao rolar além do fim). */
+@media (max-width: 1023.98px), (display-mode: standalone) {
+  html {
+    background-color: #08070d;
+  }
+}
+
 /* Em telas de toque, campos com menos de 16 px fazem o iPhone dar zoom ao focar. */
 @media (pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),

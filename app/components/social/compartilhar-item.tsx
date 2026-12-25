@@ -32,7 +32,7 @@ export default function CompartilharItem({ tipo, slug, titulo, subtitulo, seguid
       >
         <IconeCompartilhar />
       </summary>
-      <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-[60] max-h-[70dvh] overflow-y-auto rounded-2xl border border-white/10 bg-[#15121e] p-3 shadow-2xl shadow-black/60 sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-auto sm:right-0 sm:top-full sm:z-40 sm:mt-3 sm:max-h-none sm:w-[min(22rem,calc(100vw-2rem))] sm:overflow-visible">
+      <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-[60] max-h-[70dvh] overflow-y-auto rounded-2xl border border-white/10 bg-[#15121e] p-3 shadow-2xl shadow-black/60 max-lg:mx-auto max-lg:max-w-md lg:absolute lg:inset-x-auto lg:bottom-auto lg:left-auto lg:right-0 lg:top-full lg:z-40 lg:mt-3 lg:max-h-none lg:w-[min(22rem,calc(100vw-2rem))] lg:overflow-visible">
         <div className="border-b border-white/10 px-2 pb-3">
           <p className="font-semibold">Compartilhar {rotulo}</p>
           <p className="mt-1 truncate text-xs text-violet-200/80">{titulo}{subtitulo ? ` — ${subtitulo}` : ""}</p>

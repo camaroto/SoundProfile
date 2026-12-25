@@ -156,3 +156,7 @@ Contribuições, sugestões e relatos de problemas são bem-vindos por meio das 
 ## Autoria
 
 Desenvolvido por **André Ângelo de Lima Almeida** e **Gustavo Camaroto de Freitas**, como projeto do curso de Análise e Desenvolvimento de Sistemas do **Instituto Federal de Mato Grosso do Sul (IFMS)** – Campus Naviraí.
+
+## Aplicativo (celular)
+
+O site funciona como aplicativo instalável (PWA) e está preparado para a Google Play e a App Store. Veja [docs/PUBLICAR_APP.md](docs/PUBLICAR_APP.md).

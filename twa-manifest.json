@@ -1,0 +1,29 @@
+{
+  "packageId": "br.edu.ifms.soundprofile",
+  "host": "soundprofile-nine.vercel.app",
+  "name": "SoundProfile",
+  "launcherName": "SoundProfile",
+  "display": "standalone",
+  "themeColor": "#08070d",
+  "themeColorDark": "#08070d",
+  "navigationColor": "#08070d",
+  "navigationColorDark": "#08070d",
+  "navigationDividerColor": "#08070d",
+  "backgroundColor": "#08070d",
+  "enableNotifications": false,
+  "startUrl": "/?origem=app",
+  "iconUrl": "https://soundprofile-nine.vercel.app/icons/icon-512.png",
+  "maskableIconUrl": "https://soundprofile-nine.vercel.app/icons/icon-maskable-512.png",
+  "webManifestUrl": "https://soundprofile-nine.vercel.app/manifest.webmanifest",
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "signingKey": { "path": "./android.keystore", "alias": "soundprofile" },
+  "fallbackType": "customtabs",
+  "minSdkVersion": 21,
+  "orientation": "default",
+  "shortcuts": [
+    { "name": "Buscar", "shortName": "Buscar", "url": "/buscar" },
+    { "name": "Minha biblioteca", "shortName": "Biblioteca", "url": "/biblioteca" },
+    { "name": "Mensagens", "shortName": "Mensagens", "url": "/social/mensagens" }
+  ]
+}

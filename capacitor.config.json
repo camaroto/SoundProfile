@@ -1,0 +1,26 @@
+{
+  "appId": "br.edu.ifms.soundprofile",
+  "appName": "SoundProfile",
+  "webDir": "public",
+  "server": {
+    "url": "https://soundprofile-nine.vercel.app",
+    "cleartext": false,
+    "allowNavigation": ["soundprofile-nine.vercel.app", "accounts.spotify.com", "accounts.google.com"]
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#08070dff",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "android": {
+    "backgroundColor": "#08070dff",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "backgroundColor": "#08070dff",
+      "showSpinner": false
+    }
+  }
+}
